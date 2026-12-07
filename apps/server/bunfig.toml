@@ -1,0 +1,4 @@
+[test]
+# Only for `bun run test:coverage`: report the server's own code.
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["testkit/**", "../../packages/**"]

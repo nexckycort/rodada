@@ -1,0 +1,19 @@
+import { Config, Schema } from 'effect'
+
+export const env = {
+  host: Config.String('HOST').pipe(Config.withDefault('127.0.0.1')),
+  port: Config.Port('PORT').pipe(Config.withDefault(4000)),
+  databaseUrl: Config.Redacted('DATABASE_URL'),
+  betterAuthSecret: Config.Redacted('BETTER_AUTH_SECRET'),
+  betterAuthUrl: Config.String('BETTER_AUTH_URL').pipe(
+    Config.withDefault('http://localhost:4000')
+  ),
+  uploadsDir: Config.String('UPLOADS_DIR').pipe(Config.withDefault('uploads')),
+  webOrigins: Config.Array(Schema.String, 'WEB_ORIGINS').pipe(
+    Config.withDefault([])
+  ),
+  isDev: Config.String('NODE_ENV').pipe(
+    Config.withDefault('production'),
+    Config.map((nodeEnv) => nodeEnv !== 'production')
+  ),
+}
