@@ -1,0 +1,28 @@
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="#inicio" class="brand"><img src="/favicon.svg" width="36" height="36" alt="" />Rodada</a>
+    <nav aria-label="Navegación principal">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#comparacion">Comparación</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="header-action" href="#lista">Avísame <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></a>
+  </div>
+</header>
+
+<style>
+  .site-header { position: relative; z-index: 2; border-bottom: 1px solid #ffffff1c; background: var(--deep); }
+  .header-inner { display: flex; min-height: 66px; gap: 20px; align-items: center; justify-content: space-between; }
+  nav { display: none; }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--secondary); text-decoration: none; font-size: 13px; font-weight: 750; transition: color 0.18s var(--ease); }
+  nav a:hover { color: var(--ink); }
+  .header-action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 13px; border: 1px solid #64645c; border-radius: 10px; background: #171919; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 800; transition: border-color 0.18s var(--ease), color 0.18s var(--ease); }
+  .header-action:hover { color: var(--orange); border-color: var(--orange); }
+  .header-action .icon { width: 15px; height: 15px; }
+
+  @media (min-width: 680px) {
+    .header-inner { min-height: 76px; }
+    nav { display: flex; gap: clamp(18px, 3vw, 42px); }
+    .header-action { padding-inline: 16px; }
+  }
+</style>

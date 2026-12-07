@@ -52,7 +52,8 @@ jobs:
               { "name": "server", "dir": "apps/server", "filter": "@rodada/server", "paths": "apps/server|packages/contracts|packages/core" },
               { "name": "api-client", "dir": "packages/api-client", "filter": "@rodada/api-client", "paths": "packages/api-client|packages/contracts" },
               { "name": "contracts", "dir": "packages/contracts", "filter": "@rodada/contracts", "paths": "packages/contracts" },
-              { "name": "core", "dir": "packages/core", "filter": "@rodada/core", "paths": "packages/core" }
+              { "name": "core", "dir": "packages/core", "filter": "@rodada/core", "paths": "packages/core" },
+              { "name": "landing", "dir": "apps/landing", "filter": "@rodada/landing", "paths": "apps/landing", "effect": false, "tests": false }
             ]
 
   quality:
@@ -122,6 +123,7 @@ jobs:
         run: bun run typecheck
 
       - name: Test
+        if: matrix.project.tests != false
         shell: bash # -o pipefail: fail when the tests fail, despite `tee`
         run: bun run test:coverage 2>&1 | tee coverage.txt
 

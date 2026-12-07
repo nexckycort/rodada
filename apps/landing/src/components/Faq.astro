@@ -1,0 +1,43 @@
+---
+const questions = [
+  { question: '¿Rodada de verdad es gratis?', answer: 'Sí. Grabar, guardar paradas, compartir la imagen y exportar el GPX serán gratis desde el lanzamiento. El grupo en vivo también será gratis cuando llegue.' },
+  { question: '¿Funciona en modo avión?', answer: 'Sí, mientras el GPS del celular esté disponible. El recorrido se guarda en el equipo aunque no cargue el mapa base. Si el GPS se pierde, como en un túnel, verás el hueco punteado en el resumen.' },
+  { question: '¿Puedo grabar con la pantalla apagada?', answer: 'Sí, con los permisos de grabación configurados. Si tu teléfono restringe las apps en segundo plano, Rodada te guía a los ajustes de batería de tu marca.' },
+  { question: '¿Necesito crear una cuenta?', answer: 'Puedes grabar, consultar tu historial y compartir sin cuenta. La cuenta es opcional y sirve para respaldar y sincronizar tus rodadas.' },
+  { question: '¿Cuándo llega a iPhone?', answer: 'Primero llega Android por Google Play. La versión para iPhone está planeada para una etapa posterior.' },
+]
+---
+
+<section class="section wrap faq" id="preguntas" aria-labelledby="faq-title">
+  <div><p class="eyebrow">Preguntas frecuentes</p><h2 id="faq-title">Antes de salir.</h2></div>
+  <div class="questions">
+    {
+      questions.map((item) => (
+        <details>
+          <summary>
+            {item.question}
+            <svg class="icon" aria-hidden="true"><use href="#plus" /></svg>
+          </summary>
+          <p>{item.answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .faq { display: grid; gap: 23px; }
+  .eyebrow { margin-bottom: 12px; }
+  .questions { border-top: 1px solid var(--border); }
+  details { border-bottom: 1px solid var(--border); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 55px; padding: 14px 0; font-size: 15px; font-weight: 800; line-height: 1.42; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary .icon { color: var(--orange); width: 19px; height: 19px; transition: transform 0.18s var(--ease); }
+  details[open] summary .icon { transform: rotate(45deg); }
+  details p { margin: 0 32px 15px 0; max-width: 63ch; color: var(--secondary); font-size: 14px; }
+
+  @media (min-width: 680px) {
+    .faq { grid-template-columns: 0.8fr 1.2fr; gap: 30px; }
+    summary { min-height: 62px; }
+  }
+</style>

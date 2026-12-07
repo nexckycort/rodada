@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" preserveAspectRatio="none" fill="none">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0h40" stroke="#aeb5b3" stroke-opacity=".08"/></pattern>
+    <radialGradient id="terrain" cx=".78" cy=".19" r=".75"><stop stop-color="#563224"/><stop offset="1" stop-color="#1b2221"/></radialGradient>
+    <linearGradient id="line"><stop stop-color="#ff884c"/><stop offset="1" stop-color="#ffc66c"/></linearGradient>
+    <path id="contour" d="M405 315C456 267 486 323 549 263S621 178 704 184s78-107 155-89 80-88 178-71"/>
+  </defs>
+  <path fill="url(#terrain)" d="M0 0h1000v280H0z"/>
+  <path fill="url(#grid)" d="M0 0h1000v280H0z"/>
+  <g stroke="#a3aa9e" stroke-opacity=".17" stroke-width="1">
+    <use href="#contour" transform="translate(-42 -128)"/><use href="#contour" transform="translate(-27 -111)"/><use href="#contour" transform="translate(-22 -94)"/><use href="#contour" transform="translate(-18 -75)"/><use href="#contour" transform="translate(-11 -56)"/><use href="#contour" transform="translate(-14 -37)"/><use href="#contour" transform="translate(-5 -18)"/><use href="#contour"/><use href="#contour" transform="translate(5 19)"/><use href="#contour" transform="translate(8 39)"/><use href="#contour" transform="translate(17 58)"/><use href="#contour" transform="translate(26 79)"/><use href="#contour" transform="translate(30 100)"/><use href="#contour" transform="translate(40 122)"/>
+    <path d="M-31 168c81-76 135 46 222-31S171-1 293-38M-29 184c81-72 138 43 224-29S198 13 309-32M-26 201c83-63 149 30 232-29S226 20 329-24M-18 220c89-61 154 23 240-35S248 29 346-17M-9 239c83-57 164 13 248-42S269 39 368-7M0 260c90-50 163 3 251-47S291 50 384 1M5 280c101-51 172-2 258-50S318 68 402 8"/>
+  </g>
+  <path d="M103 210c43-4 59-36 84-37s34 31 64 25 21-52 51-65 55 10 84 3 54-42 97-30 10 52 50 54 49-37 86-26 47 33 81 12 15-46 48-54 33 14 54-2 10-32 37-38 29 11 57-9" stroke="#ff783e" stroke-width="17" stroke-opacity=".12" stroke-linecap="round"/>
+  <path d="M103 210c43-4 59-36 84-37s34 31 64 25 21-52 51-65 55 10 84 3 54-42 97-30 10 52 50 54 49-37 86-26 47 33 81 12 15-46 48-54 33 14 54-2 10-32 37-38 29 11 57-9" stroke="#30241d" stroke-width="8" stroke-linecap="round"/>
+  <path d="M103 210c43-4 59-36 84-37s34 31 64 25 21-52 51-65 55 10 84 3 54-42 97-30 10 52 50 54 49-37 86-26 47 33 81 12 15-46 48-54 33 14 54-2 10-32 37-38 29 11 57-9" stroke="url(#line)" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#18201e" stroke-width="3">
+    <circle cx="103" cy="210" r="8" stroke="#ff884c"/><circle cx="302" cy="133" r="8" stroke="#91d9d1"/><circle cx="619" cy="134" r="8" stroke="#91d9d1"/><circle cx="896" cy="43" r="8" stroke="#ffc66c"/>
+  </g>
+</svg>

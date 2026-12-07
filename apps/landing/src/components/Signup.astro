@@ -1,0 +1,74 @@
+---
+const waitlistUrl = import.meta.env.PUBLIC_WAITLIST_URL
+---
+
+<section class="section signup-section" id="lista" aria-labelledby="signup-title">
+  <div class="wrap">
+    <div class="signup">
+      <div>
+        <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#play"></use></svg> Próximamente en Google Play</p>
+        <h2 id="signup-title">Nos vemos en la ruta.</h2>
+        <p class="lead">
+          {waitlistUrl ? 'Déjanos tu correo y te avisamos cuando Rodada llegue a Android.' : 'Rodada llega primero a Android por Google Play. iPhone viene después.'}
+        </p>
+      </div>
+      {
+        waitlistUrl ? (
+          <form id="waitlist" action={waitlistUrl} method="post">
+            <label for="email">Tu correo electrónico</label>
+            <div class="form-row">
+              <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="tu@correo.com" maxlength="254" required />
+              <button class="button" type="submit">
+                Avísame <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
+            </div>
+            <p class="form-status" role="status" aria-live="polite" />
+          </form>
+        ) : null
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#waitlist')
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    const status = form.querySelector('.form-status')
+    const button = form.querySelector('button')
+    if (!status || !button) return
+    button.disabled = true
+    const response = await fetch(form.action, { method: 'POST', body: new FormData(form) }).catch(() => null)
+    button.disabled = false
+    if (!response?.ok) {
+      status.textContent = 'No pudimos guardar tu correo. Intenta de nuevo en un momento.'
+      return
+    }
+    form.reset()
+    status.textContent = 'Listo. Te avisamos cuando Rodada esté en Google Play.'
+  })
+</script>
+
+<style>
+  .signup-section { padding-top: 0; }
+  .signup { display: grid; gap: 24px; align-items: center; min-height: 270px; padding: clamp(21px, 5vw, 62px); border: 1px solid #715343; border-radius: var(--radius-lg); background: radial-gradient(ellipse at 10% 0, #563223, transparent 80%), linear-gradient(126deg, #34251f, #1d2120); }
+  .eyebrow { margin-bottom: 12px; }
+  .eyebrow .icon { width: 15px; height: 15px; }
+  h2 { font-size: clamp(47px, 5vw, 69px); }
+  .lead { margin-top: 11px; max-width: 39ch; color: #e4dcd3; }
+  label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 800; }
+  .form-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+  input { min-width: 0; min-height: 52px; padding: 0 10px; border: 1px solid #847268; border-radius: var(--radius-sm); color: var(--ink); background: #151617; font-size: 16px; }
+  input::placeholder { color: var(--secondary); }
+  .form-row .button { padding-inline: 12px; }
+  .form-row .icon { width: 15px; height: 15px; }
+  .form-status { margin-top: 8px; color: var(--sand); font-size: 12px; font-weight: 800; }
+
+  @media (min-width: 680px) {
+    .signup { grid-template-columns: 1.15fr 1fr; }
+  }
+
+  @media (max-width: 365px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>

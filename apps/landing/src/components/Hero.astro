@@ -1,0 +1,98 @@
+---
+const benefits = [
+  { icon: 'gps', label: 'Grabación sin datos' },
+  { icon: 'pin', label: 'Paradas automáticas' },
+  { icon: 'fuel', label: 'Gastos por rodada' },
+]
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <picture class="hero-picture" aria-hidden="true">
+    <source media="(max-width: 679px)" srcset="/images/carretera-mobile.webp" />
+    <img src="/images/carretera.webp" width="1600" height="1067" alt="" fetchpriority="high" />
+  </picture>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="status-dot"></span> Hecha en Latinoamérica</p>
+      <h1 id="hero-title">La ruta sigue.<br /><em>Sin señal.</em></h1>
+      <p class="hero-lead">Graba tus rodadas en moto, guarda dónde paraste y lleva la cuenta de la gasolina. Todo gratis.</p>
+      <a class="button" href="#lista">
+        <svg class="icon" aria-hidden="true"><use href="#play"></use></svg>
+        <span>Avísame cuando salga</span>
+        <svg class="icon button-arrow" aria-hidden="true"><use href="#arrow"></use></svg>
+      </a>
+      <p class="platform">Próximamente en Google Play <span aria-hidden="true">·</span> iOS después</p>
+    </div>
+    <div class="hero-stage">
+      <div class="phone hero-phone">
+        <img src="/images/grabando-oscuro.webp" width="720" height="1600" alt="Pantalla de Rodada durante una grabación, con mapa, velocímetro y controles de pausa y finalización." />
+      </div>
+      <div class="gps-status">
+        <span class="gps-icon"><svg class="icon" aria-hidden="true"><use href="#gps"></use></svg></span>
+        <span><strong>GPS activo</strong><small>Guardando en el celular</small></span>
+      </div>
+    </div>
+  </div>
+  <ul class="wrap hero-benefits" aria-label="Incluido en Rodada">
+    {
+      benefits.map((benefit) => (
+        <li>
+          <svg class="icon" aria-hidden="true"><use href={`#${benefit.icon}`} /></svg> {benefit.label}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .hero { position: relative; isolation: isolate; background: var(--deep); overflow: hidden; }
+  .hero-picture { position: absolute; z-index: -2; inset: 248px 0 38px; }
+  .hero-picture img { width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
+  .hero::after { position: absolute; z-index: -1; inset: 0; content: ''; pointer-events: none; background: linear-gradient(180deg, #0e1011 0 26%, #0e1011 29%, #0e1011d9 39%, #0e101127 58%, #0e101114 75%, #0e1011 100%); }
+  .hero-grid { position: relative; padding-top: 40px; }
+  .hero-copy { position: relative; z-index: 1; }
+  .eyebrow { color: var(--ink); }
+  .status-dot { width: 8px; height: 8px; border-radius: 100%; background: var(--orange); box-shadow: 0 0 0 4px #ff884c24; flex: none; margin-right: 2px; }
+  h1 { margin: 14px 0 16px; font-size: clamp(60px, 17vw, 103px); line-height: 0.88; letter-spacing: -0.022em; }
+  h1 em { color: var(--orange); }
+  .hero-lead { color: #deded7; max-width: 38ch; font-size: 16px; line-height: 1.53; text-wrap: pretty; margin-bottom: 21px; }
+  .button-arrow { margin-left: 5px; }
+  .platform { display: flex; flex-wrap: wrap; gap: 6px; color: #c2c9c6; margin-top: 10px; font-size: 11px; font-weight: 700; }
+  .platform span { color: var(--orange); }
+  .hero-stage { position: relative; display: grid; place-items: center; min-width: 0; min-height: 385px; padding: 24px 0; }
+  .hero-phone { position: relative; width: clamp(143px, 43vw, 210px); transform: translateX(7%) rotate(-8deg); }
+  .gps-status { position: absolute; bottom: 46px; left: max(0px, calc(50% - 165px)); display: flex; align-items: center; gap: 9px; padding: 8px 12px 8px 8px; color: var(--ink); border: 1px solid #505950; border-radius: var(--radius-sm); background: #151a17; box-shadow: 0 10px 28px #0007; line-height: 1.3; }
+  .gps-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 8px; color: var(--success); background: #253a2d; }
+  .gps-icon .icon { width: 17px; height: 17px; }
+  .gps-status strong, .gps-status small { display: block; }
+  .gps-status strong { font-size: 12px; }
+  .gps-status small { margin-top: 2px; color: #b7c2b9; font-size: 10px; font-weight: 650; }
+  .hero-benefits { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; padding: 0; border-top: 1px solid #ffffff38; }
+  .hero-benefits li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 74px; text-align: center; color: #e4e6de; font-size: 11px; line-height: 1.3; font-weight: 750; padding: 8px 4px; }
+  .hero-benefits li + li { border-left: 1px solid #ffffff24; }
+  .hero-benefits .icon { width: 18px; height: 18px; color: var(--orange); }
+
+  @media (min-width: 680px) {
+    .hero-picture { inset: 0; }
+    .hero-picture img { object-position: 62% 54%; }
+    .hero::after { background: linear-gradient(90deg, #0e1011f2 0%, #0e1011bf 27%, #0e101153 52%, transparent 80%), linear-gradient(0deg, #0e1011 2%, #0e101100 31%, #0e10111a 77%, #0e10114a 100%); }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; min-height: clamp(490px, 46vw, 685px); padding-top: 0; }
+    .hero-copy { padding-block: 34px; }
+    h1 { font-size: clamp(74px, 8.6vw, 125px); margin-block: 17px 22px; }
+    .hero-lead { font-size: clamp(16px, 1.4vw, 20px); margin-bottom: 26px; }
+    .hero-stage { min-height: 0; padding: 38px 0; }
+    .hero-phone { width: clamp(177px, 19vw, 277px); transform: translateX(-8%) rotate(-9deg); padding: 7px; }
+    .gps-status { bottom: 87px; left: max(0px, calc(50% - 200px)); padding: 10px 14px 10px 10px; }
+    .gps-icon { width: 36px; height: 36px; }
+    .gps-status strong { font-size: 13px; }
+    .gps-status small, .platform { font-size: 12px; }
+    .hero-benefits li { flex-direction: row; gap: 9px; min-height: 65px; font-size: 13px; }
+    .hero-benefits .icon { width: 19px; height: 19px; }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-stage { transform: translateX(-4.5%); }
+    .hero-grid { min-height: min(48vw, 685px); }
+    .hero-benefits li { font-size: 14px; }
+  }
+</style>

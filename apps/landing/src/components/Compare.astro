@@ -1,0 +1,68 @@
+---
+const rows = [
+  { feature: 'Grabar sin datos móviles', status: 'included', label: 'Gratis', detail: 'GPS y guardado local.', others: 'REVER también ofrece grabación sin conexión.' },
+  { feature: 'Exportar el GPX', status: 'included', label: 'Gratis', detail: 'Desde la app.', others: 'REVER y Cardo Ride lo listan en Pro. Calimoto, en Premium.' },
+  { feature: 'Ver al grupo en vivo', status: 'planned', label: 'Planeado · gratis', detail: '', others: 'PackRide de Cardo Ride está en Pro. Las rodadas en grupo de Calimoto están en Premium.' },
+  { feature: 'Descargar mapas offline', status: 'planned', label: 'Planeado', detail: '', others: 'REVER y Cardo Ride lo ofrecen en Pro. Calimoto, en Premium.' },
+]
+---
+
+<section class="section wrap" id="comparacion" aria-labelledby="compare-title">
+  <div class="section-head">
+    <div><p class="eyebrow">Gratis de verdad</p><h2 id="compare-title">Rodada vs. otras apps.</h2></div>
+    <p>Graba sin datos y llévate tu GPX gratis desde el lanzamiento. El grupo en vivo también será gratuito cuando llegue.</p>
+  </div>
+  <div class="table-shell">
+    <table>
+      <thead><tr><th scope="col">Función</th><th scope="col">Rodada</th><th scope="col">Otras apps</th></tr></thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              <th scope="row">{row.feature}</th>
+              <td>
+                <strong class={row.status}>{row.label}</strong>
+                {row.detail ? <span>{row.detail}</span> : null}
+              </td>
+              <td>{row.others}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="sources">
+    Fuentes oficiales: <a href="https://www.rever.co/pro">REVER Pro</a>, <a href="https://www.rever.co/faqs">ayuda de REVER</a>,
+    <a href="https://cardosystems.com/blogs/cardo-blog/cardo-ride-app-launch">Cardo Ride</a> y
+    <a href="https://support.calimoto.com/hc/en-us/articles/9036581115164-calimoto-Premium-Product-Overview">Calimoto</a>. Los planes pueden cambiar.
+  </p>
+</section>
+
+<style>
+  .table-shell { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 12px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; font-size: 12px; line-height: 1.45; }
+  th:first-child { width: 30%; }
+  th:nth-child(2) { width: 28%; }
+  th:nth-child(2), td:nth-child(2) { background: #35271f; }
+  thead { background: var(--muted); }
+  thead th { color: var(--ink); font-weight: 800; }
+  thead th:nth-child(2) { color: var(--orange); background: #413027; }
+  tbody th { font-weight: 800; }
+  tbody tr { border-top: 1px solid var(--border); }
+  td { color: #c5cbc7; }
+  td span { display: block; }
+  .included { color: var(--success); }
+  .planned { color: var(--sand); }
+  .sources { margin-top: 15px; max-width: 78ch; color: var(--secondary); font-size: 12px; }
+  .sources a { color: var(--ink); }
+
+  @media (min-width: 680px) {
+    th, td { padding: 18px 22px; font-size: 15px; }
+    th:first-child { width: 28%; }
+  }
+
+  @media (min-width: 1024px) {
+    th, td { padding-inline: 25px; }
+  }
+</style>
