@@ -1,0 +1,83 @@
+# @rodada/core
+
+Algoritmos GPS puros (sin I/O) para grabar y analizar rodadas. Los usan la app (pantalla de grabación y tarea en segundo plano) y el servidor. Todos los umbrales están en `RIDE_TUNING` (`src/tuning.ts`).
+
+```sh
+bun run test   # pruebas sobre trazas sintéticas de fixtures/
+```
+
+## API
+
+| Módulo           | Funciones                                                                   |
+| ---------------- | --------------------------------------------------------------------------- |
+| `geo.ts`         | `haversineM`, `simplify` (Douglas–Peucker en metros)                        |
+| `live.ts`        | `initialAutoPause`, `stepAutoPause`, `initialLive`, `stepLive`, `liveStats` |
+| `analyze.ts`     | `analyzeRide`, `cropSamples`                                                |
+| `track-codec.ts` | `encodeSamples`, `decodeSamples`                                            |
+| `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                    |
+| `gpx.ts`         | `toGpx`                                                                     |
+
+`live.ts` es incremental: cada muestra cuesta O(1) y el estado es un objeto inmutable que se puede guardar. `analyzeRide` usa exactamente la misma máquina de estados sobre todas las muestras guardadas, y además corrige hacia atrás el inicio y el fin de cada pausa, así que el resumen final es un poco más preciso que lo que se ve en vivo.
+
+## Filtro de muestras
+
+Se descarta una muestra si:
+
+- su precisión (`accuracy`) es peor que `maxAccuracyM` (30 m); `null` se acepta;
+- su tiempo no es mayor que el de la última aceptada (duplicados o desordenadas);
+- implica una velocidad mayor que `maxSpeedMps` (70 m/s ≈ 250 km/h) desde la última aceptada. Si se rechazan `maxConsecutiveRejects` (3) seguidas, se acepta la siguiente y se reinicia el filtro (por si la mala era la anterior), pero ese tramo no suma distancia.
+
+Velocidad de cada muestra: la del dispositivo si existe y está entre 0 y 70 m/s; si no, distancia/tiempo contra la muestra más antigua de los últimos `speedBaselineS` (5 s), que aguanta mejor el ruido que muestra a muestra. La velocidad suavizada es la mediana de las últimas `speedMedianWindow` (5).
+
+## Auto-pausa (estilo Strava)
+
+En movimiento pasa a `autoPaused` si:
+
+- la velocidad suavizada está bajo `stopSpeedKmh` (3 km/h) durante `stopAfterS` (8 s), o
+- todas las muestras de los últimos `stillWindowS` (20 s) caen dentro de `stillRadiusM` (25 m). Esto es lo que detiene la grabación cuando el GPS deriva estando quieto y la velocidad calculada sale con ruido.
+
+En pausa, el ancla es el centroide de las muestras de la pausa (la deriva de ±15 m se promedia). Reanuda si:
+
+- se aleja más de `resumeRadiusM` (40 m) del centroide, o
+- la velocidad suavizada supera `resumeSpeedKmh` (6 km/h) durante `resumeAfterS` (3 s) estando a más de `resumeMinDistanceM` (30 m) del centroide.
+
+La histéresis (3 km/h para parar, 6 km/h y 30–40 m para arrancar) evita que la deriva reanude la grabación. En `analyzeRide` la pausa empieza en la última muestra rápida antes de quedar quieto y termina en la última muestra lenta antes de arrancar.
+
+En vivo, si la app deja de entregar muestras durante una pausa manual, el primer tramo al reanudar se trata como un hueco (abajo). Lo ideal es seguir pasando muestras con fase `'paused'`.
+
+## Paradas
+
+1. Se unen los intervalos de auto-pausa y las pausas manuales (`options.pauses`).
+2. Ubicación: centroide de las muestras del intervalo (si no hay, la última muestra anterior).
+3. Se fusionan intervalos consecutivos separados por menos de `stopMergeGapS` (60 s) de movimiento y a menos de `stopMergeDistanceM` (50 m) (mover la moto dentro de la bomba no parte la parada).
+4. Se quedan los de al menos `minStopS` (120 s). Los semáforos pausan la grabación pero no son paradas.
+
+## Estadísticas
+
+- `distanceM`: suma de tramos entre muestras aceptadas cuyo punto medio no cae en una pausa. Un tramo con más de `gapS` (30 s) sin muestras (túnel, montaña) cuenta en línea recta si la velocidad implícita es plausible (≥ 3 km/h y ≤ 250 km/h); si es menor, se toma como detenido.
+- `movingS`: tiempo de esos mismos tramos. `elapsedS` = última − primera muestra. `stoppedS` = `elapsedS − movingS`.
+- `avgMovingKmh` = distancia / tiempo en movimiento. `avgTotalKmh` = distancia / tiempo total.
+- `maxKmh`: la mayor velocidad sostenida durante `sustainedSpeedS` (3 s): el máximo del mínimo de cada ventana de 3 s, así un pico aislado no cuenta.
+- `stopCount`: número de paradas.
+
+## Altitud
+
+Solo con muestras en movimiento (la deriva vertical estando quieto inflaría el desnivel). Mediana móvil de `altMedianWindow` (5) y luego media móvil de `altMeanWindow` (5). El desnivel suma cambios de al menos `altHysteresisM` (5 m) respecto al último punto de referencia. `minAltM`/`maxAltM` son `null` sin altitud. `elevation` es el perfil (distancia acumulada, altitud) con como mucho `elevationMaxPoints` (300) puntos.
+
+## Segmentos y mapa
+
+`segments` alterna tramos `recorded` (simplificados a `simplifyToleranceM`, 5 m, y sin las muestras de dentro de las pausas para no dibujar la maraña de la deriva) y `gap`: línea recta entre la última muestra antes de un hueco y la primera después, cuando pasan más de `gapS` (30 s) o más de `gapM` (300 m). `bounds` es `null` si no hay muestras.
+
+`crop` descarta las muestras fuera del rango antes de analizar (“la rodada empieza en esta parada”).
+
+## Formato compacto (`track-codec.ts`)
+
+Cadena `r1:` seguida, por muestra, de enteros con zigzag y codificación tipo polyline de Google (5 bits por carácter, aritmética en vez de operaciones de bits para soportar milisegundos epoch): delta de `t` (ms), delta de lat/lon (1e-6°), delta de altitud (0,1 m) y, absolutos, precisión (0,1 m), velocidad (0,01 m/s) y rumbo (0,1°). Los nulos se codifican como 0 y los valores como `zigzag + 1`. Unos 12–15 caracteres por muestra.
+
+## Gasolina
+
+`litros = km / kmPerLiter`; `costo = litros × fuelPricePerLiter` (null si la moto no tiene precio). `estimateFuel` devuelve `null` sin rendimiento. Galón = galón US (3,785411784 L).
+
+## Pruebas
+
+`fixtures/synth.ts` genera trazas deterministas: tramos con aceleración y frenado, ruido GPS correlacionado (AR(1), σ ≈ 3 m), deriva lenta de hasta ±N m en las paradas, velocidad del dispositivo opcional y tramos sin señal. `fixtures/scenarios.ts` tiene los escenarios: ruta urbana con 5 semáforos de 40 s, casa → OXXO (15 min) → desayuno (40 min) → regreso, túnel de 3 min y una rodada larga para medir rendimiento (4 h a 1 Hz en ~15 ms).
