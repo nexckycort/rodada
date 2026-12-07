@@ -1,0 +1,83 @@
+# API contracts (`packages/contracts`)
+
+The contract is the only thing the server and the apps share. Old app versions stay installed for months and can't be forced to update, so **every change is reviewed as if those versions were still calling us**.
+
+## Layers
+
+- `contracts` depends only on `effect`. It never imports server or app code (not even `@rodada/core`: its schemas mirror the core types by hand).
+- `api-client` depends only on `contracts`.
+- Workspace packages are imported by name (`@rodada/contracts`), never by relative path (enforced by lint).
+- `effect` is a peer dependency of both packages, and the server and the apps consume them `injected`, so there is a single copy of `effect` at runtime. With two copies, Schema checks fail across them. CI runs `scripts/check-single-effect.ts` in every project.
+- Injected packages are copies: after adding a file to `contracts` (or `core`), run `pnpm --filter <consumer> install` so the consumer sees it.
+
+## The API
+
+`Api` (`src/api.ts`) groups the endpoints by feature, one `src/modules/<feature>/contract.ts` each:
+
+| Group    | Endpoints                                                                                                                                              |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auth`   | `POST /api/auth/sign-up`, `POST /api/auth/sign-in`, `POST /api/auth/sign-out`, `GET /api/me`                                                           |
+| `bikes`  | `GET /api/bikes`, `PUT /api/bikes/:id`, `DELETE /api/bikes/:id`                                                                                        |
+| `rides`  | `GET /api/rides`, `GET /api/rides/totals?range=week\|month\|year\|all&timeZone=…`, `GET /api/rides/:id`, `PUT /api/rides/:id`, `DELETE /api/rides/:id` |
+| `photos` | `PUT /api/rides/:rideId/stops/:stopId/photos/:photoId` (raw `image/jpeg`, 8 MB max), `GET /api/photos/:photoId`                                        |
+
+`api.test.ts` pins every route and status. `GET /health` and the docs (`/docs`, `/openapi.json`) live outside the contract.
+
+## Local first: client ids and idempotent writes
+
+The app records offline and syncs later, so **the client generates every id** (UUID) and writes are `PUT`s that upsert:
+
+- Sending the same `PUT` twice leaves one row. Retrying a sync is always safe.
+- `PUT /api/rides/:id` carries the whole ride, stops included. Stops missing from the payload are deleted (with their photos).
+- An id that belongs to another user answers `404`, the same as an id that doesn't exist.
+- A ride's `bikeId` is kept only if that bike already belongs to the user; otherwise it's stored as `null`. Sync bikes before rides, and re-send the ride if its bike arrived later.
+- Timestamps are epoch milliseconds (`EpochMillis`), like in `@rodada/core`.
+
+## Authentication
+
+Accounts and sessions are [Better Auth](https://better-auth.com), mounted by the server at `/api/auth/*`. Those routes are **not** in the contract (the app talks to them with the Better Auth client, `@better-auth/expo`):
+
+- `POST /api/auth/sign-up/email` `{ email, password, name }` and `POST /api/auth/sign-in/email` `{ email, password }`: answer `{ token, user }` plus the `set-auth-token` header (bearer plugin).
+- `POST /api/auth/sign-out`, `GET /api/auth/get-session`.
+
+Every other request sends `Authorization: Bearer <set-auth-token>`. Sessions last 180 days. The `Authentication` middleware (all contract groups) validates the session with Better Auth, answers `401 Unauthorized` and provides `CurrentUser` (`userId`, `sessionId`, `user`) to the handlers. User ids are Better Auth's strings, not UUIDs.
+
+## Evolving responses without breaking old apps
+
+- **Enums the server may extend** (statuses, kinds, levels) use `literalsWithFallback([...], 'unknown')`. An app that doesn't know a new value decodes it as `'unknown'` instead of failing the whole response. The server never sends `'unknown'` (encoding it fails). `StopKind` is one.
+- Requests use closed `Schema.Literals` (`StopInput.kind`), so the server never stores a value it doesn't know.
+- Closed `Schema.Literals` are only for values the server will never extend (`FuelUnit`, `TotalsRange`), and for requests.
+- **Adding** an optional response field is safe; old apps ignore it.
+- **Removing or renaming** a field, or making an optional one required, is a breaking change: add the new field, keep the old one until no supported app version reads it.
+- New statuses on an endpoint, or route changes, show up in `api.test.ts`. Update it on purpose, never to make it pass.
+
+## Lists
+
+Every list endpoint is paginated with a cursor. A bare array response fails `api.test.ts`.
+
+```ts
+HttpApiEndpoint.get('list', '/api/rides', {
+  query: PageQuery, // { cursor?, limit? (1..100, default 20) }
+  success: Page(RideSummary), // { data: RideSummary[], nextCursor: Cursor | null }
+  error: InvalidCursor, // 400: unknown or expired cursor
+})
+```
+
+- A list that is small and bounded by nature may return everything at once. `GET /api/bikes` does (`BikeList`): a rider has a handful of bikes and the screen shows them all together. A list that can grow without limit (rides) is never an exception.
+- The cursor is opaque: clients pass back `nextCursor` as-is and stop when it's `null`.
+- On the server, lists read from the database are keyset-paginated: `encodeCursor`/`decodeCursor` (`infrastructure/http/pagination.ts`) carry the last row's sort key (`startedAt`, `id` for rides).
+- In the app, `api.<group>.<list>.infiniteQueryOptions()` feeds `useInfiniteQuery`. It only exists on paginated endpoints.
+
+## Binary endpoints
+
+Photos aren't JSON. The upload payload is `HttpApiSchema.StreamUint8Array({ contentType: 'image/jpeg', maxBytes })`, so the server answers an empty `413` before reading a body over 8 MB. The download is `Schema.Uint8Array` with `asUint8Array({ contentType: 'image/jpeg' })`. React Native's `fetch` can't stream a request body, so the app uploads with `uploadStopPhoto` from `@rodada/api-client` instead of the derived client.
+
+## Errors every endpoint can return
+
+| Status | Body                               | When                                                  |
+| ------ | ---------------------------------- | ----------------------------------------------------- |
+| 400    | `InvalidRequest { message, kind }` | Params, query or payload don't match the schema       |
+| 401    | `Unauthorized`                     | Missing, unknown or expired token (private endpoints) |
+| 500    | `InternalError { traceId }`        | Unexpected failure; search the logs for `traceId`     |
+
+Plus whatever each endpoint declares.
