@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: rodada
+      POSTGRES_PASSWORD: rodada
+      POSTGRES_DB: rodada
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
