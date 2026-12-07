@@ -1,0 +1,116 @@
+import { themes } from '@rodada/theme'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
+import * as SystemUI from 'expo-system-ui'
+import { useEffect } from 'react'
+import { StatusBar, StyleSheet, useColorScheme } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { SessionBridge } from '../auth/session-bridge'
+import { queryClient } from '../components/query-client'
+import { strings } from '../i18n/strings'
+import { recoverActiveRide } from '../recording/recorder'
+import { SyncTrigger } from '../sync/sync-trigger'
+import { applyThemePreference, savedThemePreference } from '../theme/preference'
+import { ThemeScope } from '../theme/theme-scope'
+
+applyThemePreference(savedThemePreference())
+
+const navigationThemes = {
+  light: {
+    ...DefaultTheme,
+    colors: {
+      ...DefaultTheme.colors,
+      background: themes.light.background,
+      card: themes.light.card,
+      text: themes.light.foreground,
+      border: themes.light.border,
+      primary: themes.light.primary,
+    },
+  },
+  dark: {
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      background: themes.dark.background,
+      card: themes.dark.card,
+      text: themes.dark.foreground,
+      border: themes.dark.border,
+      primary: themes.dark.primary,
+    },
+  },
+}
+
+export const unstable_settings = { initialRouteName: '(tabs)' }
+
+export default function RootLayout() {
+  const name = useColorScheme() === 'light' ? 'light' : 'dark'
+  const background = themes[name].background
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(background)
+  }, [background])
+  useEffect(() => {
+    void recoverActiveRide()
+  }, [])
+  const sheet = {
+    presentation: 'formSheet',
+    sheetAllowedDetents: 'fitToContents',
+    sheetGrabberVisible: true,
+    headerShown: false,
+    contentStyle: { backgroundColor: background },
+  } as const
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <QueryClientProvider client={queryClient}>
+        <SessionBridge />
+        <SyncTrigger />
+        <ThemeScope name={name}>
+          <ThemeProvider value={navigationThemes[name]}>
+            <StatusBar
+              barStyle={name === 'light' ? 'dark-content' : 'light-content'}
+            />
+            <Stack
+              screenOptions={{
+                headerBackButtonDisplayMode: 'minimal',
+                headerShadowVisible: false,
+                contentStyle: { backgroundColor: background },
+              }}
+            >
+              <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
+              <Stack.Screen
+                name='ride/[id]/index'
+                options={{ title: strings.rides.summary.untitled }}
+              />
+              <Stack.Screen
+                name='ride/[id]/stop/[stopId]'
+                options={{ title: strings.stops.editTitle }}
+              />
+              <Stack.Screen name='ride/[id]/rename' options={sheet} />
+              <Stack.Screen
+                name='ride/[id]/share'
+                options={{ title: strings.rides.share.title }}
+              />
+              <Stack.Screen
+                name='bike/[id]'
+                options={{ title: strings.bike.edit }}
+              />
+              <Stack.Screen
+                name='account/index'
+                options={{ title: strings.account.title }}
+              />
+              <Stack.Screen
+                name='account/sign-in'
+                options={{ title: strings.account.signIn }}
+              />
+              <Stack.Screen
+                name='account/sign-up'
+                options={{ title: strings.account.signUp }}
+              />
+            </Stack>
+          </ThemeProvider>
+        </ThemeScope>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
+  )
+}
+
+const styles = StyleSheet.create({ root: { flex: 1 } })

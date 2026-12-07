@@ -1,0 +1,103 @@
+{
+  "name": "@rodada/mobile",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./index.ts",
+  "scripts": {
+    "clean": "rm -rf node_modules .expo",
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "fmt:fix": "bun fmt",
+    "lint:fix": "bun lint --fix",
+    "test": "bun test",
+    "test:coverage": "bun test --coverage-reporter=text --coverage-reporter=lcov",
+    "typecheck": "tsrs --noEmit && tsrs --noEmit -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@better-auth/core": "1.7.29",
+    "@better-auth/expo": "^1.7.29",
+    "@maplibre/maplibre-react-native": "11.5.2",
+    "@rodada/api-client": "workspace:*",
+    "@rodada/contracts": "workspace:*",
+    "@rodada/core": "workspace:*",
+    "@rodada/i18n": "workspace:*",
+    "@rodada/theme": "workspace:*",
+    "@shopify/react-native-skia": "2.14.0",
+    "@tanstack/react-query": "catalog:",
+    "better-auth": "^1.7.29",
+    "better-call": "1.4.6",
+    "effect": "catalog:",
+    "expo": "~58.1.0",
+    "expo-battery": "~58.0.4",
+    "expo-build-properties": "~58.0.12",
+    "expo-constants": "~58.0.15",
+    "expo-crypto": "~58.0.9",
+    "expo-dev-client": "~58.0.22",
+    "expo-device": "~58.0.5",
+    "expo-file-system": "~58.0.15",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.4",
+    "expo-image": "~58.0.18",
+    "expo-image-picker": "~58.0.10",
+    "expo-intent-launcher": "~58.0.3",
+    "expo-keep-awake": "~58.0.4",
+    "expo-linking": "~58.0.17",
+    "expo-localization": "~58.0.5",
+    "expo-location": "~58.0.24",
+    "expo-maps": "~58.0.11",
+    "expo-network": "~58.0.6",
+    "expo-router": "~58.0.33",
+    "expo-secure-store": "~58.0.3",
+    "expo-sensors": "~58.0.5",
+    "expo-sharing": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "~58.0.18",
+    "expo-status-bar": "~58.0.5",
+    "expo-symbols": "~58.0.4",
+    "expo-system-ui": "~58.0.7",
+    "expo-task-manager": "~58.0.15",
+    "expo-web-browser": "~58.1.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
+    "react-native-view-shot": "^6.4.0",
+    "react-native-worklets": "0.13.0",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/react": "~19.3.0",
+    "eslint-plugin-react-doctor": "catalog:",
+    "react-doctor": "catalog:",
+    "tsrs": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependenciesMeta": {
+    "@rodada/api-client": {
+      "injected": true
+    },
+    "@rodada/contracts": {
+      "injected": true
+    },
+    "@rodada/core": {
+      "injected": true
+    },
+    "@rodada/i18n": {
+      "injected": true
+    },
+    "@rodada/theme": {
+      "injected": true
+    }
+  },
+  "expo": {
+    "install": {
+      "exclude": [
+        "typescript"
+      ]
+    }
+  }
+}

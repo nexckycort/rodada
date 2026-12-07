@@ -1,0 +1,196 @@
+import {
+  Camera,
+  type CameraStop,
+  GeoJSONSource,
+  Layer,
+  Map,
+  Marker,
+} from '@maplibre/maplibre-react-native'
+import type { LatLon, TrackSegment } from '@rodada/core'
+import { Text, View } from 'react-native'
+import { strings } from '../i18n/strings'
+import { StopPin } from '../stops/stop-pin'
+import { createStyles, useColors, useThemeName } from '../theme/use-theme'
+import type { Bounds } from './geo'
+import { MAP_STYLES, type MapStop, type RideMapProps } from './ride-map-props'
+
+const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const
+const NO_STOPS: readonly MapStop[] = []
+
+export function RideMap({
+  segments,
+  stops = NO_STOPS,
+  livePosition = null,
+  followUser = false,
+  bounds = null,
+  bottomInset = 0,
+  onStopPress,
+  style,
+}: RideMapProps) {
+  const styles = useStyles()
+  const colors = useColors()
+  const theme = useThemeName()
+  return (
+    <View style={[styles.container, style]}>
+      <Map
+        style={styles.map}
+        mapStyle={MAP_STYLES[theme]}
+        attribution
+        attributionPosition={{ bottom: bottomInset + 6, right: 6 }}
+        contentInset={{ top: 0, left: 0, right: 0, bottom: bottomInset }}
+        logo={false}
+        compass={false}
+      >
+        <Camera {...cameraStop(livePosition, followUser, bounds)} />
+        <GeoJSONSource id='gaps' data={lines(segments, 'gap')}>
+          <Layer
+            id='gap-line'
+            type='line'
+            layout={LINE_LAYOUT}
+            paint={{
+              'line-color': colors.routeGap,
+              'line-width': 3,
+              'line-dasharray': [1.5, 1.5],
+            }}
+          />
+        </GeoJSONSource>
+        <GeoJSONSource
+          id='route'
+          data={lines(segments, 'recorded')}
+          lineMetrics
+        >
+          <Layer
+            id='route-glow'
+            type='line'
+            layout={LINE_LAYOUT}
+            paint={{
+              'line-color': colors.routeGlow,
+              'line-width': 15,
+            }}
+          />
+          <Layer
+            id='route-casing'
+            type='line'
+            layout={LINE_LAYOUT}
+            paint={{
+              'line-color': colors.routeCasing,
+              'line-width': 8,
+            }}
+          />
+          <Layer
+            id='route-line'
+            type='line'
+            layout={LINE_LAYOUT}
+            paint={{
+              'line-gradient': [
+                'interpolate',
+                ['linear'],
+                ['line-progress'],
+                0,
+                colors.route,
+                1,
+                colors.routeEnd,
+              ],
+              'line-width': 5,
+            }}
+          />
+        </GeoJSONSource>
+        {livePosition ? (
+          <GeoJSONSource
+            id='live'
+            data={{
+              type: 'Point',
+              coordinates: [livePosition.lon, livePosition.lat],
+            }}
+          >
+            <Layer
+              id='live-halo'
+              type='circle'
+              paint={{ 'circle-radius': 19, 'circle-color': colors.routeGlow }}
+            />
+            <Layer
+              id='live-dot'
+              type='circle'
+              paint={{
+                'circle-radius': 9,
+                'circle-color': colors.routeEnd,
+                'circle-stroke-color': colors.routeCasing,
+                'circle-stroke-width': 3,
+              }}
+            />
+          </GeoJSONSource>
+        ) : null}
+        {stops.map((stop) => (
+          <Marker
+            key={stop.id}
+            id={stop.id}
+            lngLat={[stop.lon, stop.lat]}
+            onPress={() => onStopPress?.(stop.id)}
+          >
+            <StopPin kind={stop.kind} />
+          </Marker>
+        ))}
+      </Map>
+      <Text
+        pointerEvents='none'
+        style={[styles.attribution, { bottom: bottomInset + 6 }]}
+      >
+        {strings.common.map.attribution}
+      </Text>
+    </View>
+  )
+}
+
+const lines = (
+  segments: readonly TrackSegment[],
+  kind: TrackSegment['kind']
+): GeoJSON.FeatureCollection => ({
+  type: 'FeatureCollection',
+  features: segments
+    .filter((segment) => segment.kind === kind && segment.points.length > 1)
+    .map((segment) => ({
+      type: 'Feature',
+      properties: {},
+      geometry: {
+        type: 'LineString',
+        coordinates: segment.points.map((point) => [point.lon, point.lat]),
+      },
+    })),
+})
+
+const cameraStop = (
+  livePosition: LatLon | null,
+  followUser: boolean,
+  bounds: Bounds | null
+): CameraStop => {
+  if (followUser && livePosition)
+    return {
+      center: [livePosition.lon, livePosition.lat],
+      zoom: 16,
+      duration: 600,
+      easing: 'ease',
+    }
+  if (bounds)
+    return {
+      bounds: [bounds.minLon, bounds.minLat, bounds.maxLon, bounds.maxLat],
+      padding: { top: 48, right: 48, bottom: 48, left: 48 },
+      duration: 0,
+    }
+  return { zoom: 2 }
+}
+
+const useStyles = createStyles((colors) => ({
+  container: { overflow: 'hidden', backgroundColor: colors.muted },
+  map: { flex: 1 },
+  attribution: {
+    position: 'absolute',
+    left: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    fontSize: 10,
+    color: colors.foreground,
+    backgroundColor: colors.card,
+    opacity: 0.85,
+  },
+}))

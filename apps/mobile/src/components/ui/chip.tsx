@@ -1,0 +1,58 @@
+import { SymbolView, type SymbolViewProps } from 'expo-symbols'
+import type { ReactNode } from 'react'
+import { Pressable, Text, View } from 'react-native'
+import { createStyles, useColors } from '../../theme/use-theme'
+import { font, MIN_TOUCH, radius, space } from './tokens'
+
+export function ChipGroup({ children }: { children: ReactNode }) {
+  const styles = useStyles()
+  return (
+    <View accessibilityRole='radiogroup' style={styles.group}>
+      {children}
+    </View>
+  )
+}
+
+export function Chip({
+  label,
+  icon,
+  selected,
+  onPress,
+}: {
+  label: string
+  icon?: SymbolViewProps['name']
+  selected: boolean
+  onPress: () => void
+}) {
+  const styles = useStyles()
+  const colors = useColors()
+  const tint = selected ? colors.primaryForeground : colors.foreground
+  return (
+    <Pressable
+      accessibilityRole='radio'
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      style={[styles.chip, selected ? styles.selected : null]}
+    >
+      {icon ? <SymbolView name={icon} size={18} tintColor={tint} /> : null}
+      <Text style={[styles.label, { color: tint }]}>{label}</Text>
+    </Pressable>
+  )
+}
+
+const useStyles = createStyles((colors) => ({
+  group: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    minHeight: MIN_TOUCH,
+    paddingHorizontal: space.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  label: { ...font.label, fontSize: 15 },
+}))

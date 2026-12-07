@@ -1,0 +1,80 @@
+import type { ExpoConfig } from 'expo/config'
+import { themes } from '../../packages/theme/src/index.ts'
+
+const LOCATION_PERMISSION =
+  'Rodada usa tu ubicación para grabar el recorrido de tu rodada, también con la pantalla apagada.'
+
+const config: ExpoConfig = {
+  name: 'Rodada',
+  slug: 'rodada',
+  version: '0.1.0',
+  orientation: 'portrait',
+  scheme: 'rodada',
+  userInterfaceStyle: 'automatic',
+  runtimeVersion: { policy: 'fingerprint' },
+  ios: {
+    bundleIdentifier: 'app.rodada',
+    supportsTablet: false,
+    config: { usesNonExemptEncryption: false },
+    infoPlist: {
+      UIBackgroundModes: ['location'],
+    },
+  },
+  android: {
+    package: 'app.rodada',
+    permissions: [
+      'android.permission.ACCESS_FINE_LOCATION',
+      'android.permission.ACCESS_COARSE_LOCATION',
+      'android.permission.ACCESS_BACKGROUND_LOCATION',
+      'android.permission.FOREGROUND_SERVICE',
+      'android.permission.FOREGROUND_SERVICE_LOCATION',
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.WAKE_LOCK',
+      'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+    ],
+    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
+  },
+  plugins: [
+    'expo-router',
+    'expo-sqlite',
+    'expo-secure-store',
+    '@maplibre/maplibre-react-native',
+    'expo-maps',
+    [
+      'expo-location',
+      {
+        locationAlwaysAndWhenInUsePermission: LOCATION_PERMISSION,
+        locationAlwaysPermission: LOCATION_PERMISSION,
+        locationWhenInUsePermission: LOCATION_PERMISSION,
+        motionUsagePermission: false,
+        isIosBackgroundLocationEnabled: true,
+        isAndroidBackgroundLocationEnabled: true,
+        isAndroidForegroundServiceEnabled: true,
+      },
+    ],
+    [
+      'expo-image-picker',
+      {
+        photosPermission:
+          'Rodada usa tus fotos para que agregues imágenes a las paradas de tu rodada.',
+        cameraPermission:
+          'Rodada usa la cámara para tomar fotos de las paradas de tu rodada.',
+      },
+    ],
+    [
+      'expo-localization',
+      { supportedLocales: { ios: ['es', 'en'], android: ['es', 'en'] } },
+    ],
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: themes.light.background,
+        dark: { backgroundColor: themes.dark.background },
+      },
+    ],
+    ['expo-build-properties', { android: { minSdkVersion: 26 } }],
+  ],
+  experiments: { reactCompiler: true, typedRoutes: true },
+}
+
+export default config

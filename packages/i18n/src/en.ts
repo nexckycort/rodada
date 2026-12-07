@@ -1,0 +1,21 @@
+import { enAccount } from './en-account.ts'
+import { enBike } from './en-bike.ts'
+import { enCommon } from './en-common.ts'
+import { enOnboarding } from './en-onboarding.ts'
+import { enRecording } from './en-recording.ts'
+import { enRides } from './en-rides.ts'
+import { enSettings } from './en-settings.ts'
+import { enStops } from './en-stops.ts'
+import type { Strings } from './es.ts'
+
+export const en: Strings = {
+  appName: 'Rodada',
+  common: enCommon,
+  recording: enRecording,
+  rides: enRides,
+  stops: enStops,
+  bike: enBike,
+  settings: enSettings,
+  account: enAccount,
+  onboarding: enOnboarding,
+}

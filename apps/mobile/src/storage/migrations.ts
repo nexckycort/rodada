@@ -1,0 +1,96 @@
+export const MIGRATIONS = [
+  `
+  CREATE TABLE rides (
+    id TEXT PRIMARY KEY NOT NULL,
+    title TEXT,
+    bike_id TEXT,
+    status TEXT NOT NULL CHECK (status IN ('recording', 'finished')),
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    crop_from INTEGER,
+    crop_to INTEGER,
+    stats_json TEXT,
+    preview_json TEXT,
+    synced_at INTEGER,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX rides_started_at ON rides (started_at);
+
+  CREATE TABLE ride_samples (
+    ride_id TEXT NOT NULL,
+    t INTEGER NOT NULL,
+    lat REAL NOT NULL,
+    lon REAL NOT NULL,
+    alt REAL,
+    accuracy REAL,
+    speed REAL,
+    heading REAL,
+    PRIMARY KEY (ride_id, t)
+  ) WITHOUT ROWID;
+
+  CREATE TABLE ride_pauses (
+    ride_id TEXT NOT NULL,
+    from_t INTEGER NOT NULL,
+    to_t INTEGER,
+    PRIMARY KEY (ride_id, from_t)
+  ) WITHOUT ROWID;
+
+  CREATE TABLE ride_stops (
+    id TEXT PRIMARY KEY NOT NULL,
+    ride_id TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER NOT NULL,
+    lat REAL NOT NULL,
+    lon REAL NOT NULL,
+    kind TEXT,
+    place_name TEXT,
+    note TEXT,
+    expense_amount REAL,
+    expense_currency TEXT,
+    fuel_liters REAL,
+    fuel_total_amount REAL,
+    fuel_total_currency TEXT,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX ride_stops_ride ON ride_stops (ride_id, started_at);
+
+  CREATE TABLE stop_photos (
+    id TEXT PRIMARY KEY NOT NULL,
+    stop_id TEXT NOT NULL,
+    uri TEXT NOT NULL,
+    remote_url TEXT,
+    synced INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX stop_photos_stop ON stop_photos (stop_id);
+
+  CREATE TABLE bikes (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    brand TEXT,
+    model TEXT,
+    cc INTEGER,
+    odometer_km REAL NOT NULL,
+    km_per_liter REAL,
+    fuel_price_amount REAL,
+    fuel_price_currency TEXT,
+    fuel_unit TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL,
+    synced_at INTEGER,
+    deleted_at INTEGER
+  );
+
+  CREATE TABLE app_kv (
+    key TEXT PRIMARY KEY NOT NULL,
+    value TEXT NOT NULL
+  );
+  `,
+  `
+  ALTER TABLE rides ADD COLUMN odometer_applied_km REAL;
+  UPDATE rides SET odometer_applied_km = COALESCE(json_extract(stats_json, '$.distanceM') / 1000.0, 0)
+    WHERE status = 'finished' AND stats_json IS NOT NULL;
+  CREATE INDEX rides_status ON rides (status);
+  `,
+]

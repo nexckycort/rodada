@@ -1,0 +1,102 @@
+import type { TrackSegment } from '@rodada/core'
+import { AppleMaps } from 'expo-maps'
+import { View } from 'react-native'
+import { APPLE_STOP_ICONS } from '../stops/stop-kind'
+import { createStyles, useColors, useThemeName } from '../theme/use-theme'
+import { centerOf, zoomForBounds } from './geo'
+import type { MapStop, RideMapProps } from './ride-map-props'
+
+const NO_STOPS: readonly MapStop[] = []
+
+export function RideMap({
+  segments,
+  stops = NO_STOPS,
+  livePosition = null,
+  followUser = false,
+  bounds = null,
+  onStopPress,
+  style,
+}: RideMapProps) {
+  const styles = useStyles()
+  const colors = useColors()
+  const theme = useThemeName()
+  const center =
+    followUser && livePosition ? livePosition : bounds ? centerOf(bounds) : null
+  return (
+    <View style={[styles.container, style]}>
+      <AppleMaps.View
+        style={styles.map}
+        colorScheme={
+          theme === 'dark'
+            ? AppleMaps.MapColorScheme.DARK
+            : AppleMaps.MapColorScheme.LIGHT
+        }
+        cameraPosition={
+          center
+            ? {
+                coordinates: { latitude: center.lat, longitude: center.lon },
+                zoom: followUser || !bounds ? 16 : zoomForBounds(bounds),
+              }
+            : undefined
+        }
+        uiSettings={{ compassEnabled: false, myLocationButtonEnabled: false }}
+        properties={{ isMyLocationEnabled: followUser }}
+        polylines={[
+          ...polylines(segments, 'gap', colors.routeGap, 3),
+          ...polylines(segments, 'recorded', colors.routeGlow, 14),
+          ...polylines(segments, 'recorded', colors.routeCasing, 8),
+          ...polylines(segments, 'recorded', colors.route, 5),
+        ]}
+        markers={stops.map((stop) => ({
+          id: stop.id,
+          coordinates: { latitude: stop.lat, longitude: stop.lon },
+          systemImage: APPLE_STOP_ICONS[stop.kind ?? 'untagged'],
+          tintColor: colors.stop,
+        }))}
+        circles={
+          livePosition && !followUser
+            ? [
+                {
+                  id: 'live',
+                  center: {
+                    latitude: livePosition.lat,
+                    longitude: livePosition.lon,
+                  },
+                  radius: 8,
+                  color: colors.stop,
+                  lineColor: colors.routeCasing,
+                  lineWidth: 3,
+                },
+              ]
+            : []
+        }
+        onMarkerClick={(marker) => {
+          if (marker.id) onStopPress?.(marker.id)
+        }}
+      />
+    </View>
+  )
+}
+
+const polylines = (
+  segments: readonly TrackSegment[],
+  kind: TrackSegment['kind'],
+  color: string,
+  width: number
+) =>
+  segments
+    .filter((segment) => segment.kind === kind && segment.points.length > 1)
+    .map((segment, index) => ({
+      id: `${kind}-${width}-${index}`,
+      color,
+      width,
+      coordinates: segment.points.map((point) => ({
+        latitude: point.lat,
+        longitude: point.lon,
+      })),
+    }))
+
+const useStyles = createStyles((colors) => ({
+  container: { overflow: 'hidden', backgroundColor: colors.muted },
+  map: { flex: 1 },
+}))

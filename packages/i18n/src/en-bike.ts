@@ -1,0 +1,32 @@
+import type { esBike } from './es-bike.ts'
+
+export const enBike: typeof esBike = {
+  title: 'My bike',
+  add: 'Add bike',
+  edit: 'Edit bike',
+  create: 'New bike',
+  name: 'Name',
+  namePlaceholder: 'Black Beauty',
+  brand: 'Brand',
+  model: 'Model',
+  cc: 'Displacement (cc)',
+  odometer: 'Odometer (km)',
+  efficiency: 'Fuel economy',
+  fuelPrice: 'Fuel price',
+  perLiter: 'per liter',
+  perGallon: 'per gallon',
+  currency: 'Currency',
+  fuelUnit: 'Fuel unit',
+  liter: 'Liter',
+  gallon: 'Gallon',
+  active: 'Active',
+  setActive: 'Use this bike',
+  delete: 'Delete bike',
+  deleteTitle: 'Delete this bike?',
+  deleteBody: "Your rides won't be deleted.",
+  empty: "You haven't added your bike yet",
+  emptyHint:
+    'With its fuel economy and the fuel price we estimate what each ride costs.',
+  nameRequired: 'Give your bike a name.',
+  saveError: "Couldn't save the bike.",
+}

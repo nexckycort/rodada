@@ -1,0 +1,16 @@
+export const esSettings = {
+  title: 'Ajustes',
+  general: 'General',
+  recording: 'Grabación',
+  about: 'Acerca de',
+  language: 'Idioma',
+  languageRestart: 'El idioma cambia la próxima vez que abras la app.',
+  languages: { es: 'Español', en: 'English' },
+  theme: 'Tema',
+  themes: { system: 'Sistema', light: 'Claro', dark: 'Oscuro' },
+  units: 'Unidades',
+  unitSystems: { metric: 'Kilómetros', imperial: 'Millas' },
+  keepAwake: 'Pantalla encendida al grabar',
+  battery: 'Batería',
+  version: 'Versión',
+}
