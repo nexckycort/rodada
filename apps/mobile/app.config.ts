@@ -12,6 +12,7 @@ const config: ExpoConfig = {
   scheme: 'rodada',
   userInterfaceStyle: 'automatic',
   runtimeVersion: { policy: 'fingerprint' },
+  icon: './assets/icon.png',
   ios: {
     bundleIdentifier: 'app.rodada',
     supportsTablet: false,
@@ -22,6 +23,11 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'app.rodada',
+    adaptiveIcon: {
+      foregroundImage: './assets/adaptive-icon.png',
+      monochromeImage: './assets/adaptive-icon-monochrome.png',
+      backgroundColor: themes.dark.primary,
+    },
     permissions: [
       'android.permission.ACCESS_FINE_LOCATION',
       'android.permission.ACCESS_COARSE_LOCATION',
@@ -68,8 +74,13 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
+        image: './assets/splash-icon.png',
+        imageWidth: 160,
         backgroundColor: themes.light.background,
-        dark: { backgroundColor: themes.dark.background },
+        dark: {
+          image: './assets/splash-icon.png',
+          backgroundColor: themes.dark.background,
+        },
       },
     ],
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
