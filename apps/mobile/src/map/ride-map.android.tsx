@@ -24,6 +24,7 @@ export function RideMap({
   followUser = false,
   bounds = null,
   bottomInset = 0,
+  androidView = 'surface',
   onStopPress,
   style,
 }: RideMapProps) {
@@ -33,6 +34,7 @@ export function RideMap({
   return (
     <View style={[styles.container, style]}>
       <Map
+        androidView={androidView}
         style={styles.map}
         mapStyle={MAP_STYLES[theme]}
         attribution

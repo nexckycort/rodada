@@ -16,6 +16,7 @@ export type RideMapProps = {
   followUser?: boolean
   bounds?: Bounds | null
   bottomInset?: number
+  androidView?: 'surface' | 'texture'
   onStopPress?: (stopId: string) => void
   style?: StyleProp<ViewStyle>
 }
