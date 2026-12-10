@@ -10,8 +10,8 @@ import { SurfaceWash } from '../components/ui/surface-wash'
 import { font, radius, space } from '../components/ui/tokens'
 import { formatDuration } from '../i18n/format'
 import { strings } from '../i18n/strings'
+import { RideMap } from '../map/ride-map'
 import { formatRideDate } from '../rides/ride-title'
-import { TrackPreview } from '../rides/track-preview'
 import { useFormat } from '../settings/use-format'
 import type { RideDetail } from '../storage/rides'
 import { ThemeScope } from '../theme/theme-scope'
@@ -33,13 +33,10 @@ export function ShareCard(props: ShareCardProps) {
 
 function Poster({ ride, title, ref }: ShareCardProps) {
   const styles = useStyles()
-  const format = useFormat()
+  const { distance, speed, altitude } = useFormat()
   const window = useWindowDimensions()
   const width = Math.min(360, window.width - space.xl * 2)
   const stats = ride.analysis.stats
-  const tracks = ride.analysis.segments
-    .filter((segment) => segment.kind === 'recorded')
-    .map((segment) => segment.points)
   return (
     <View ref={ref} collapsable={false} style={[styles.card, { width }]}>
       <SurfaceWash />
@@ -50,16 +47,18 @@ function Poster({ ride, title, ref }: ShareCardProps) {
         </Text>
       </View>
       <View style={styles.track}>
-        <TrackPreview
-          tracks={tracks}
-          size={width - space.lg * 2}
-          strokeWidth={5}
+        <RideMap
+          androidView='texture'
+          segments={ride.analysis.segments}
+          bounds={ride.analysis.bounds}
+          style={{ width: width - space.lg * 2, aspectRatio: 1 }}
         />
       </View>
+      <Text style={styles.attribution}>{strings.common.map.attribution}</Text>
       <View style={styles.distance}>
         <Text style={styles.label}>{strings.rides.summary.distance}</Text>
         <Text numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
-          {format.distance(stats.distanceM)}
+          {distance(stats.distanceM)}
         </Text>
       </View>
       <StatGrid>
@@ -69,11 +68,11 @@ function Poster({ ride, title, ref }: ShareCardProps) {
         />
         <StatTile
           label={strings.rides.summary.maxSpeed}
-          value={format.speed(stats.maxKmh)}
+          value={speed(stats.maxKmh)}
         />
         <StatTile
           label={strings.rides.summary.elevationGain}
-          value={format.altitude(stats.elevationGainM)}
+          value={altitude(stats.elevationGainM)}
         />
         <StatTile
           label={strings.rides.summary.stops}
@@ -91,6 +90,7 @@ const useStyles = createStyles((colors) => ({
     gap: space.lg,
     padding: space.lg,
     borderRadius: radius.lg,
+    borderCurve: 'continuous',
     overflow: 'hidden',
     backgroundColor: colors.card,
   },
@@ -99,12 +99,12 @@ const useStyles = createStyles((colors) => ({
   date: { ...font.caption, textTransform: 'uppercase', color: colors.primary },
   track: {
     alignItems: 'center',
-    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden',
     backgroundColor: colors.background,
   },
+  attribution: { ...font.caption, color: colors.mutedForeground },
   distance: { gap: space.xs },
   value: {
     ...font.display,
