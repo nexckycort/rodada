@@ -2,6 +2,7 @@ export const esRides = {
   record: {
     start: 'Iniciar',
     pause: 'Pausar',
+    stopPhotos: 'Fotos de esta parada',
     resume: 'Reanudar',
     finish: 'Terminar',
     holdToFinish: 'Mantén presionado para terminar',

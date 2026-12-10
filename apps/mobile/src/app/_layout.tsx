@@ -86,6 +86,10 @@ export default function RootLayout() {
               />
               <Stack.Screen name='ride/[id]/rename' options={sheet} />
               <Stack.Screen
+                name='ride/[id]/stop/[stopId]/photos'
+                options={{ title: strings.stops.photos }}
+              />
+              <Stack.Screen
                 name='ride/[id]/share'
                 options={{ title: strings.rides.share.title }}
               />

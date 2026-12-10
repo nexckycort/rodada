@@ -70,6 +70,8 @@ export const getRide = async (id: string): Promise<RideDetail | null> => {
     loadPauses(db, id, row.ended_at ?? Date.now()),
     loadStops(db, id),
   ])
+  const visibleStops = stops.filter((stop) => insideCrop(stop, crop))
+  const analysis = analyze(samples, pauses, crop)
   return {
     id: row.id,
     title: row.title,
@@ -80,8 +82,11 @@ export const getRide = async (id: string): Promise<RideDetail | null> => {
     crop,
     samples,
     pauses,
-    analysis: analyze(samples, pauses, crop),
-    stops: stops.filter((stop) => insideCrop(stop, crop)),
+    analysis: {
+      ...analysis,
+      stats: { ...analysis.stats, stopCount: visibleStops.length },
+    },
+    stops: visibleStops,
   }
 }
 

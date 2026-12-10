@@ -4,6 +4,7 @@ export const enRides: typeof esRides = {
   record: {
     start: 'Start',
     pause: 'Pause',
+    stopPhotos: 'Photos at this stop',
     resume: 'Resume',
     finish: 'Finish',
     holdToFinish: 'Press and hold to finish',
