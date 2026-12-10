@@ -13,6 +13,7 @@ import { useRecorder } from '../recording/recorder'
 import { rideKeys } from '../rides/queries'
 import { createStyles } from '../theme/use-theme'
 import { HoldToFinish } from './hold-to-finish'
+import { RecordingStopButton } from './recording-stop-button'
 
 export function RecordControls() {
   const styles = useStyles()
@@ -69,6 +70,7 @@ export function RecordControls() {
   }
   return (
     <View style={styles.controls}>
+      {phase !== 'moving' ? <RecordingStopButton /> : null}
       <View style={styles.row}>
         <Button
           size='xl'

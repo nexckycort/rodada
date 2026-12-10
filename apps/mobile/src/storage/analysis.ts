@@ -10,7 +10,7 @@ import { getDb, withWriteTxn } from './db'
 import { odometerDeltaKm } from './odometer'
 import { findRide, loadPauses, loadSamples } from './queries'
 import { cropFromRow, type StopRow } from './rows'
-import { planStops } from './stop-matching'
+import { insideCrop, planStops } from './stop-matching'
 
 const PREVIEW_TOLERANCE_M = 25
 
@@ -70,16 +70,6 @@ export const reanalyzeInTxn = async (txn: SQLiteDatabase, rideId: string) => {
     },
     analysis.stats.distanceM
   )
-  await txn.runAsync(
-    `UPDATE rides SET stats_json = ?, preview_json = ?, updated_at = ?,
-       odometer_applied_km = CASE WHEN status = 'finished' THEN COALESCE(odometer_applied_km, ?) ELSE odometer_applied_km END
-     WHERE id = ?`,
-    JSON.stringify(analysis.stats),
-    JSON.stringify(preview),
-    now,
-    odometerKm,
-    rideId
-  )
   if (odometerKm > 0)
     await txn.runAsync(
       'UPDATE bikes SET odometer_km = odometer_km + ?, updated_at = ? WHERE id = ?',
@@ -118,7 +108,23 @@ export const reanalyzeInTxn = async (txn: SQLiteDatabase, rideId: string) => {
       }),
     Promise.resolve()
   )
-  return analysis
+  const stats = {
+    ...analysis.stats,
+    stopCount: (await loadStoredStops(txn, rideId)).filter((row) =>
+      insideCrop({ startedAt: row.started_at, endedAt: row.ended_at }, crop)
+    ).length,
+  }
+  await txn.runAsync(
+    `UPDATE rides SET stats_json = ?, preview_json = ?, updated_at = ?,
+       odometer_applied_km = CASE WHEN status = 'finished' THEN COALESCE(odometer_applied_km, ?) ELSE odometer_applied_km END
+     WHERE id = ?`,
+    JSON.stringify(stats),
+    JSON.stringify(preview),
+    now,
+    odometerKm,
+    rideId
+  )
+  return { ...analysis, stats }
 }
 
 type StoredStopRow = StopRow & { photo_count: number }

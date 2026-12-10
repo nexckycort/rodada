@@ -1,12 +1,45 @@
-import type { StopPhoto } from '@rodada/core'
+import type { GpsSample, StopPhoto } from '@rodada/core'
 import { randomUUID } from 'expo-crypto'
 import { File } from 'expo-file-system'
 import type { SQLiteDatabase } from 'expo-sqlite'
+import { reanalyzeInTxn } from './analysis'
 import { getDb, withWriteTxn } from './db'
 import { deleteFile, photosDir } from './files'
 import { type StopPatch, stopPatchColumns } from './rows'
 
 export type { StopPatch } from './rows'
+
+export const prepareRecordingStop = (rideId: string, sample: GpsSample) =>
+  withWriteTxn(async (txn) => {
+    const ride = await txn.getFirstAsync<{ status: string }>(
+      'SELECT status FROM rides WHERE id = ? AND deleted_at IS NULL',
+      rideId
+    )
+    if (ride?.status !== 'recording') throw new Error('No active ride')
+    await reanalyzeInTxn(txn, rideId)
+    const stop = await txn.getFirstAsync<{ id: string }>(
+      `SELECT id FROM ride_stops WHERE ride_id = ? AND started_at <= ? AND ended_at >= ?
+       ORDER BY started_at DESC LIMIT 1`,
+      rideId,
+      sample.t,
+      sample.t
+    )
+    if (stop) return stop.id
+    const id = randomUUID()
+    const now = Date.now()
+    await txn.runAsync(
+      `INSERT INTO ride_stops (id, ride_id, started_at, ended_at, lat, lon, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      id,
+      rideId,
+      sample.t,
+      now,
+      sample.lat,
+      sample.lon,
+      now
+    )
+    return id
+  })
 
 export const updateStop = async (id: string, patch: StopPatch) => {
   const columns = Object.entries(stopPatchColumns(patch))

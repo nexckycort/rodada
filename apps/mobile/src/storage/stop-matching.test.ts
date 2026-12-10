@@ -36,6 +36,16 @@ describe('planStops', () => {
     expect(plan.upserts.map((entry) => entry.id)).toEqual(['new-1', 'new-2'])
   })
 
+  test('keeps photos attached when an ongoing stop grows after finishing', () => {
+    const plan = planStops(
+      [detected(100, 900)],
+      [{ id: 'photo-stop', startedAt: 200, endedAt: 250, labeled: true }],
+      ids()
+    )
+    expect(plan.upserts.map((entry) => entry.id)).toEqual(['photo-stop'])
+    expect(plan.deletes).toEqual([])
+  })
+
   test('never matches one stored stop twice', () => {
     const plan = planStops(
       [detected(0, 100), detected(90, 200)],
