@@ -6,6 +6,7 @@ export const esPapers = {
   lastUpdated: 'Última actualización',
   update: 'Actualizar',
   expiresOn: 'Vence el',
+  validIn: 'Vence en',
   days: 'días',
   today: 'Hoy',
   expired: 'Vencido',

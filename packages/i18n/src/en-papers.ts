@@ -6,6 +6,7 @@ export const enPapers = {
   lastUpdated: 'Last updated',
   update: 'Update',
   expiresOn: 'Expires on',
+  validIn: 'Expires in',
   days: 'days',
   today: 'Today',
   expired: 'Expired',

@@ -9,10 +9,10 @@ export const esCommon = {
   loadError: 'No pudimos cargar los datos.',
   notFound: 'No encontramos lo que buscas.',
   tabs: {
-    record: 'Grabar',
-    history: 'Historial',
-    bike: 'Moto',
-    settings: 'Ajustes',
+    home: 'Inicio',
+    rides: 'Rodadas',
+    bike: 'Vehículo',
+    more: 'Más',
   },
   map: {
     attribution: '© OpenFreeMap © OpenStreetMap',

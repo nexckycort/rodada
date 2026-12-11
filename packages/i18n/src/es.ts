@@ -1,6 +1,7 @@
 import { esAccount } from './es-account.ts'
 import { esBike } from './es-bike.ts'
 import { esCommon } from './es-common.ts'
+import { esHome } from './es-home.ts'
 import { esOnboarding } from './es-onboarding.ts'
 import { esPapers } from './es-papers.ts'
 import { esRecording } from './es-recording.ts'
@@ -11,6 +12,7 @@ import { esStops } from './es-stops.ts'
 export const es = {
   appName: 'Rodada',
   common: esCommon,
+  home: esHome,
   recording: esRecording,
   rides: esRides,
   stops: esStops,
