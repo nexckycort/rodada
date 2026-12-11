@@ -17,6 +17,15 @@ import { Auth } from './modules/auth/service.ts'
 import { BikesHandlers } from './modules/bikes/http.ts'
 import { BikesRepo } from './modules/bikes/repo.ts'
 import { Bikes } from './modules/bikes/service.ts'
+import { CaptchaSolver } from './modules/documents/captcha-solver.ts'
+import { DocumentsHandlers } from './modules/documents/http.ts'
+import { DocumentsRepo } from './modules/documents/repo.ts'
+import { Runt, RuntHttp } from './modules/documents/runt.ts'
+import { Documents } from './modules/documents/service.ts'
+import { FinesHandlers } from './modules/fines/http.ts'
+import { FinesRepo } from './modules/fines/repo.ts'
+import { Fines } from './modules/fines/service.ts'
+import { Simit, SimitHttp } from './modules/fines/simit.ts'
 import { PhotosHandlers } from './modules/photos/http.ts'
 import { PhotosRepo } from './modules/photos/repo.ts'
 import { Photos } from './modules/photos/service.ts'
@@ -28,22 +37,37 @@ import { Rides } from './modules/rides/service.ts'
 const Repositories = Layer.mergeAll(
   BikesRepo.layer,
   RidesRepo.layer,
-  PhotosRepo.layer
+  PhotosRepo.layer,
+  DocumentsRepo.layer,
+  FinesRepo.layer
 ).pipe(Layer.provide(DatabaseLive))
 
-const Services = Layer.mergeAll(Bikes.layer, Rides.layer, Photos.layer).pipe(
-  Layer.provide([Repositories, PhotoStore.layerDisk])
+const Services = Layer.mergeAll(
+  Bikes.layer,
+  Rides.layer,
+  Photos.layer,
+  Documents.layer,
+  Fines.layer
+).pipe(
+  Layer.provide([Repositories, PhotoStore.layerDisk, Runt.layer, Simit.layer])
 )
 
 const ApiRoutes = HttpApiBuilder.layer(Api, {
   openapiPath: '/openapi.json',
 }).pipe(
-  Layer.provide([AuthHandlers, BikesHandlers, RidesHandlers, PhotosHandlers]),
+  Layer.provide([
+    AuthHandlers,
+    BikesHandlers,
+    RidesHandlers,
+    PhotosHandlers,
+    DocumentsHandlers,
+    FinesHandlers,
+  ]),
   Layer.provide([RequestValidationLive, ErrorBoundaryLive, AuthenticationLive]),
   Layer.provide(Services)
 )
 
-export const AppRoutes = Layer.mergeAll(
+export const AppRoutesWithoutClients = Layer.mergeAll(
   ApiRoutes,
   BetterAuthRoutes,
   HealthRoutes,
@@ -54,4 +78,13 @@ export const AppRoutes = Layer.mergeAll(
   Layer.provide(Auth.layer),
   Layer.provide(ErrorCapture.layerLog),
   Layer.provide(BunCrypto.layerSecureRandom)
+)
+
+export const AppRoutes = AppRoutesWithoutClients.pipe(
+  Layer.provide([
+    RuntHttp.layer,
+    CaptchaSolver.layer,
+    SimitHttp.layer,
+    DatabaseLive,
+  ])
 )
