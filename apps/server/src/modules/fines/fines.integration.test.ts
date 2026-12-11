@@ -1,5 +1,6 @@
 import { describe, expect } from 'bun:test'
-import { Effect } from 'effect'
+import { Fine } from '@rodada/contracts'
+import { Effect, Schema } from 'effect'
 import { makeTestApp } from '../../../testkit/app.ts'
 import { testDatabase } from '../../../testkit/database.ts'
 import { testEffect } from '../../../testkit/effect.ts'
@@ -8,6 +9,13 @@ import { runtResponds } from '../../../testkit/runt.ts'
 import { simitFine, simitResponds } from '../../../testkit/simit.ts'
 
 const databaseUrl = testDatabase()
+
+const decodePage = Schema.decodeUnknownSync(
+  Schema.Struct({
+    data: Schema.Array(Fine),
+    nextCursor: Schema.NullOr(Schema.String),
+  })
+)
 
 const RENEWED = {
   soat: ['2027-03-14T00:00:00.000-05:00'],
@@ -153,12 +161,9 @@ describe('bike fines', () => {
 
       const list = yield* app.get(`${bike}/fines`, rider.token)
       expect(list.status).toBe(200)
-      expect(
-        (list.body.data as { id: string }[]).map((fine) => fine.id)
-      ).toEqual(['C1', 'C2'])
-      expect((list.body.data as { overdue: boolean }[])[0]).toMatchObject({
-        overdue: true,
-      })
+      const stored = decodePage(list.body)
+      expect(stored.data.map((fine) => fine.id)).toEqual(['C1', 'C2'])
+      expect(stored.data[0]?.overdue).toBe(true)
       expect(simit.queries).toHaveLength(1)
     })
   )
@@ -179,20 +184,20 @@ describe('bike fines', () => {
       yield* app.post(`${bike}/fines/refresh`, {}, rider.token)
 
       const first = yield* app.get(`${bike}/fines?limit=2`, rider.token)
-      expect(
-        (first.body.data as { id: string }[]).map((fine) => fine.id)
-      ).toEqual(['C1', 'C2'])
-      const cursor = first.body.nextCursor as string
-      expect(cursor).toEqual(expect.any(String))
+      const firstPage = decodePage(first.body)
+      expect(firstPage.data.map((fine) => fine.id)).toEqual(['C1', 'C2'])
+      const cursor = firstPage.nextCursor
+      if (cursor === null) {
+        throw new Error('expected a next cursor for the second page')
+      }
 
       const second = yield* app.get(
         `${bike}/fines?limit=2&cursor=${encodeURIComponent(cursor)}`,
         rider.token
       )
-      expect(
-        (second.body.data as { id: string }[]).map((fine) => fine.id)
-      ).toEqual(['C3'])
-      expect(second.body.nextCursor).toBeNull()
+      const secondPage = decodePage(second.body)
+      expect(secondPage.data.map((fine) => fine.id)).toEqual(['C3'])
+      expect(secondPage.nextCursor).toBeNull()
 
       const invalid = yield* app.get(
         `${bike}/fines?cursor=not-a-cursor`,
