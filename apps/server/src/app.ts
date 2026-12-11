@@ -26,6 +26,9 @@ import { FinesHandlers } from './modules/fines/http.ts'
 import { FinesRepo } from './modules/fines/repo.ts'
 import { Fines } from './modules/fines/service.ts'
 import { Simit, SimitHttp } from './modules/fines/simit.ts'
+import { MaintenanceHandlers } from './modules/maintenance/http.ts'
+import { MaintenanceRepo } from './modules/maintenance/repo.ts'
+import { Maintenance } from './modules/maintenance/service.ts'
 import { PhotosHandlers } from './modules/photos/http.ts'
 import { PhotosRepo } from './modules/photos/repo.ts'
 import { Photos } from './modules/photos/service.ts'
@@ -39,7 +42,8 @@ const Repositories = Layer.mergeAll(
   RidesRepo.layer,
   PhotosRepo.layer,
   DocumentsRepo.layer,
-  FinesRepo.layer
+  FinesRepo.layer,
+  MaintenanceRepo.layer
 ).pipe(Layer.provide(DatabaseLive))
 
 const Services = Layer.mergeAll(
@@ -47,7 +51,8 @@ const Services = Layer.mergeAll(
   Rides.layer,
   Photos.layer,
   Documents.layer,
-  Fines.layer
+  Fines.layer,
+  Maintenance.layer
 ).pipe(
   Layer.provide([Repositories, PhotoStore.layerDisk, Runt.layer, Simit.layer])
 )
@@ -62,6 +67,7 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
     PhotosHandlers,
     DocumentsHandlers,
     FinesHandlers,
+    MaintenanceHandlers,
   ]),
   Layer.provide([RequestValidationLive, ErrorBoundaryLive, AuthenticationLive]),
   Layer.provide(Services)

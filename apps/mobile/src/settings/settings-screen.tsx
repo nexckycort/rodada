@@ -21,12 +21,13 @@ import {
 } from '../theme/preference'
 import { createStyles, useColors } from '../theme/use-theme'
 import { useKeepScreenOn, useSaveKeepScreenOn } from './keep-awake-queries'
-import { setUnits, usePreferences } from './preferences'
+import { setAutoRecord, setUnits, usePreferences } from './preferences'
 
 export function SettingsScreen() {
   const styles = useStyles()
   const colors = useColors()
   const units = usePreferences((state) => state.units)
+  const autoRecord = usePreferences((state) => state.autoRecord)
   const keepScreenOn = useKeepScreenOn()
   const { mutate: saveKeepScreenOn } = useSaveKeepScreenOn()
   const [theme, setTheme] = useState<ThemePreference>(savedThemePreference)
@@ -59,6 +60,27 @@ export function SettingsScreen() {
           tintColor={colors.primary}
         />
       </Pressable>
+      <Card>
+        <CardTitle>{strings.vehicle.vehicles.title}</CardTitle>
+        <Pressable
+          accessibilityRole='button'
+          accessibilityLabel={strings.vehicle.vehicles.title}
+          onPress={() => router.push('/(tabs)/bike')}
+          style={styles.switchRow}
+        >
+          <Text style={styles.label}>{strings.vehicle.vehicles.title}</Text>
+          <SymbolView
+            name={{
+              ios: 'chevron.right',
+              android: 'chevron_right',
+              web: 'chevron_right',
+            }}
+            size={16}
+            tintColor={colors.mutedForeground}
+          />
+        </Pressable>
+        <Text style={styles.hint}>{strings.vehicle.vehicles.hint}</Text>
+      </Card>
       <Card>
         <CardTitle>{strings.settings.general}</CardTitle>
         <Setting label={strings.settings.language}>
@@ -107,6 +129,32 @@ export function SettingsScreen() {
             trackColor={{ true: colors.primary, false: colors.muted }}
           />
         </View>
+        <View style={styles.switchRow}>
+          <Text style={styles.label}>{strings.settings.autoRecord}</Text>
+          <Switch
+            accessibilityLabel={strings.settings.autoRecord}
+            value={autoRecord}
+            onValueChange={(enabled) => void setAutoRecord(enabled)}
+            trackColor={{ true: colors.primary, false: colors.muted }}
+          />
+        </View>
+        <Pressable
+          accessibilityRole='button'
+          accessibilityLabel={strings.vehicle.reminders.title}
+          onPress={() => router.push('/reminders')}
+          style={styles.switchRow}
+        >
+          <Text style={styles.label}>{strings.vehicle.reminders.title}</Text>
+          <SymbolView
+            name={{
+              ios: 'chevron.right',
+              android: 'chevron_right',
+              web: 'chevron_right',
+            }}
+            size={16}
+            tintColor={colors.mutedForeground}
+          />
+        </Pressable>
       </Card>
       <BatteryGuide />
       <Card>

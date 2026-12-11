@@ -22,6 +22,7 @@ The contract is the only thing the server and the apps share. Old app versions s
 | `photos` | `PUT /api/rides/:rideId/stops/:stopId/photos/:photoId` (raw `image/jpeg`, 8 MB max), `GET /api/photos/:photoId`                                        |
 | `documents` | `GET /api/bikes/:id/documents`, `POST /api/bikes/:id/documents/refresh` — SOAT y tecnomecánica desde el RUNT                                        |
 | `fines`  | `GET /api/bikes/:id/fines/summary`, `GET /api/bikes/:id/fines`, `POST /api/bikes/:id/fines/refresh` — multas de tránsito desde SIMIT                   |
+| `maintenance` | `PUT /api/bikes/:bikeId/maintenance/:id`, `GET /api/bikes/:bikeId/maintenance`, `DELETE /api/bikes/:bikeId/maintenance/:id` — registros de mantenimiento |
 
 `api.test.ts` pins every route and status. `GET /health` and the docs (`/docs`, `/openapi.json`) live outside the contract.
 

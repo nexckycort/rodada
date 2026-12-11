@@ -86,7 +86,7 @@ export function BikePapers({ bikeId }: { bikeId: string }) {
   )
 }
 
-function DocumentRow({
+export function DocumentRow({
   name,
   expiresOn,
 }: {

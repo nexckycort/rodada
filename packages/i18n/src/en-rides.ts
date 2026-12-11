@@ -63,6 +63,7 @@ export const enRides: typeof esRides = {
     deleteTitle: 'Delete this ride?',
     deleteBody: 'The track, stops and photos will be deleted.',
     share: 'Share',
+    export: 'Export GPX',
     startHere: 'Start the ride here',
     endHere: 'End here',
     resetCrop: 'Restore full route',

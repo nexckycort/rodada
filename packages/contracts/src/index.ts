@@ -48,6 +48,13 @@ export {
   PlateRequired,
 } from './modules/fines/contract.ts'
 export {
+  MaintenanceApi,
+  MaintenanceInput,
+  MaintenanceKind,
+  MaintenanceList,
+  MaintenanceRecord,
+} from './modules/maintenance/contract.ts'
+export {
   FuelFill,
   Interval,
   Ride,

@@ -3,13 +3,14 @@ import {
   type GpsSample,
   type PauseInterval,
   simplify,
+  toGpx,
 } from '@rodada/core'
 import { randomUUID } from 'expo-crypto'
 import type { SQLiteDatabase } from 'expo-sqlite'
 import { getDb, withWriteTxn } from './db'
 import { odometerDeltaKm } from './odometer'
 import { findRide, loadPauses, loadSamples } from './queries'
-import { cropFromRow, type StopRow } from './rows'
+import { cropFromRow, stopFromRow, type StopRow } from './rows'
 import { insideCrop, planStops } from './stop-matching'
 
 const PREVIEW_TOLERANCE_M = 25
@@ -128,6 +129,27 @@ export const reanalyzeInTxn = async (txn: SQLiteDatabase, rideId: string) => {
 }
 
 type StoredStopRow = StopRow & { photo_count: number }
+
+export const buildGpx = async (
+  rideId: string
+): Promise<{ readonly name: string; readonly gpx: string } | null> => {
+  const db = await getDb()
+  const ride = await findRide(db, rideId)
+  if (ride === null) return null
+  const [samples, rows] = await Promise.all([
+    loadSamples(db, rideId),
+    loadStoredStops(db, rideId),
+  ])
+  const name = ride.title ?? 'Rodada'
+  return {
+    name,
+    gpx: toGpx({
+      name,
+      samples,
+      stops: rows.map((row) => stopFromRow(row, [])),
+    }),
+  }
+}
 
 const loadStoredStops = (db: SQLiteDatabase, rideId: string) =>
   db.getAllAsync<StoredStopRow>(

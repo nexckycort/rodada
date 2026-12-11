@@ -8,6 +8,7 @@ import { enRecording } from './en-recording.ts'
 import { enRides } from './en-rides.ts'
 import { enSettings } from './en-settings.ts'
 import { enStops } from './en-stops.ts'
+import { enVehicle } from './en-vehicle.ts'
 import type { Strings } from './es.ts'
 
 export const en: Strings = {
@@ -22,4 +23,5 @@ export const en: Strings = {
   settings: enSettings,
   account: enAccount,
   onboarding: enOnboarding,
+  vehicle: enVehicle,
 }

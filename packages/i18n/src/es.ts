@@ -8,6 +8,7 @@ import { esRecording } from './es-recording.ts'
 import { esRides } from './es-rides.ts'
 import { esSettings } from './es-settings.ts'
 import { esStops } from './es-stops.ts'
+import { esVehicle } from './es-vehicle.ts'
 
 export const es = {
   appName: 'Rodada',
@@ -21,6 +22,7 @@ export const es = {
   settings: esSettings,
   account: esAccount,
   onboarding: esOnboarding,
+  vehicle: esVehicle,
 }
 
 export type Strings = typeof es

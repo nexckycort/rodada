@@ -62,6 +62,7 @@ export const esRides = {
     deleteTitle: '¿Borrar esta rodada?',
     deleteBody: 'Se borrarán la traza, las paradas y las fotos.',
     share: 'Compartir',
+    export: 'Exportar GPX',
     startHere: 'Empezar la rodada aquí',
     endHere: 'Terminar aquí',
     resetCrop: 'Restaurar recorrido completo',
