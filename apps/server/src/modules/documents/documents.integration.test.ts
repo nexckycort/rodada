@@ -277,14 +277,13 @@ describe('bike documents', () => {
     })
   )
 
-  testEffect('sends the RUNT the rider IP the trusted proxy saw', () =>
+  testEffect('sends the RUNT the rider IP the Cloudflare saw', () =>
     Effect.gen(function* () {
       const runt = runtResponds(RENEWED)
       const app = yield* makeTestApp({
         databaseUrl: databaseUrl,
         runtHttp: runt.layer,
-        peerAddress: '10.0.0.5',
-        trustedProxies: '10.0.0.0/8',
+        peerAddress: '162.158.12.7',
       })
       const rider = yield* signUp(app)
       const bikeId = yield* createBike(app, rider.token)
@@ -307,33 +306,35 @@ describe('bike documents', () => {
     })
   )
 
-  testEffect('ignores a forwarded IP from a client that is not a proxy', () =>
-    Effect.gen(function* () {
-      const runt = runtResponds(RENEWED)
-      const app = yield* makeTestApp({
-        databaseUrl: databaseUrl,
-        runtHttp: runt.layer,
-        peerAddress: '181.50.1.2',
+  testEffect(
+    'ignores a forwarded IP that did not come through Cloudflare',
+    () =>
+      Effect.gen(function* () {
+        const runt = runtResponds(RENEWED)
+        const app = yield* makeTestApp({
+          databaseUrl: databaseUrl,
+          runtHttp: runt.layer,
+          peerAddress: '181.50.1.2',
+        })
+        const rider = yield* signUp(app)
+        const bikeId = yield* createBike(app, rider.token)
+
+        const response = yield* app.fetch(
+          `/api/bikes/${bikeId}/documents/refresh`,
+          {
+            method: 'POST',
+            headers: {
+              authorization: `Bearer ${rider.token}`,
+              'content-type': 'application/json',
+              'x-forwarded-for': '6.6.6.6',
+            },
+            body: JSON.stringify({ plate: 'XYZ78D', owner: OWNER }),
+          }
+        )
+
+        expect(response.status).toBe(200)
+        expect(new Set(runt.forwardedFor)).toEqual(new Set(['181.50.1.2']))
       })
-      const rider = yield* signUp(app)
-      const bikeId = yield* createBike(app, rider.token)
-
-      const response = yield* app.fetch(
-        `/api/bikes/${bikeId}/documents/refresh`,
-        {
-          method: 'POST',
-          headers: {
-            authorization: `Bearer ${rider.token}`,
-            'content-type': 'application/json',
-            'x-forwarded-for': '6.6.6.6',
-          },
-          body: JSON.stringify({ plate: 'XYZ78D', owner: OWNER }),
-        }
-      )
-
-      expect(response.status).toBe(200)
-      expect(new Set(runt.forwardedFor)).toEqual(new Set(['181.50.1.2']))
-    })
   )
 
   testEffect('answers 503 when the RUNT is unreachable', () =>
