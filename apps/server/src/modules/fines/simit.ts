@@ -5,6 +5,7 @@ import {
   HttpClientRequest,
   HttpClientResponse,
 } from 'effect/http'
+import { forwardClientIp } from '../../infrastructure/http/client-ip.ts'
 
 const CAPTCHA_URL = 'https://qxcaptcha.fcm.org.co/api.php'
 const STATEMENT_URL =
@@ -81,7 +82,7 @@ export class Simit extends Context.Service<
   }
 >()('@rodada/server/modules/fines/simit', {
   make: Effect.gen(function* () {
-    const http = yield* SimitHttp
+    const http = forwardClientIp(yield* SimitHttp)
 
     const question = HttpClientRequest.post(CAPTCHA_URL).pipe(
       HttpClientRequest.bodyUrlParams({ endpoint: 'question' }),

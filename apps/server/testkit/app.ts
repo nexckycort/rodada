@@ -1,8 +1,8 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Effect, Layer, Redacted, Schema } from 'effect'
-import { HttpRouter, HttpServer } from 'effect/http'
+import { Effect, Layer, Option, Redacted, Schema } from 'effect'
+import { HttpRouter, HttpServer, HttpServerRequest } from 'effect/http'
 import { AppRoutesWithoutClients } from '../src/app.ts'
 import { databaseLiveFor } from '../src/infrastructure/db/client.ts'
 import { CaptchaSolver } from '../src/modules/documents/captcha-solver.ts'
@@ -29,6 +29,8 @@ export const makeTestApp = Effect.fn(function* (options: {
   readonly runtHttp?: Layer.Layer<RuntHttp>
   readonly captchaSolver?: Layer.Layer<CaptchaSolver>
   readonly simitHttp?: Layer.Layer<SimitHttp>
+  readonly peerAddress?: string
+  readonly trustedProxies?: string
 }) {
   const uploadsDir = yield* Effect.acquireRelease(
     Effect.promise(() => mkdtemp(join(tmpdir(), 'rodada-uploads-'))),
@@ -36,11 +38,15 @@ export const makeTestApp = Effect.fn(function* (options: {
   )
   const { handler, dispose } = HttpRouter.toWebHandler(
     AppRoutesWithoutClients.pipe(
+      Layer.provideMerge(connectedFrom(options.peerAddress)),
       Layer.provide(HttpServer.layerServices),
       Layer.provide(
         testConfig({
           DATABASE_URL: options.databaseUrl,
           UPLOADS_DIR: uploadsDir,
+          ...(options.trustedProxies && {
+            TRUSTED_PROXIES: options.trustedProxies,
+          }),
         })
       ),
       Layer.provide([
@@ -93,5 +99,19 @@ export const makeTestApp = Effect.fn(function* (options: {
       call('DELETE', path, { ...(token && { token }) }),
   }
 })
+
+const connectedFrom = (peerAddress: string | undefined) =>
+  peerAddress === undefined
+    ? Layer.empty
+    : HttpRouter.middleware(
+        (effect) =>
+          Effect.updateService(
+            effect,
+            HttpServerRequest.HttpServerRequest,
+            (request) =>
+              request.modify({ remoteAddress: Option.some(peerAddress) })
+          ),
+        { global: true }
+      )
 
 export type TestApp = Effect.Success<ReturnType<typeof makeTestApp>>

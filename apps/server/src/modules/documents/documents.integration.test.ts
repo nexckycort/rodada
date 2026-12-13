@@ -204,7 +204,7 @@ describe('bike documents', () => {
   testEffect('retries a captcha rejection until the RUNT accepts', () =>
     Effect.gen(function* () {
       const runt = runtResponds({ ...RENEWED, accept: 'x7Kp2' })
-      const solver = captchaSolves(['wrong-1', 'wrong-2', 'x7Kp2'])
+      const solver = captchaSolves(['wrng1', 'wrng2', 'x7Kp2'])
       const app = yield* makeTestApp({
         databaseUrl: databaseUrl,
         runtHttp: runt.layer,
@@ -222,6 +222,117 @@ describe('bike documents', () => {
       expect(response.status).toBe(200)
       expect(runt.captchas).toHaveLength(3)
       expect(runt.auths).toHaveLength(3)
+    })
+  )
+
+  testEffect(
+    'skips a captcha read with the wrong length without querying',
+    () =>
+      Effect.gen(function* () {
+        const runt = runtResponds({ ...RENEWED, accept: 'x7Kp2' })
+        const solver = captchaSolves(['nNQayY', 'x7K', 'x7Kp2'])
+        const app = yield* makeTestApp({
+          databaseUrl: databaseUrl,
+          runtHttp: runt.layer,
+          captchaSolver: solver.layer,
+        })
+        const rider = yield* signUp(app)
+        const bikeId = yield* createBike(app, rider.token)
+
+        const response = yield* app.post(
+          `/api/bikes/${bikeId}/documents/refresh`,
+          { plate: 'XYZ78D', owner: OWNER },
+          rider.token
+        )
+
+        expect(response.status).toBe(200)
+        expect(runt.captchas).toHaveLength(3)
+        expect(runt.auths.map((auth) => auth.captcha)).toEqual(['x7Kp2'])
+      })
+  )
+
+  testEffect('surfaces the RUNT query limit instead of retrying', () =>
+    Effect.gen(function* () {
+      const runt = runtResponds({
+        limit: 'Se ha excedido el límite de consultas.',
+      })
+      const app = yield* makeTestApp({
+        databaseUrl: databaseUrl,
+        runtHttp: runt.layer,
+      })
+      const rider = yield* signUp(app)
+      const bikeId = yield* createBike(app, rider.token)
+
+      const response = yield* app.post(
+        `/api/bikes/${bikeId}/documents/refresh`,
+        { plate: 'XYZ78D', owner: OWNER },
+        rider.token
+      )
+
+      expect(response.status).toBe(422)
+      expect(response.body).toMatchObject({
+        message: 'Se ha excedido el límite de consultas.',
+      })
+      expect(runt.auths).toHaveLength(1)
+    })
+  )
+
+  testEffect('sends the RUNT the rider IP the trusted proxy saw', () =>
+    Effect.gen(function* () {
+      const runt = runtResponds(RENEWED)
+      const app = yield* makeTestApp({
+        databaseUrl: databaseUrl,
+        runtHttp: runt.layer,
+        peerAddress: '10.0.0.5',
+        trustedProxies: '10.0.0.0/8',
+      })
+      const rider = yield* signUp(app)
+      const bikeId = yield* createBike(app, rider.token)
+
+      const response = yield* app.fetch(
+        `/api/bikes/${bikeId}/documents/refresh`,
+        {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${rider.token}`,
+            'content-type': 'application/json',
+            'x-forwarded-for': '6.6.6.6, 181.50.1.2',
+          },
+          body: JSON.stringify({ plate: 'XYZ78D', owner: OWNER }),
+        }
+      )
+
+      expect(response.status).toBe(200)
+      expect(new Set(runt.forwardedFor)).toEqual(new Set(['181.50.1.2']))
+    })
+  )
+
+  testEffect('ignores a forwarded IP from a client that is not a proxy', () =>
+    Effect.gen(function* () {
+      const runt = runtResponds(RENEWED)
+      const app = yield* makeTestApp({
+        databaseUrl: databaseUrl,
+        runtHttp: runt.layer,
+        peerAddress: '181.50.1.2',
+      })
+      const rider = yield* signUp(app)
+      const bikeId = yield* createBike(app, rider.token)
+
+      const response = yield* app.fetch(
+        `/api/bikes/${bikeId}/documents/refresh`,
+        {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${rider.token}`,
+            'content-type': 'application/json',
+            'x-forwarded-for': '6.6.6.6',
+          },
+          body: JSON.stringify({ plate: 'XYZ78D', owner: OWNER }),
+        }
+      )
+
+      expect(response.status).toBe(200)
+      expect(new Set(runt.forwardedFor)).toEqual(new Set(['181.50.1.2']))
     })
   )
 

@@ -3,6 +3,7 @@ import { Api } from '@rodada/contracts'
 import { Layer } from 'effect'
 import { HttpApiBuilder, HttpApiScalar } from 'effect/http-api'
 import { DatabaseLive } from './infrastructure/db/client.ts'
+import { ClientIpMiddleware } from './infrastructure/http/client-ip.ts'
 import { CorsMiddleware } from './infrastructure/http/cors.ts'
 import {
   ErrorBoundaryLive,
@@ -79,7 +80,8 @@ export const AppRoutesWithoutClients = Layer.mergeAll(
   HealthRoutes,
   HttpApiScalar.layer(Api, { path: '/docs' }),
   RequestIdMiddleware,
-  CorsMiddleware
+  CorsMiddleware,
+  ClientIpMiddleware
 ).pipe(
   Layer.provide(Auth.layer),
   Layer.provide(ErrorCapture.layerLog),
