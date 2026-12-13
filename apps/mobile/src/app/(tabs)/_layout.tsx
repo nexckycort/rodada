@@ -12,7 +12,7 @@ export default function TabsLayout() {
   const colors = useColors()
   const insets = useSafeAreaInsets()
   const styles = useStyles()
-  const router = useRouter()
+  const { push } = useRouter()
   const [recordPressed, setRecordPressed] = useState(false)
   return (
     <View style={styles.tabs}>
@@ -58,7 +58,7 @@ export default function TabsLayout() {
       <Pressable
         accessibilityRole='button'
         accessibilityLabel={strings.home.actions.ride}
-        onPress={() => router.push('/record')}
+        onPress={() => push('/record')}
         onPressIn={() => setRecordPressed(true)}
         onPressOut={() => setRecordPressed(false)}
         style={[

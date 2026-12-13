@@ -107,37 +107,46 @@ export function DocumentRow({
   const days = expiresOn === null ? null : daysUntil(expiresOn, today)
   return (
     <View style={styles.row}>
-      <SymbolView
-        name={
-          soat
-            ? ({
-                ios: 'checkmark.shield',
-                android: 'verified_user',
-                web: 'verified_user',
-              } as const)
-            : ({
-                ios: 'wrench.and.screwdriver',
-                android: 'build',
-                web: 'build',
-              } as const)
-        }
-        size={18}
-        tintColor={colors.mutedForeground}
-      />
-      <Text style={styles.name}>{name}</Text>
-      <View style={styles.status}>
+      <View style={styles.iconTile}>
+        <SymbolView
+          name={
+            soat
+              ? ({
+                  ios: 'checkmark.shield',
+                  android: 'verified_user',
+                  web: 'verified_user',
+                } as const)
+              : ({
+                  ios: 'wrench.and.screwdriver',
+                  android: 'build',
+                  web: 'build',
+                } as const)
+          }
+          size={25}
+          tintColor={colors.foreground}
+        />
+      </View>
+      <View style={styles.documentBody}>
+        <Text style={styles.name}>{name}</Text>
         <Text style={styles.meta}>
           {expiresOn === null
             ? strings.papers.statusNone
             : `${strings.papers.expiresOn} ${formatDay(expiresOn, locale)}`}
         </Text>
+      </View>
+      <View style={styles.status}>
+        {days !== null ? (
+          <Text style={styles.days}>
+            {formatNumber(Math.abs(days), locale)} {strings.papers.days}
+          </Text>
+        ) : null}
         {status === null ? null : (
           <View style={[styles.chip, { borderColor: tint }]}>
             <Text style={[styles.chipText, { color: tint }]}>
               {status === 'expired'
                 ? strings.papers.expired
                 : days !== null && days > 0
-                  ? `${formatNumber(days, locale)} ${strings.papers.days}`
+                  ? strings.papers.valid
                   : strings.papers.today}
             </Text>
           </View>
@@ -202,10 +211,6 @@ function FinesLine({
 
 const useStyles = createStyles((colors) => ({
   papers: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
     gap: space.sm,
   },
   list: { gap: space.sm },
@@ -213,10 +218,37 @@ const useStyles = createStyles((colors) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
-    minHeight: MIN_TOUCH,
+    minHeight: Math.max(MIN_TOUCH, 68),
+    padding: space.md,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
   },
-  name: { ...font.body, color: colors.foreground, flexShrink: 1 },
-  meta: { ...font.label, color: colors.mutedForeground },
+  iconTile: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    backgroundColor: colors.primarySubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  documentBody: { flex: 1, gap: 2 },
+  days: { ...font.heading, color: colors.foreground },
+  name: {
+    ...font.body,
+    fontWeight: '700',
+    color: colors.foreground,
+    flexShrink: 1,
+  },
+  meta: {
+    ...font.label,
+    fontWeight: '400',
+    fontSize: 11,
+    color: colors.mutedForeground,
+  },
   status: { alignItems: 'flex-end', gap: 2, marginLeft: 'auto' },
   chip: {
     borderRadius: radius.full,

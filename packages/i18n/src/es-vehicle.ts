@@ -7,6 +7,8 @@ export const esVehicle = {
   },
   addBike: 'Agregar moto',
   editBike: 'Editar moto',
+  obligations: 'Documentos y obligaciones',
+  motorcycle: 'Motocicleta',
   picoYPlaca: {
     title: 'Pico y placa',
     city: 'Ciudad',
@@ -21,6 +23,7 @@ export const esVehicle = {
     canGoOut: 'Puedes salir',
     cannotGoOut: 'Hoy no sales',
     noConfig: 'Configura tu ciudad para saber si puedes salir hoy.',
+    setUp: 'Configura tu ciudad',
     edit: 'Editar',
     save: 'Guardar',
     clear: 'Quitar',
@@ -67,9 +70,9 @@ export const esVehicle = {
       title: 'Impuesto vehicular',
       subtitle: 'Recordar en la fecha',
     },
-    oil: { title: 'Cambio de aceite', subtitle: 'Cada 3,000 km' },
+    oil: { title: 'Cambio de aceite', subtitle: 'Cada 3.000 km' },
     generalInspection: { title: 'Revisión general', subtitle: 'Cada 6 meses' },
-    tires: { title: 'Llantas', subtitle: 'Cada 10,000 km' },
+    tires: { title: 'Llantas', subtitle: 'Cada 10.000 km' },
     battery: { title: 'Batería', subtitle: 'Cada 12 meses' },
   },
   expenses: {

@@ -33,7 +33,8 @@ export function RideActions({ rideId }: { rideId: string }) {
     <View style={styles.actions}>
       <Button
         style={styles.action}
-        size='lg'
+        variant='outline'
+        size='sm'
         onPress={() =>
           router.push({ pathname: '/ride/[id]/share', params: { id: rideId } })
         }
@@ -45,8 +46,8 @@ export function RideActions({ rideId }: { rideId: string }) {
       </Button>
       <Button
         style={styles.action}
-        size='lg'
-        variant='secondary'
+        size='sm'
+        variant='outline'
         onPress={() => void shareGpx(rideId)}
       >
         <ButtonIcon
@@ -60,8 +61,8 @@ export function RideActions({ rideId }: { rideId: string }) {
       </Button>
       <Button
         style={styles.action}
-        size='lg'
-        variant='secondary'
+        size='sm'
+        variant='outline'
         onPress={() =>
           router.push({ pathname: '/ride/[id]/rename', params: { id: rideId } })
         }

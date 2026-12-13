@@ -1,19 +1,16 @@
 import { Text, View } from 'react-native'
 import { font, space } from '../components/ui/tokens'
-import { formatClock } from '../i18n/format'
 import { strings } from '../i18n/strings'
 import { useRecorder } from '../recording/recorder'
 import { useFormat } from '../settings/use-format'
 import { createStyles } from '../theme/use-theme'
-import { Speedometer } from './speedometer'
 
-const METRICS = ['distance', 'movingTime', 'avgSpeed'] as const
+const METRICS = ['distance', 'avgSpeed', 'speed'] as const
 
 export function LivePanel() {
   const styles = useStyles()
   return (
     <View style={styles.panel}>
-      <Speedometer />
       <View style={styles.row}>
         {METRICS.map((metric) => (
           <Metric key={metric} metric={metric} />
@@ -28,7 +25,7 @@ function Metric({ metric }: { metric: (typeof METRICS)[number] }) {
   const format = useFormat()
   const value = useRecorder((state) => {
     if (metric === 'distance') return format.distance(state.live.distanceM)
-    if (metric === 'movingTime') return formatClock(state.live.movingS)
+    if (metric === 'speed') return format.speed(state.live.currentKmh)
     return format.speed(state.live.avgMovingKmh)
   })
   const label = strings.rides.record[metric]
@@ -50,9 +47,7 @@ const useStyles = createStyles((colors) => ({
   panel: { gap: space.sm },
   row: {
     flexDirection: 'row',
-    borderTopWidth: 1,
-    borderColor: colors.border,
-    paddingTop: space.md,
+    paddingVertical: space.md,
   },
   metric: {
     flex: 1,

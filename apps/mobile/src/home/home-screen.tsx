@@ -1,25 +1,36 @@
 import { useRouter } from 'expo-router'
 import { SymbolView, type SymbolViewProps } from 'expo-symbols'
-import { Pressable, Text, View } from 'react-native'
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSession } from '../auth/session'
+import { BikeHeroImage } from '../bike/bike-hero-image'
 import { useActiveBike, useBikes } from '../bike/queries'
 import { Button, ButtonText } from '../components/ui/button'
 import { Skeleton } from '../components/ui/skeleton'
 import { font, MIN_TOUCH, radius, space } from '../components/ui/tokens'
 import { formatNumber } from '../i18n/format'
 import { locale, strings } from '../i18n/strings'
+import { HealthChip } from '../papers/health-chip'
 import { daysUntil } from '../papers/legal-status'
 import { useBikeDocuments, useBikeFinesSummary } from '../papers/queries'
 import { useToday } from '../papers/use-today'
 import { createStyles, useColors } from '../theme/use-theme'
-import { vehicleHealth } from './vehicle-health'
 
 export function HomeScreen() {
   const styles = useStyles()
   const { data: bikes, isPending } = useBikes()
   const active = useActiveBike()
+  const insets = useSafeAreaInsets()
   return (
-    <View style={styles.screen}>
+    <ScrollView
+      style={styles.screen}
+      contentInsetAdjustmentBehavior='automatic'
+      contentContainerStyle={[
+        styles.scroll,
+        { paddingTop: (Platform.OS === 'android' ? insets.top : 0) + space.sm },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
       <Greeting />
       {isPending ? (
         <View style={styles.content}>
@@ -28,25 +39,72 @@ export function HomeScreen() {
           <Skeleton height={160} rounded='lg' />
         </View>
       ) : active.data ? (
-        <BikeHero bikeId={active.data.id} name={active.data.name} />
+        <BikeHero
+          bikeId={active.data.id}
+          name={
+            [active.data.brand, active.data.model].filter(Boolean).join(' ') ||
+            active.data.name
+          }
+        />
       ) : bikes !== undefined && bikes.length > 0 ? (
         <NoActiveBike />
       ) : (
         <EmptyBikes />
       )}
-    </View>
+    </ScrollView>
   )
 }
 
 function Greeting() {
   const styles = useStyles()
   const user = useSession((state) => state.user)
+  const colors = useColors()
+  const { push } = useRouter()
   return (
     <View style={styles.greeting}>
-      <Text style={styles.appName}>{strings.appName}</Text>
+      <View style={styles.brandRow}>
+        <View style={styles.wordmark}>
+          <SymbolView
+            name={{ ios: 'mountain.2', android: 'landscape', web: 'landscape' }}
+            size={30}
+            tintColor={colors.primary}
+          />
+          <Text style={styles.appName}>{strings.appName}</Text>
+        </View>
+        <View style={styles.headerActions}>
+          <Pressable
+            accessibilityRole='button'
+            accessibilityLabel={strings.vehicle.reminders.title}
+            onPress={() => push('/reminders')}
+            style={styles.headerButton}
+          >
+            <SymbolView
+              name={{
+                ios: 'bell',
+                android: 'notifications_none',
+                web: 'notifications_none',
+              }}
+              size={24}
+              tintColor={colors.foreground}
+            />
+          </Pressable>
+          <Pressable
+            accessibilityRole='button'
+            accessibilityLabel={strings.account.title}
+            onPress={() => push('/account')}
+            style={styles.headerButton}
+          >
+            <View style={styles.avatar}>
+              <Text style={styles.avatarLetter}>
+                {user?.name?.slice(0, 1).toUpperCase() ?? 'R'}
+              </Text>
+            </View>
+          </Pressable>
+        </View>
+      </View>
       <Text style={styles.hello}>
         {user?.name
-          ? `${strings.home.greeting}, ${user.name}`
+          ? `${strings.home.greeting}, ${user.name.split(' ')[0]}`
           : strings.home.greetingFallback}
       </Text>
       <Text style={styles.subtitle}>{strings.home.subtitle}</Text>
@@ -56,25 +114,16 @@ function Greeting() {
 
 function BikeHero({ bikeId, name }: { bikeId: string; name: string }) {
   const styles = useStyles()
-  const colors = useColors()
   return (
     <View style={styles.content}>
       <View style={styles.hero}>
-        <SymbolView
-          name={{
-            ios: 'motorcycle',
-            android: 'two_wheeler',
-            web: 'two_wheeler',
-          }}
-          size={72}
-          tintColor={colors.primary}
-        />
+        <BikeHeroImage style={styles.heroImage} />
         <View style={styles.heroFooter}>
-          <Text style={styles.bikeName}>{name}</Text>
-          <View style={styles.heroMeta}>
+          <View style={styles.heroIdentity}>
+            <Text style={styles.bikeName}>{name}</Text>
             <BikePlate bikeId={bikeId} />
-            <HealthChip bikeId={bikeId} />
           </View>
+          <HealthChip bikeId={bikeId} />
         </View>
       </View>
       <QuickActions />
@@ -86,56 +135,24 @@ function BikeHero({ bikeId, name }: { bikeId: string; name: string }) {
 function BikePlate({ bikeId }: { bikeId: string }) {
   const styles = useStyles()
   const documents = useBikeDocuments(bikeId)
-  return <Text style={styles.plate}>{documents.data?.plate ?? '—'}</Text>
-}
-
-function HealthChip({ bikeId }: { bikeId: string }) {
-  const styles = useStyles()
-  const colors = useColors()
-  const today = useToday()
-  const documents = useBikeDocuments(bikeId)
-  const fines = useBikeFinesSummary(bikeId)
-  if (documents.isPending || documents.isError) return null
-  const health = vehicleHealth(documents.data, fines.data ?? null, today)
-  const tint =
-    health === 'ok'
-      ? colors.success
-      : health === 'expired'
-        ? colors.destructive
-        : colors.warning
-  const label =
-    health === 'ok'
-      ? strings.home.healthOk
-      : health === 'warning'
-        ? strings.home.healthWarning
-        : strings.home.healthExpired
-  return (
-    <View style={[styles.chip, { borderColor: tint }]}>
-      <SymbolView
-        name={{
-          ios: health === 'ok' ? 'checkmark.circle' : 'exclamationmark.circle',
-          android: health === 'ok' ? 'check_circle' : 'error_outline',
-          web: health === 'ok' ? 'check_circle' : 'error_outline',
-        }}
-        size={14}
-        tintColor={tint}
-      />
-      <Text style={[styles.chipText, { color: tint }]}>{label}</Text>
-    </View>
-  )
+  if (documents.isPending)
+    return <Skeleton height={20} width={72} rounded='md' />
+  return documents.data?.plate ? (
+    <Text style={styles.plate}>{documents.data.plate}</Text>
+  ) : null
 }
 
 function QuickActions() {
   const styles = useStyles()
   const colors = useColors()
-  const router = useRouter()
+  const { push } = useRouter()
   return (
     <View style={styles.actions}>
       <Pressable
         accessibilityRole='button'
         accessibilityLabel={strings.home.actions.ride}
         android_ripple={{ color: colors.pressed }}
-        onPress={() => router.push('/record')}
+        onPress={() => push('/record')}
         style={[styles.action, styles.actionPrimary]}
       >
         <SymbolView
@@ -150,7 +167,7 @@ function QuickActions() {
       <ActionButton
         icon={{ ios: 'map', android: 'map', web: 'map' }}
         label={strings.home.actions.routes}
-        onPress={() => router.push('/(tabs)/history')}
+        onPress={() => push('/(tabs)/history')}
       />
       <ActionButton
         icon={{
@@ -159,12 +176,12 @@ function QuickActions() {
           web: 'history',
         }}
         label={strings.home.actions.history}
-        onPress={() => router.push('/(tabs)/history')}
+        onPress={() => push('/(tabs)/history')}
       />
       <ActionButton
         icon={{ ios: 'wrench.and.screwdriver', android: 'build', web: 'build' }}
         label={strings.home.actions.maintenance}
-        onPress={() => router.push('/(tabs)/bike')}
+        onPress={() => push('/maintenance')}
       />
     </View>
   )
@@ -197,68 +214,80 @@ function ActionButton({
 
 function VehicleState({ bikeId }: { bikeId: string }) {
   const styles = useStyles()
-  const today = useToday()
-  const documents = useBikeDocuments(bikeId)
-  const fines = useBikeFinesSummary(bikeId)
-  const overdue = fines.data?.overdueCount ?? 0
-
-  const inDays = (expiresOn: string | null) =>
-    expiresOn === null ? null : daysUntil(expiresOn, today)
-
-  const soatDays = documents.data?.soatExpiresOn
-    ? inDays(documents.data.soatExpiresOn)
-    : null
-  const inspectionDays = documents.data?.inspectionExpiresOn
-    ? inDays(documents.data.inspectionExpiresOn)
-    : null
-
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{strings.home.vehicleState}</Text>
       <View style={styles.card}>
-        <StateRow
-          icon={{
-            ios: 'checkmark.shield',
-            android: 'verified_user',
-            web: 'verified_user',
-          }}
-          label={strings.papers.soat}
-          detail={
-            documents.data?.soatExpiresOn != null && soatDays !== null
-              ? `${strings.papers.validIn} ${formatNumber(soatDays, locale)} ${strings.papers.days}`
-              : null
-          }
-          ok={documents.data?.soatExpiresOn != null}
-        />
-        <StateRow
-          icon={{
-            ios: 'wrench.and.screwdriver',
-            android: 'build',
-            web: 'build',
-          }}
-          label={strings.papers.inspection}
-          detail={
-            documents.data?.inspectionExpiresOn != null &&
-            inspectionDays !== null
-              ? `${strings.papers.validIn} ${formatNumber(inspectionDays, locale)} ${strings.papers.days}`
-              : null
-          }
-          ok={documents.data?.inspectionExpiresOn != null}
-        />
-        <StateRow
-          icon={{ ios: 'doc.text', android: 'description', web: 'description' }}
-          label={strings.papers.finesTitle}
-          detail={
-            fines.data?.checkedAt != null
-              ? overdue > 0
-                ? strings.home.finesOverdue
-                : strings.home.finesClean
-              : null
-          }
-          ok={fines.data?.checkedAt != null && overdue === 0}
-        />
+        <DocumentStateRow bikeId={bikeId} document='soat' />
+        <DocumentStateRow bikeId={bikeId} document='inspection' />
+        <FinesStateRow bikeId={bikeId} />
       </View>
     </View>
+  )
+}
+
+function DocumentStateRow({
+  bikeId,
+  document,
+}: {
+  bikeId: string
+  document: 'soat' | 'inspection'
+}) {
+  const today = useToday()
+  const documents = useBikeDocuments(bikeId)
+  if (documents.isPending) return <Skeleton height={46} rounded='md' />
+  const expiresOn =
+    document === 'soat'
+      ? documents.data?.soatExpiresOn
+      : documents.data?.inspectionExpiresOn
+  const days = expiresOn ? daysUntil(expiresOn, today) : null
+  return (
+    <StateRow
+      icon={
+        document === 'soat'
+          ? {
+              ios: 'checkmark.shield',
+              android: 'verified_user',
+              web: 'verified_user',
+            }
+          : { ios: 'wrench.and.screwdriver', android: 'build', web: 'build' }
+      }
+      label={
+        document === 'soat' ? strings.papers.soat : strings.papers.inspection
+      }
+      detail={
+        days === null
+          ? strings.papers.statusNone
+          : days < 0
+            ? strings.papers.expired
+            : `${strings.papers.validIn} ${formatNumber(days, locale)} ${strings.papers.days}`
+      }
+      ok={days !== null && days >= 0}
+    />
+  )
+}
+
+function FinesStateRow({ bikeId }: { bikeId: string }) {
+  const fines = useBikeFinesSummary(bikeId)
+  if (fines.isPending) return <Skeleton height={46} rounded='md' />
+  const overdue = fines.data?.overdueCount ?? 0
+  return (
+    <StateRow
+      icon={{
+        ios: 'ticket',
+        android: 'confirmation_number',
+        web: 'confirmation_number',
+      }}
+      label={strings.papers.finesTitle}
+      detail={
+        fines.data?.checkedAt
+          ? overdue > 0
+            ? strings.home.finesOverdue
+            : strings.home.finesClean
+          : strings.papers.statusNone
+      }
+      ok={fines.data?.checkedAt != null && overdue === 0}
+    />
   )
 }
 
@@ -277,7 +306,9 @@ function StateRow({
   const colors = useColors()
   return (
     <View style={styles.row}>
-      <SymbolView name={icon} size={17} tintColor={colors.foreground} />
+      <View style={styles.rowIcon}>
+        <SymbolView name={icon} size={22} tintColor={colors.foreground} />
+      </View>
       <Text style={styles.rowLabel}>{label}</Text>
       <View style={styles.rowEnd}>
         {detail ? <Text style={styles.rowDetail}>{detail}</Text> : null}
@@ -300,7 +331,7 @@ function StateRow({
 function NoActiveBike() {
   const styles = useStyles()
   const colors = useColors()
-  const router = useRouter()
+  const { push } = useRouter()
   return (
     <View style={styles.content}>
       <View style={styles.empty}>
@@ -315,7 +346,7 @@ function NoActiveBike() {
         />
         <Text style={styles.emptyTitle}>{strings.home.noBikeTitle}</Text>
         <Text style={styles.emptyHint}>{strings.home.signInToStart}</Text>
-        <Button onPress={() => router.push('/(tabs)/bike')}>
+        <Button onPress={() => push('/(tabs)/bike')}>
           <ButtonText>{strings.home.addBike}</ButtonText>
         </Button>
       </View>
@@ -326,7 +357,7 @@ function NoActiveBike() {
 function EmptyBikes() {
   const styles = useStyles()
   const colors = useColors()
-  const router = useRouter()
+  const { push } = useRouter()
   return (
     <View style={styles.content}>
       <View style={styles.empty}>
@@ -341,7 +372,7 @@ function EmptyBikes() {
         />
         <Text style={styles.emptyTitle}>{strings.home.noBikeTitle}</Text>
         <Text style={styles.emptyHint}>{strings.home.noBikeHint}</Text>
-        <Button onPress={() => router.push('/(tabs)/bike')}>
+        <Button onPress={() => push('/(tabs)/bike')}>
           <ButtonText>{strings.home.addBike}</ButtonText>
         </Button>
       </View>
@@ -351,26 +382,44 @@ function EmptyBikes() {
 
 const useStyles = createStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  greeting: {
-    paddingHorizontal: space.xl,
-    paddingTop: space.xl,
-    gap: 2,
+  scroll: { paddingBottom: space.xl },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: space.md,
   },
-  appName: { ...font.heading, color: colors.foreground },
-  hello: { ...font.title, color: colors.foreground, marginTop: space.sm },
-  subtitle: { ...font.body, color: colors.mutedForeground },
-  content: { padding: space.xl, gap: space.lg },
-  hero: {
-    borderRadius: radius.xl,
-    borderCurve: 'continuous',
-    backgroundColor: colors.primarySubtle,
-    borderWidth: 1,
-    borderColor: colors.border,
-    height: 200,
+  wordmark: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  headerActions: { flexDirection: 'row', gap: space.xs },
+  headerButton: {
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.md,
   },
+  avatar: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.full,
+    backgroundColor: colors.primarySubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarLetter: { ...font.label, color: colors.primary },
+  greeting: {
+    paddingHorizontal: space.lg,
+    gap: 2,
+  },
+  appName: { ...font.title, fontStyle: 'italic', color: colors.foreground },
+  hello: { ...font.title, color: colors.foreground, marginTop: space.sm },
+  subtitle: { ...font.body, color: colors.mutedForeground },
+  content: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.lg },
+  hero: {
+    height: 250,
+    justifyContent: 'flex-end',
+    marginHorizontal: -space.lg,
+  },
+  heroImage: { width: '100%', height: 245, position: 'absolute', top: 0 },
   heroFooter: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -380,10 +429,13 @@ const useStyles = createStyles((colors) => ({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.lg,
-    padding: space.lg,
+    borderCurve: 'continuous',
+    padding: space.md,
+    marginHorizontal: space.lg,
+    boxShadow: `0 2px 5px ${colors.shadow}`,
   },
-  bikeName: { ...font.heading, color: colors.foreground, flexShrink: 1 },
-  heroMeta: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  heroIdentity: { flex: 1, alignItems: 'flex-start', gap: space.xs },
+  bikeName: { ...font.heading, color: colors.foreground },
   plate: {
     ...font.label,
     color: colors.foreground,
@@ -393,16 +445,6 @@ const useStyles = createStyles((colors) => ({
     borderRadius: radius.sm,
     overflow: 'hidden',
   },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-    paddingHorizontal: space.sm,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-    borderWidth: 1,
-  },
-  chipText: { ...font.label, fontSize: 12 },
   actions: { flexDirection: 'row', gap: space.sm },
   action: {
     flex: 1,
@@ -420,35 +462,46 @@ const useStyles = createStyles((colors) => ({
     backgroundColor: colors.primary,
     borderColor: colors.primary,
   },
-  actionLabel: { ...font.label, color: colors.foreground },
+  actionLabel: { ...font.label, fontSize: 11, color: colors.foreground },
   actionLabelPrimary: { color: colors.primaryForeground, fontWeight: '700' },
   section: { gap: space.md },
   sectionTitle: { ...font.heading, color: colors.foreground },
-  card: {
+  card: { gap: space.xs },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: MIN_TOUCH,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xs,
     backgroundColor: colors.card,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderCurve: 'continuous',
     borderWidth: 1,
     borderColor: colors.border,
   },
-  row: {
-    flexDirection: 'row',
+  rowIcon: {
+    width: 32,
+    height: 32,
+    backgroundColor: colors.muted,
+    borderRadius: radius.full,
     alignItems: 'center',
-    gap: space.md,
-    minHeight: MIN_TOUCH,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    justifyContent: 'center',
   },
-  rowLabel: { ...font.body, color: colors.foreground },
+  rowLabel: { ...font.label, color: colors.foreground, flexShrink: 1 },
   rowEnd: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
+    gap: space.sm,
+    flexShrink: 1,
     marginLeft: 'auto',
   },
-  rowDetail: { ...font.label, color: colors.mutedForeground },
+  rowDetail: {
+    ...font.label,
+    fontWeight: '400',
+    fontSize: 11,
+    color: colors.mutedForeground,
+  },
   empty: {
     alignItems: 'center',
     gap: space.md,

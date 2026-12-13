@@ -57,19 +57,31 @@ export function MaintenanceScreen({ bike }: { bike: Bike }) {
         {strings.vehicle.maintenance.upcoming}
       </Text>
       {isPending ? (
-        <Skeleton height={72} rounded='lg' />
+        <View style={styles.list}>
+          <Skeleton height={92} rounded='lg' />
+          <Skeleton height={64} rounded='lg' />
+          <Skeleton height={64} rounded='lg' />
+        </View>
       ) : isError ? (
         <Text style={styles.hint}>{strings.common.loadError}</Text>
       ) : records.length === 0 ? (
         <Text style={styles.hint}>{strings.vehicle.maintenance.empty}</Text>
       ) : (
         forecastServices(records, bike.odometerKm).map((service) => (
-          <View key={service.kind} style={styles.serviceCard}>
-            <SymbolView
-              name={iconOf(service.kind)}
-              size={20}
-              tintColor={colors.foreground}
-            />
+          <View
+            key={service.kind}
+            style={[
+              styles.serviceCard,
+              service.kind === 'oil' ? styles.featured : null,
+            ]}
+          >
+            <View style={styles.iconTile}>
+              <SymbolView
+                name={iconOf(service.kind)}
+                size={26}
+                tintColor={colors.foreground}
+              />
+            </View>
             <View style={styles.serviceBody}>
               <Text style={styles.serviceName}>{kindLabel(service.kind)}</Text>
               {service.dueInKm !== null ? (
@@ -79,16 +91,25 @@ export function MaintenanceScreen({ bike }: { bike: Bike }) {
                       ? `${strings.vehicle.maintenance.inPrefix} ${formatNumber(service.dueInKm, locale)} ${strings.vehicle.maintenance.kmUnit}`
                       : `${strings.vehicle.maintenance.overduePrefix} ${formatNumber(-service.dueInKm, locale)} ${strings.vehicle.maintenance.kmUnit}`}
                   </Text>
-                  <View style={styles.track}>
-                    <View
-                      style={[
-                        styles.fill,
-                        {
-                          width: `${Math.round((service.progress ?? 0) * 100)}%`,
-                        },
-                      ]}
-                    />
-                  </View>
+                  {service.kind === 'oil' ? (
+                    <View style={styles.track}>
+                      <View
+                        style={[
+                          styles.fill,
+                          {
+                            width: `${Math.round((service.progress ?? 0) * 100)}%`,
+                          },
+                        ]}
+                      />
+                    </View>
+                  ) : null}
+                  {service.kind === 'oil' && service.dueInKm !== null ? (
+                    <Text style={styles.progressMeta}>
+                      {formatNumber(bike.odometerKm, locale)} /{' '}
+                      {formatNumber(bike.odometerKm + service.dueInKm, locale)}{' '}
+                      km
+                    </Text>
+                  ) : null}
                 </>
               ) : service.dueOn !== null ? (
                 <Text style={styles.serviceMeta}>
@@ -160,11 +181,13 @@ function RecordRow({ entry, bike }: { entry: MaintenanceRecord; bike: Bike }) {
     ])
   return (
     <View style={styles.row}>
-      <SymbolView
-        name={iconOf(entry.kind)}
-        size={18}
-        tintColor={colors.foreground}
-      />
+      <View style={styles.iconTile}>
+        <SymbolView
+          name={iconOf(entry.kind)}
+          size={24}
+          tintColor={colors.foreground}
+        />
+      </View>
       <View style={styles.rowBody}>
         <Text style={styles.rowTitle}>{kindLabel(entry.kind)}</Text>
         <Text style={styles.rowMeta}>
@@ -303,7 +326,7 @@ const monthsUntil = (due: Date, today: Date) => {
 }
 
 const useStyles = createStyles((colors) => ({
-  list: { gap: space.md, paddingBottom: space.xxl },
+  list: { flexGrow: 1, gap: space.sm, paddingBottom: 88, minHeight: 380 },
   hint: { ...font.label, color: colors.mutedForeground },
   sectionTitle: {
     ...font.heading,
@@ -319,10 +342,26 @@ const useStyles = createStyles((colors) => ({
     borderCurve: 'continuous',
     borderWidth: 1,
     borderColor: colors.border,
-    padding: space.lg,
+    padding: space.md,
+  },
+  featured: { backgroundColor: colors.primarySubtle },
+  iconTile: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    backgroundColor: colors.muted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  progressMeta: {
+    ...font.label,
+    fontSize: 10,
+    color: colors.mutedForeground,
+    textAlign: 'right',
   },
   serviceBody: { flex: 1, gap: space.xs },
-  serviceName: { ...font.body, color: colors.foreground },
+  serviceName: { ...font.body, fontWeight: '700', color: colors.foreground },
   serviceMeta: { ...font.label, color: colors.mutedForeground },
   track: {
     height: 6,
@@ -341,30 +380,27 @@ const useStyles = createStyles((colors) => ({
     gap: space.md,
     minHeight: MIN_TOUCH,
     backgroundColor: colors.card,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: space.lg,
+    paddingHorizontal: space.md,
     paddingVertical: space.sm,
   },
   rowBody: { flex: 1, gap: 2 },
-  rowTitle: { ...font.body, color: colors.foreground },
+  rowTitle: { ...font.body, fontWeight: '700', color: colors.foreground },
   rowMeta: { ...font.label, color: colors.mutedForeground },
   fab: {
     position: 'absolute',
-    bottom: space.xxl,
-    right: space.xl,
+    bottom: space.md,
+    right: space.xs,
     width: 56,
     height: 56,
     borderRadius: radius.full,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.shadow,
-    shadowOpacity: 1,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 6,
+    boxShadow: `0 3px 8px ${colors.shadow}`,
   },
   sheetTitle: { ...font.heading, color: colors.foreground },
   label: { ...font.label, color: colors.mutedForeground },
@@ -375,7 +411,7 @@ const useStyles = createStyles((colors) => ({
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.border,
-    minHeight: MIN_TOUCH / 1.5,
+    minHeight: MIN_TOUCH,
     justifyContent: 'center',
   },
   kindSelected: {

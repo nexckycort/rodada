@@ -7,6 +7,8 @@ export const enVehicle = {
   },
   addBike: 'Add bike',
   editBike: 'Edit bike',
+  obligations: 'Documents and obligations',
+  motorcycle: 'Motorcycle',
   picoYPlaca: {
     title: 'Pico y placa',
     city: 'City',
@@ -21,6 +23,7 @@ export const enVehicle = {
     canGoOut: 'You can ride',
     cannotGoOut: 'Not today',
     noConfig: 'Set your city to know if you can ride today.',
+    setUp: 'Set your city',
     edit: 'Edit',
     save: 'Save',
     clear: 'Remove',

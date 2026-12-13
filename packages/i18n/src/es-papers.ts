@@ -39,6 +39,7 @@ export const esPapers = {
   fine: 'multa',
   fines: 'multas',
   finesNone: 'Sin multas',
+  finesSource: 'Consultado en el SIMIT',
   overdue: 'vencidas',
   overdueOne: 'vencida',
   byTotal: 'por',

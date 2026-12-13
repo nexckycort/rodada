@@ -2,7 +2,9 @@ import type { Bike } from '@rodada/core'
 import { useRouter } from 'expo-router'
 import { SymbolView } from 'expo-symbols'
 import { useEffect, useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { BikeHeroImage } from '../bike/bike-hero-image'
 import { Button, ButtonText } from '../components/ui/button'
 import { Card } from '../components/ui/card'
 import { Skeleton } from '../components/ui/skeleton'
@@ -30,17 +32,41 @@ type Tab = (typeof TABS)[number]
 
 export function VehicleScreen({ bikes }: { bikes: readonly Bike[] }) {
   const styles = useStyles()
-  const router = useRouter()
+  const colors = useColors()
+  const { push } = useRouter()
+  const insets = useSafeAreaInsets()
   const [activeId, setActiveId] = useState(bikes[0]?.id ?? '')
   const bike = bikes.find((candidate) => candidate.id === activeId) ?? bikes[0]
   const [tab, setTab] = useState<Tab>('summary')
   if (bike === undefined) return null
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView
+      contentInsetAdjustmentBehavior='automatic'
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: (Platform.OS === 'android' ? insets.top : 0) + space.sm },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>{bike.model ?? bike.name}</Text>
+        <Pressable
+          accessibilityRole='button'
+          accessibilityLabel={strings.vehicle.editBike}
+          hitSlop={8}
+          onPress={() =>
+            push({ pathname: '/bike/[id]', params: { id: bike.id } })
+          }
+          style={styles.headerButton}
+        >
+          <SymbolView
+            name={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }}
+            size={24}
+            tintColor={colors.foreground}
+          />
+        </Pressable>
+      </View>
       <HeroCard bike={bike} />
-      <Button variant='outline' onPress={() => router.push('/bike/[id]')}>
-        <ButtonText>{strings.vehicle.editBike}</ButtonText>
-      </Button>
       <TabRow value={tab} onChange={setTab} />
       {tab === 'summary' ? <SummaryTab bikeId={bike.id} /> : null}
       {tab === 'documents' ? <BikePapers bikeId={bike.id} /> : null}
@@ -77,22 +103,22 @@ export function VehicleScreen({ bikes }: { bikes: readonly Bike[] }) {
 
 function HeroCard({ bike }: { bike: Bike }) {
   const styles = useStyles()
-  const colors = useColors()
   const documents = useBikeDocuments(bike.id)
   return (
     <View style={styles.hero}>
-      <SymbolView
-        name={{ ios: 'motorcycle', android: 'two_wheeler', web: 'two_wheeler' }}
-        size={64}
-        tintColor={colors.primary}
-      />
+      <BikeHeroImage style={styles.heroImage} />
       <Text style={styles.brand}>{bike.brand ?? ''}</Text>
-      <Text style={styles.name}>{bike.name}</Text>
+      <View style={styles.identity}>
+        <Text style={styles.name}>{bike.model ?? bike.name}</Text>
+        <HealthChip bikeId={bike.id} />
+      </View>
       <View style={styles.metaRow}>
         {documents.data?.plate != null ? (
           <Text style={styles.plate}>{documents.data.plate}</Text>
         ) : null}
-        <HealthChip bikeId={bike.id} />
+        <Text style={styles.brand}>
+          {`${strings.vehicle.motorcycle} · ${bike.name}`}
+        </Text>
       </View>
     </View>
   )
@@ -138,73 +164,39 @@ function TabRow({
 
 function SummaryTab({ bikeId }: { bikeId: string }) {
   const styles = useStyles()
-  const colors = useColors()
-  const today = useToday()
   const documents = useBikeDocuments(bikeId)
   const fines = useBikeFinesSummary(bikeId)
-  const stored = usePreferences((state) => state.picoYPlaca[bikeId])
-  const status =
-    stored !== undefined
-      ? picoYPlacaStatus(stored.city, stored.digit, today)
-      : null
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{strings.papers.title}</Text>
-      <Card>
-        <DocumentRow
-          name={strings.papers.soat}
-          expiresOn={documents.data?.soatExpiresOn ?? null}
-        />
-        <DocumentRow
-          name={strings.papers.inspection}
-          expiresOn={documents.data?.inspectionExpiresOn ?? null}
-        />
-        <SummaryFinesRow
-          loaded={fines.data?.checkedAt != null}
-          overdueCount={fines.data?.overdueCount ?? 0}
-        />
-      </Card>
-      <Text style={styles.sectionTitle}>
-        {strings.vehicle.picoYPlaca.title}
-      </Text>
-      <Card>
-        {stored !== undefined ? (
-          <>
-            <View style={styles.row}>
-              <Text style={styles.rowLabel}>
-                {strings.vehicle.picoYPlaca.cities[stored.city]}
-              </Text>
-              <Text
-                style={[
-                  styles.rowLabel,
-                  {
-                    color:
-                      status === 'allowed'
-                        ? colors.success
-                        : colors.destructive,
-                  },
-                ]}
-              >
-                {status === 'allowed'
-                  ? strings.vehicle.picoYPlaca.canGoOut
-                  : strings.vehicle.picoYPlaca.cannotGoOut}
-              </Text>
-            </View>
-            <Text style={styles.hint}>{strings.vehicle.picoYPlaca.source}</Text>
-            <Button
-              variant='ghost'
-              onPress={() => void setPicoYPlaca(bikeId, null)}
-            >
-              <ButtonText>{strings.vehicle.picoYPlaca.clear}</ButtonText>
-            </Button>
-          </>
+      <Text style={styles.sectionTitle}>{strings.vehicle.obligations}</Text>
+      <View style={styles.obligations}>
+        {documents.isPending ? (
+          <Skeleton height={68} rounded='lg' />
         ) : (
-          <PicoYPlacaForm
-            bikeId={bikeId}
-            plate={documents.data?.plate ?? null}
+          <DocumentRow
+            name={strings.papers.soat}
+            expiresOn={documents.data?.soatExpiresOn ?? null}
           />
         )}
-      </Card>
+        {documents.isPending ? (
+          <Skeleton height={68} rounded='lg' />
+        ) : (
+          <DocumentRow
+            name={strings.papers.inspection}
+            expiresOn={documents.data?.inspectionExpiresOn ?? null}
+          />
+        )}
+        {fines.isPending ? (
+          <Skeleton height={68} rounded='lg' />
+        ) : (
+          <SummaryFinesRow
+            loaded={fines.data?.checkedAt != null}
+            overdueCount={fines.data?.overdueCount ?? 0}
+            overdueTotal={fines.data?.overdueTotal ?? 0}
+          />
+        )}
+        <PicoYPlacaRow bikeId={bikeId} plate={documents.data?.plate ?? null} />
+      </View>
     </View>
   )
 }
@@ -212,33 +204,161 @@ function SummaryTab({ bikeId }: { bikeId: string }) {
 function SummaryFinesRow({
   loaded,
   overdueCount,
+  overdueTotal,
 }: {
   loaded: boolean
   overdueCount: number
+  overdueTotal: number
 }) {
   const styles = useStyles()
   const colors = useColors()
-  const detail = loaded
-    ? overdueCount > 0
-      ? strings.home.finesOverdue
-      : strings.home.finesClean
-    : strings.papers.notChecked
   return (
-    <View style={styles.row}>
-      <SymbolView
-        name={{ ios: 'doc.text', android: 'description', web: 'description' }}
-        size={17}
-        tintColor={colors.foreground}
-      />
-      <Text style={styles.rowLabel}>{strings.papers.finesTitle}</Text>
-      <Text
-        style={[
-          styles.rowDetail,
-          loaded && overdueCount > 0 ? { color: colors.destructive } : null,
-        ]}
+    <View style={styles.summaryRow}>
+      <View style={styles.iconTile}>
+        <SymbolView
+          name={{
+            ios: 'ticket',
+            android: 'confirmation_number',
+            web: 'confirmation_number',
+          }}
+          size={24}
+          tintColor={colors.foreground}
+        />
+      </View>
+      <View style={styles.summaryBody}>
+        <Text style={styles.summaryTitle}>{strings.papers.finesTitle}</Text>
+        <Text style={styles.summaryMeta}>
+          {loaded ? strings.papers.finesSource : strings.papers.notChecked}
+        </Text>
+      </View>
+      {loaded ? (
+        <View style={styles.summaryEnd}>
+          <Text style={styles.amount}>
+            {formatMoney({ amount: overdueTotal, currency: 'COP' }, locale)}
+          </Text>
+          <StatusChip
+            ok={overdueCount === 0}
+            label={
+              overdueCount === 0
+                ? strings.papers.finesNone
+                : strings.home.finesOverdue
+            }
+          />
+        </View>
+      ) : null}
+    </View>
+  )
+}
+
+function PicoYPlacaRow({
+  bikeId,
+  plate,
+}: {
+  bikeId: string
+  plate: string | null
+}) {
+  const styles = useStyles()
+  const colors = useColors()
+  const today = useToday()
+  const stored = usePreferences((state) => state.picoYPlaca[bikeId])
+  const [editing, setEditing] = useState(false)
+  const allowed =
+    stored !== undefined &&
+    picoYPlacaStatus(stored.city, stored.digit, today) === 'allowed'
+  return (
+    <View style={styles.picoCard}>
+      <Pressable
+        accessibilityRole='button'
+        accessibilityState={{ expanded: editing }}
+        android_ripple={{ color: colors.pressed }}
+        onPress={() => setEditing((open) => !open)}
+        style={styles.picoRow}
       >
-        {detail}
-      </Text>
+        <View style={styles.iconTile}>
+          <SymbolView
+            name={{
+              ios: 'car',
+              android: 'directions_car',
+              web: 'directions_car',
+            }}
+            size={24}
+            tintColor={colors.foreground}
+          />
+        </View>
+        <View style={styles.summaryBody}>
+          <Text style={styles.summaryTitle}>
+            {strings.vehicle.picoYPlaca.title}
+          </Text>
+          <Text style={styles.summaryMeta}>
+            {stored !== undefined
+              ? strings.vehicle.picoYPlaca.cities[stored.city]
+              : strings.vehicle.picoYPlaca.setUp}
+          </Text>
+        </View>
+        {stored !== undefined ? (
+          <StatusChip
+            ok={allowed}
+            label={
+              allowed
+                ? strings.vehicle.picoYPlaca.canGoOut
+                : strings.vehicle.picoYPlaca.cannotGoOut
+            }
+          />
+        ) : (
+          <SymbolView
+            name={{
+              ios: 'chevron.right',
+              android: 'chevron_right',
+              web: 'chevron_right',
+            }}
+            size={18}
+            tintColor={colors.mutedForeground}
+          />
+        )}
+      </Pressable>
+      {editing ? (
+        <View style={styles.picoForm}>
+          {stored !== undefined ? (
+            <>
+              <Text style={styles.hint}>
+                {strings.vehicle.picoYPlaca.source}
+              </Text>
+              <Button
+                variant='outline'
+                onPress={() => void setPicoYPlaca(bikeId, null)}
+              >
+                <ButtonText>{strings.vehicle.picoYPlaca.clear}</ButtonText>
+              </Button>
+            </>
+          ) : (
+            <PicoYPlacaForm
+              bikeId={bikeId}
+              plate={plate}
+              onSaved={() => setEditing(false)}
+            />
+          )}
+        </View>
+      ) : null}
+    </View>
+  )
+}
+
+function StatusChip({ ok, label }: { ok: boolean; label: string }) {
+  const styles = useStyles()
+  const colors = useColors()
+  const tint = ok ? colors.success : colors.destructive
+  return (
+    <View style={[styles.statusChip, { borderColor: tint }]}>
+      <SymbolView
+        name={{
+          ios: ok ? 'checkmark' : 'xmark',
+          android: ok ? 'check' : 'close',
+          web: ok ? 'check' : 'close',
+        }}
+        size={14}
+        tintColor={tint}
+      />
+      <Text style={[styles.statusChipText, { color: tint }]}>{label}</Text>
     </View>
   )
 }
@@ -246,9 +366,11 @@ function SummaryFinesRow({
 function PicoYPlacaForm({
   bikeId,
   plate,
+  onSaved,
 }: {
   bikeId: string
   plate: string | null
+  onSaved: () => void
 }) {
   const styles = useStyles()
   const digit = plateDigit(plate)
@@ -309,7 +431,9 @@ function PicoYPlacaForm({
       {city !== null && chosenDigit !== null ? (
         <Button
           onPress={() =>
-            void setPicoYPlaca(bikeId, { city, digit: chosenDigit })
+            void setPicoYPlaca(bikeId, { city, digit: chosenDigit }).then(
+              onSaved
+            )
           }
         >
           <ButtonText>{strings.vehicle.picoYPlaca.save}</ButtonText>
@@ -360,18 +484,38 @@ function ExpensesTab({ bikeId }: { bikeId: string }) {
 }
 
 const useStyles = createStyles((colors) => ({
-  content: { padding: space.lg, gap: space.md, paddingBottom: space.xxl },
-  hero: {
-    alignItems: 'center',
-    gap: space.xs,
-    backgroundColor: colors.primarySubtle,
-    borderRadius: radius.xl,
-    borderCurve: 'continuous',
-    paddingVertical: space.xl,
+  content: {
     paddingHorizontal: space.lg,
+    gap: space.md,
+    paddingBottom: space.xxl,
   },
-  brand: { ...font.label, color: colors.mutedForeground },
-  name: { ...font.display, color: colors.foreground },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
+  headerTitle: { ...font.heading, color: colors.foreground, flex: 1 },
+  headerButton: {
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hero: { gap: 2 },
+  heroImage: {
+    height: 210,
+    marginHorizontal: -space.lg,
+    marginTop: -space.md,
+  },
+  brand: { ...font.label, fontWeight: '400', color: colors.mutedForeground },
+  identity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.sm,
+  },
+  name: { ...font.title, color: colors.foreground, flexShrink: 1 },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -387,17 +531,6 @@ const useStyles = createStyles((colors) => ({
     borderRadius: radius.sm,
     overflow: 'hidden',
   },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-    paddingHorizontal: space.sm,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    backgroundColor: colors.card,
-  },
-  chipText: { ...font.label, fontSize: 12 },
   tabRow: {
     flexDirection: 'row',
     gap: space.xs,
@@ -409,20 +542,84 @@ const useStyles = createStyles((colors) => ({
   },
   tab: {
     flex: 1,
-    minHeight: MIN_TOUCH * 0.8,
+    minHeight: MIN_TOUCH,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.full,
     paddingHorizontal: space.xs,
   },
   tabSelected: { backgroundColor: colors.primary },
-  tabLabel: { ...font.label, color: colors.mutedForeground },
+  tabLabel: { ...font.label, fontSize: 11, color: colors.mutedForeground },
   tabLabelSelected: {
     ...font.label,
+    fontSize: 11,
     color: colors.primaryForeground,
     fontWeight: '700',
   },
   section: { gap: space.md },
+  obligations: { gap: space.sm },
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 68,
+    padding: space.md,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  summaryBody: { flex: 1, gap: 2 },
+  summaryTitle: { ...font.body, fontWeight: '700', color: colors.foreground },
+  summaryMeta: {
+    ...font.label,
+    fontWeight: '400',
+    fontSize: 11,
+    color: colors.mutedForeground,
+  },
+  summaryEnd: { alignItems: 'flex-end', gap: 2 },
+  amount: { ...font.heading, color: colors.foreground },
+  picoCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+  },
+  picoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 68,
+    padding: space.md,
+  },
+  picoForm: {
+    gap: space.md,
+    paddingHorizontal: space.md,
+    paddingBottom: space.md,
+  },
+  statusChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    paddingHorizontal: space.sm,
+    paddingVertical: 3,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    backgroundColor: colors.card,
+  },
+  statusChipText: { ...font.label, fontSize: 12 },
+  iconTile: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    backgroundColor: colors.primarySubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   sectionTitle: { ...font.heading, color: colors.foreground },
   row: {
     flexDirection: 'row',
@@ -431,8 +628,8 @@ const useStyles = createStyles((colors) => ({
     gap: space.md,
     minHeight: MIN_TOUCH * 0.9,
   },
-  rowLabel: { ...font.body, color: colors.foreground },
-  rowDetail: { ...font.label, color: colors.mutedForeground },
+  rowLabel: { ...font.body, flexShrink: 1, color: colors.foreground },
+  rowDetail: { ...font.label, flexShrink: 1, color: colors.mutedForeground },
   hint: { ...font.label, color: colors.mutedForeground },
   formGap: { gap: space.md },
   label: { ...font.label, color: colors.mutedForeground },
@@ -443,7 +640,7 @@ const useStyles = createStyles((colors) => ({
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.border,
-    minHeight: MIN_TOUCH / 1.5,
+    minHeight: MIN_TOUCH,
     justifyContent: 'center',
   },
   citySelected: {

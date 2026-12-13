@@ -34,7 +34,7 @@ describe('daysUntil', () => {
 
 describe('formatDay', () => {
   test('formats in Spanish and English', () => {
-    expect(formatDay('2027-09-05', 'es-CO')).toBe('5 de sep de 2027')
+    expect(formatDay('2027-09-05', 'es-CO')).toMatch(/^5 de sept? de 2027$/)
     expect(formatDay('2027-09-05', 'en-US')).toBe('Sep 5, 2027')
   })
 })

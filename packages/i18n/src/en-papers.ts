@@ -38,6 +38,7 @@ export const enPapers = {
   fine: 'fine',
   fines: 'fines',
   finesNone: 'No fines',
+  finesSource: 'Checked on SIMIT',
   overdue: 'overdue',
   overdueOne: 'overdue',
   byTotal: 'for',
