@@ -12,9 +12,6 @@ export const env = {
   webOrigins: Config.Array(Schema.String, 'WEB_ORIGINS').pipe(
     Config.withDefault([])
   ),
-  trustedProxies: Config.Array(Schema.String, 'TRUSTED_PROXIES').pipe(
-    Config.withDefault([])
-  ),
   isDev: Config.String('NODE_ENV').pipe(
     Config.withDefault('production'),
     Config.map((nodeEnv) => nodeEnv !== 'production')

@@ -30,7 +30,6 @@ export const makeTestApp = Effect.fn(function* (options: {
   readonly captchaSolver?: Layer.Layer<CaptchaSolver>
   readonly simitHttp?: Layer.Layer<SimitHttp>
   readonly peerAddress?: string
-  readonly trustedProxies?: string
 }) {
   const uploadsDir = yield* Effect.acquireRelease(
     Effect.promise(() => mkdtemp(join(tmpdir(), 'rodada-uploads-'))),
@@ -44,9 +43,6 @@ export const makeTestApp = Effect.fn(function* (options: {
         testConfig({
           DATABASE_URL: options.databaseUrl,
           UPLOADS_DIR: uploadsDir,
-          ...(options.trustedProxies && {
-            TRUSTED_PROXIES: options.trustedProxies,
-          }),
         })
       ),
       Layer.provide([

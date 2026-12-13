@@ -207,15 +207,14 @@ describe('bike fines', () => {
     })
   )
 
-  testEffect('sends SIMIT the rider IP the trusted proxy saw', () =>
+  testEffect('sends SIMIT the rider IP the Cloudflare saw', () =>
     Effect.gen(function* () {
       const simit = simitResponds(() => [])
       const app = yield* makeTestApp({
         databaseUrl,
         runtHttp: runtResponds(RENEWED).layer,
         simitHttp: simit.layer,
-        peerAddress: '10.0.0.5',
-        trustedProxies: '10.0.0.0/8',
+        peerAddress: '162.158.12.7',
       })
       const rider = yield* signUp(app)
       const bike = yield* bikeOf(app, rider.token)
