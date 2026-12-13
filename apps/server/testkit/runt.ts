@@ -24,11 +24,13 @@ type Answer = {
   readonly inspections?: readonly string[]
   readonly refuse?: string
   readonly accept?: string
+  readonly limit?: string
 }
 
 export const runtResponds = (answer: Answer = {}) => {
   const auths: (typeof AuthBody.Type)[] = []
   const captchas: string[] = []
+  const forwardedFor: (string | null)[] = []
   const layer = Layer.succeed(
     RuntHttp,
     HttpClient.make((request) =>
@@ -36,6 +38,7 @@ export const runtResponds = (answer: Answer = {}) => {
     )
   )
   const respond = (request: HttpClientRequest.HttpClientRequest) => {
+    forwardedFor.push(request.headers['x-forwarded-for'] ?? null)
     if (request.url.endsWith('/captcha/libre-captcha/generar')) {
       const id = `captcha-${captchas.length + 1}`
       captchas.push(id)
@@ -52,6 +55,11 @@ export const runtResponds = (answer: Answer = {}) => {
           : ''
       )
       auths.push(decoded)
+      if (answer.limit) {
+        return Response.json({
+          response: { error: true, descripcionRespuesta: answer.limit },
+        })
+      }
       if (
         !answer.refuse &&
         answer.accept &&
@@ -91,7 +99,7 @@ export const runtResponds = (answer: Answer = {}) => {
       })),
     })
   }
-  return { auths, captchas, layer }
+  return { auths, captchas, forwardedFor, layer }
 }
 
 export const runtDown = () =>

@@ -207,6 +207,35 @@ describe('bike fines', () => {
     })
   )
 
+  testEffect('sends SIMIT the rider IP the trusted proxy saw', () =>
+    Effect.gen(function* () {
+      const simit = simitResponds(() => [])
+      const app = yield* makeTestApp({
+        databaseUrl,
+        runtHttp: runtResponds(RENEWED).layer,
+        simitHttp: simit.layer,
+        peerAddress: '10.0.0.5',
+        trustedProxies: '10.0.0.0/8',
+      })
+      const rider = yield* signUp(app)
+      const bike = yield* bikeOf(app, rider.token)
+      yield* registerPlate(app, bike, rider.token)
+
+      const refreshed = yield* app.fetch(`${bike}/fines/refresh`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${rider.token}`,
+          'content-type': 'application/json',
+          'x-forwarded-for': '6.6.6.6, 181.50.1.2',
+        },
+        body: '{}',
+      })
+
+      expect(refreshed.status).toBe(200)
+      expect(new Set(simit.forwardedFor)).toEqual(new Set(['181.50.1.2']))
+    })
+  )
+
   testEffect('answers 503 when SIMIT is unreachable', () =>
     Effect.gen(function* () {
       const app = yield* makeTestApp({

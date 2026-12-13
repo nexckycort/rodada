@@ -43,6 +43,7 @@ export const simitResponds = (
   fines: (plate: string) => ReturnType<typeof simitFine>[]
 ) => {
   const queries: { plate: string; proof: string }[] = []
+  const forwardedFor: (string | null)[] = []
   const layer = Layer.succeed(
     SimitHttp,
     HttpClient.make((request) =>
@@ -50,6 +51,7 @@ export const simitResponds = (
     )
   )
   const respond = (request: HttpClientRequest.HttpClientRequest) => {
+    forwardedFor.push(request.headers['x-forwarded-for'] ?? null)
     if (request.url.endsWith('/api.php')) {
       return Response.json({ error: false, data: { question: 'q-test' } })
     }
@@ -66,7 +68,7 @@ export const simitResponds = (
       pazSalvo: multas.length === 0,
     })
   }
-  return { queries, layer }
+  return { queries, forwardedFor, layer }
 }
 
 export const simitDown = () =>

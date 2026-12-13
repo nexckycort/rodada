@@ -5,6 +5,7 @@ import {
   HttpClientRequest,
   HttpClientResponse,
 } from 'effect/http'
+import { forwardClientIp } from '../../infrastructure/http/client-ip.ts'
 import { CaptchaSolver } from './captcha-solver.ts'
 
 const BASE_URL = 'https://runtproapi.runt.gov.co/CYRConsultaVehiculoMS'
@@ -17,10 +18,15 @@ const optional = <S extends Schema.Top>(schema: S) =>
 
 const Captcha = Schema.Struct({ id: Schema.String, imagen: Schema.String })
 
-const AuthAnswer = Schema.Struct({
+const AuthFields = {
   error: optional(Schema.Boolean),
   token: optional(Schema.String),
   descripcionRespuesta: optional(Schema.String),
+}
+
+const AuthAnswer = Schema.Struct({
+  ...AuthFields,
+  response: optional(Schema.Struct(AuthFields)),
 })
 
 const SoatPolicies = Schema.Array(
@@ -77,7 +83,7 @@ export class Runt extends Context.Service<
   }
 >()('@rodada/server/modules/documents/runt', {
   make: Effect.gen(function* () {
-    const http = yield* RuntHttp
+    const http = forwardClientIp(yield* RuntHttp)
     const solver = yield* CaptchaSolver
     const ok = HttpClient.filterStatusOk(http)
 
@@ -112,11 +118,12 @@ export class Runt extends Context.Service<
         http.execute,
         Effect.mapError((cause) => new RuntDown({ operation: 'auth', cause }))
       )
-      const answer = yield* HttpClientResponse.schemaBodyJson(AuthAnswer)(
+      const body = yield* HttpClientResponse.schemaBodyJson(AuthAnswer)(
         response
       ).pipe(
         Effect.mapError((cause) => new RuntDown({ operation: 'auth', cause }))
       )
+      const answer = body.response ?? body
       if (response.status === 200 && !answer.error && answer.token) {
         return answer.token
       }
@@ -184,6 +191,7 @@ export class Runt extends Context.Service<
         Captcha
       )
       const answer = yield* solver.solve(captcha.imagen)
+      if (answer.length !== CAPTCHA_LENGTH) return null
       return { id: captcha.id, captcha: answer }
     })
 
@@ -204,6 +212,7 @@ export class Runt extends Context.Service<
             )
           )
         )
+        if (captcha === null) continue
         const outcome = yield* attempt({ query, captcha }).pipe(
           Effect.catchTag('RuntRefused', (error) =>
             Effect.succeed({ refused: error })
@@ -245,7 +254,8 @@ export class Runt extends Context.Service<
   static readonly layer = Layer.effect(Runt, Runt.make)
 }
 
-const MAX_CAPTCHA_ATTEMPTS = 3
+const MAX_CAPTCHA_ATTEMPTS = 5
+const CAPTCHA_LENGTH = 5
 
 const latest = (dates: readonly (string | null | undefined)[]) =>
   dates
