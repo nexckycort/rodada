@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react'
 import { Modal, Pressable } from 'react-native'
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context'
 import { radius, space } from '../components/ui/tokens'
 import { createStyles } from '../theme/use-theme'
 
@@ -12,7 +16,6 @@ export function BottomModal({
   onClose: () => void
   children: ReactNode
 }) {
-  const styles = useStyles()
   return (
     <Modal
       visible={open}
@@ -21,11 +24,30 @@ export function BottomModal({
       onRequestClose={onClose}
     >
       {open ? (
-        <Pressable style={styles.sheet} onPress={() => undefined}>
-          {children}
-        </Pressable>
+        <SafeAreaProvider>
+          <Sheet>{children}</Sheet>
+        </SafeAreaProvider>
       ) : null}
     </Modal>
+  )
+}
+
+function Sheet({ children }: { children: ReactNode }) {
+  const styles = useStyles()
+  const insets = useSafeAreaInsets()
+  return (
+    <Pressable
+      style={[
+        styles.sheet,
+        {
+          paddingTop: insets.top + space.lg,
+          paddingBottom: insets.bottom + space.xl,
+        },
+      ]}
+      onPress={() => undefined}
+    >
+      {children}
+    </Pressable>
   )
 }
 
@@ -34,8 +56,6 @@ const useStyles = createStyles((colors) => ({
     flex: 1,
     backgroundColor: colors.card,
     paddingHorizontal: space.lg,
-    paddingTop: space.lg,
-    paddingBottom: space.xl,
     gap: space.md,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
