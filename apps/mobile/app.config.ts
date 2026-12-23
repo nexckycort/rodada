@@ -50,7 +50,10 @@ const config: ExpoConfig = {
       'android.permission.WAKE_LOCK',
       'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
     ],
-    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.ACTIVITY_RECOGNITION',
+    ],
   },
   plugins: [
     'expo-router',
@@ -89,6 +92,7 @@ const config: ExpoConfig = {
           'Rodada usa tus fotos para que agregues imágenes a las paradas de tu rodada.',
         cameraPermission:
           'Rodada usa la cámara para tomar fotos de las paradas de tu rodada.',
+        microphonePermission: false,
       },
     ],
     [

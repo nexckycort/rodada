@@ -16,4 +16,6 @@ export const enSettings: typeof esSettings = {
   autoRecord: 'Auto-record on movement',
   battery: 'Battery',
   version: 'Version',
+  privacy: 'Privacy policy',
+  privacyUrl: 'https://rodada.evuo.cc/privacy',
 }

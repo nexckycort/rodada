@@ -2,7 +2,7 @@ import Constants from 'expo-constants'
 import { router } from 'expo-router'
 import { SymbolView } from 'expo-symbols'
 import { type ReactNode, useState } from 'react'
-import { Pressable, Switch, Text, View } from 'react-native'
+import { Linking, Pressable, Switch, Text, View } from 'react-native'
 import { useSession } from '../auth/session'
 import { Card, CardTitle } from '../components/ui/card'
 import { ScrollScreen } from '../components/ui/screen'
@@ -189,6 +189,23 @@ export function SettingsScreen() {
             {Constants.expoConfig?.version ?? '—'}
           </Text>
         </View>
+        <Pressable
+          accessibilityRole='link'
+          accessibilityLabel={strings.settings.privacy}
+          onPress={() => void Linking.openURL(strings.settings.privacyUrl)}
+          style={styles.switchRow}
+        >
+          <Text style={styles.label}>{strings.settings.privacy}</Text>
+          <SymbolView
+            name={{
+              ios: 'arrow.up.right',
+              android: 'open_in_new',
+              web: 'open_in_new',
+            }}
+            size={16}
+            tintColor={colors.mutedForeground}
+          />
+        </Pressable>
       </Card>
     </ScrollScreen>
   )
