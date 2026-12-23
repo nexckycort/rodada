@@ -6,12 +6,12 @@ import Logo from './Logo.astro'
 <header>
   <Logo />
   <nav id="menu" aria-label="Navegación principal">
-    <a href="#funciones">Funciones</a>
-    <a href="#demo" data-demo="rutas">Cómo funciona</a>
-    <a href="#demo" data-demo="documentos">Mi moto</a>
-    <a href="#preguntas">Preguntas</a>
+    <a href="/#funciones">Funciones</a>
+    <a href="/#demo" data-demo="rutas">Cómo funciona</a>
+    <a href="/#demo" data-demo="documentos">Mi moto</a>
+    <a href="/#preguntas">Preguntas</a>
   </nav>
-  <a class="button" href="#lista"><Icon name="bell" /> Avísame</a>
+  <p class="soon">Próximamente</p>
   <button type="button" aria-label="Menú" aria-expanded="false" aria-controls="menu"><Icon name="menu" /></button>
 </header>
 
@@ -31,7 +31,7 @@ import Logo from './Logo.astro'
   nav { display: flex; align-items: center; gap: 3vw; font-size: 15px; font-weight: 700; }
   nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
   nav a:hover { color: var(--orange); }
-  .button { height: 44px; padding: 0 19px; font-size: 14px; }
+  .soon { color: var(--orange); font-size: 14px; font-weight: 700; }
   button { display: none; }
 
   @media (max-width: 950px) {
@@ -42,7 +42,7 @@ import Logo from './Logo.astro'
     header { height: 68px; }
     nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 8px; padding: 16px 24px; background: #101113; border-bottom: 1px solid var(--line); }
     nav.open { display: flex; }
-    .button { margin-left: auto; padding: 0 12px; font-size: 13px; }
+    .soon { margin-left: auto; font-size: 13px; }
     button { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -8px; }
   }
 

@@ -1,0 +1,66 @@
+---
+import Legal from '../layouts/Legal.astro'
+import { CONTACT_EMAIL } from '../site'
+---
+
+<Legal
+  title="Política de privacidad"
+  description="Qué datos usa Rodada: tus rodadas, fotos y datos de la moto se quedan en tu celular, sin cuentas, anuncios ni rastreo."
+  updated="Última actualización: 23 de diciembre de 2026"
+>
+  <p>Rodada es una app gratuita de evuo para grabar rodadas en moto. <strong>Tus rodadas, tus fotos y los datos de tu moto se guardan en tu celular.</strong> No hay cuentas, no tenemos servidores que reciban esos datos y no mostramos anuncios. Unas pocas funciones se conectan a internet; las explicamos abajo.</p>
+
+  <h2>Lo que se guarda en tu celular</h2>
+  <ul>
+    <li><strong>Rodadas:</strong> los puntos GPS del recorrido con su hora, altitud y velocidad, las pausas, las paradas y las estadísticas.</li>
+    <li><strong>Paradas:</strong> el nombre del lugar, las notas, los gastos y las fotos que agregues.</li>
+    <li><strong>Tu moto:</strong> los datos que escribas, como marca, modelo, kilometraje, consumo y mantenimientos.</li>
+    <li><strong>Preferencias:</strong> idioma, tema, unidades y recordatorios.</li>
+  </ul>
+  <p>evuo no recibe ni puede ver nada de esto.</p>
+
+  <h2>Ubicación</h2>
+  <p>Rodada usa tu ubicación precisa para dibujar el recorrido, calcular distancia y velocidad y detectar paradas. Si le das permiso, <strong>sigue usándola en segundo plano, con la pantalla apagada o la app cerrada, mientras haya una rodada en grabación</strong>. En Android verás una notificación fija todo ese tiempo. Cuando terminas la rodada, deja de registrar tu ubicación.</p>
+  <p>No usamos tu ubicación para publicidad ni para seguirte entre apps.</p>
+
+  <h2>Otros permisos</h2>
+  <ul>
+    <li><strong>Cámara y fotos:</strong> solo cuando agregas una foto a una parada. Rodada guarda una copia de la foto que tomas o eliges.</li>
+    <li><strong>Notificaciones:</strong> para mostrar que hay una rodada en grabación.</li>
+    <li><strong>Batería (Android):</strong> para pedirle al sistema que no cierre la app mientras grabas.</li>
+  </ul>
+  <p>Puedes quitar cualquier permiso en los ajustes de tu celular. Sin ubicación, Rodada no puede grabar.</p>
+
+  <h2>Lo que se conecta a internet</h2>
+  <p>Grabar funciona sin conexión. Cuando hay internet, Rodada se conecta para esto:</p>
+  <ul>
+    <li><strong>Mapas:</strong> para mostrar el mapa se descarga la zona que estás viendo. En Android viene de <a href="https://openfreemap.org/privacy/">OpenFreeMap</a> y en iPhone de <a href="https://www.apple.com/legal/privacy/">Apple Maps</a>. Ese servicio puede saber qué zona pides. No le enviamos tu recorrido.</li>
+    <li><strong>Nombre del lugar:</strong> al abrir una parada, la app envía sus coordenadas al servicio de ubicación del sistema, de <a href="https://policies.google.com/privacy">Google</a> en Android o de <a href="https://www.apple.com/legal/privacy/">Apple</a> en iPhone, para sugerirte un nombre.</li>
+    <li><strong>Actualizaciones:</strong> al abrirse, la app consulta el servicio de <a href="https://expo.dev/privacy">Expo</a> para descargar correcciones. Envía la plataforma, la versión de la app y un identificador aleatorio de instalación.</li>
+  </ul>
+  <p>Como en cualquier conexión, esos servicios reciben tu dirección IP y tratan los datos según sus propias políticas. Google Play y el App Store también pueden recoger datos técnicos, como informes de fallos, según los ajustes de tu celular.</p>
+
+  <h2>Cuando compartes</h2>
+  <p>El resumen de una rodada o su archivo GPX solo sale de Rodada si tú lo compartes. Ten en cuenta que el GPX y el mapa muestran dónde empezó y terminó tu recorrido. La app o persona que lo reciba decide qué hace con esa copia.</p>
+
+  <h2>Lo que no hacemos</h2>
+  <ul>
+    <li>No pedimos cuenta, correo ni número de teléfono.</li>
+    <li>No usamos analítica, publicidad ni rastreo.</li>
+    <li>No vendemos tus datos.</li>
+  </ul>
+
+  <h2 id="eliminar">Cómo borrar tus datos</h2>
+  <p>Al eliminar una rodada se borran su recorrido, sus paradas y sus fotos. Para borrar todo, desinstala Rodada o, en Android, entra a Ajustes → Apps → Rodada → Almacenamiento → Borrar datos.</p>
+  <p>Si tienes activa la copia de seguridad de tu celular (Google o iCloud), puede incluir los datos de Rodada. Esa copia está en tu cuenta y la administras tú desde los ajustes del sistema. Las rodadas que ya compartiste tampoco se borran.</p>
+
+  <h2>Menores de edad</h2>
+  <p>Rodada está pensada para personas que conducen moto y no está dirigida a menores de 13 años.</p>
+
+  <h2>Cambios</h2>
+  <p>Si una versión futura cambia la forma en que tratamos tus datos, por ejemplo al ofrecer cuentas o sincronización, actualizaremos esta página y su fecha antes de publicarla.</p>
+
+  <h2>Contacto</h2>
+  <p>Si tienes preguntas o quieres ejercer tus derechos sobre tus datos, escribe a evuo a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+  <p><a href="/privacy" hreflang="en">Read this policy in English</a></p>
+</Legal>

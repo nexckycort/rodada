@@ -1,0 +1,67 @@
+---
+import Legal from '../layouts/Legal.astro'
+import { CONTACT_EMAIL } from '../site'
+---
+
+<Legal
+  title="Privacy policy"
+  description="What data Rodada uses: your rides, photos and motorcycle details stay on your phone, with no accounts, ads or tracking."
+  updated="Last updated: December 23, 2026"
+  lang="en"
+>
+  <p>Rodada is a free app by evuo for recording motorcycle rides. <strong>Your rides, photos and motorcycle details are stored on your phone.</strong> There are no accounts, we run no servers that receive that data, and we show no ads. A few features connect to the internet; they are explained below.</p>
+
+  <h2>What is stored on your phone</h2>
+  <ul>
+    <li><strong>Rides:</strong> the GPS points of the route with their time, altitude and speed, plus pauses, stops and statistics.</li>
+    <li><strong>Stops:</strong> the place name, notes, expenses and photos you add.</li>
+    <li><strong>Your motorcycle:</strong> the details you enter, such as make, model, mileage, fuel use and maintenance.</li>
+    <li><strong>Preferences:</strong> language, theme, units and reminders.</li>
+  </ul>
+  <p>evuo does not receive and cannot see any of this.</p>
+
+  <h2>Location</h2>
+  <p>Rodada uses your precise location to draw the route, work out distance and speed, and detect stops. If you allow it, <strong>it keeps using your location in the background, with the screen off or the app closed, while a ride is being recorded</strong>. On Android you see a pinned notification the whole time. When you finish the ride, it stops recording your location.</p>
+  <p>We do not use your location for advertising or to track you across apps.</p>
+
+  <h2>Other permissions</h2>
+  <ul>
+    <li><strong>Camera and photos:</strong> only when you add a photo to a stop. Rodada keeps a copy of the photo you take or choose.</li>
+    <li><strong>Notifications:</strong> to show that a ride is being recorded.</li>
+    <li><strong>Battery (Android):</strong> to ask the system not to close the app while you record.</li>
+  </ul>
+  <p>You can remove any permission in your phone's settings. Without location, Rodada cannot record.</p>
+
+  <h2>What connects to the internet</h2>
+  <p>Recording works offline. When there is a connection, Rodada uses it for this:</p>
+  <ul>
+    <li><strong>Maps:</strong> showing the map downloads the area you are viewing, from <a href="https://openfreemap.org/privacy/">OpenFreeMap</a> on Android and <a href="https://www.apple.com/legal/privacy/">Apple Maps</a> on iPhone. That service can tell which area you request. We do not send it your route.</li>
+    <li><strong>Place names:</strong> when you open a stop, the app sends its coordinates to the system's location service, run by <a href="https://policies.google.com/privacy">Google</a> on Android or <a href="https://www.apple.com/legal/privacy/">Apple</a> on iPhone, to suggest a name.</li>
+    <li><strong>Updates:</strong> when it opens, the app asks <a href="https://expo.dev/privacy">Expo</a>'s service for fixes. It sends the platform, the app version and a random installation identifier.</li>
+  </ul>
+  <p>As with any connection, those services receive your IP address and handle data under their own policies. Google Play and the App Store may also collect technical data, such as crash reports, depending on your phone's settings.</p>
+
+  <h2>When you share</h2>
+  <p>A ride summary or its GPX file only leaves Rodada if you share it. Keep in mind that the GPX file and the map show where your ride started and ended. Whoever receives it decides what to do with that copy.</p>
+
+  <h2>What we don't do</h2>
+  <ul>
+    <li>We don't ask for an account, email or phone number.</li>
+    <li>We don't use analytics, advertising or tracking.</li>
+    <li>We don't sell your data.</li>
+  </ul>
+
+  <h2 id="delete">How to delete your data</h2>
+  <p>Deleting a ride removes its route, stops and photos. To delete everything, uninstall Rodada or, on Android, go to Settings → Apps → Rodada → Storage → Clear data.</p>
+  <p>If your phone's backup is on (Google or iCloud), it may include Rodada's data. That copy lives in your account and you manage it from the system settings. Rides you already shared are not deleted either.</p>
+
+  <h2>Children</h2>
+  <p>Rodada is meant for people who ride motorcycles and is not directed to children under 13.</p>
+
+  <h2>Changes</h2>
+  <p>If a future version changes how your data is handled, for example by offering accounts or sync, we will update this page and its date before releasing it.</p>
+
+  <h2>Contact</h2>
+  <p>If you have questions or want to exercise your data rights, write to evuo at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+  <p><a href="/privacidad" hreflang="es">Leer esta política en español</a></p>
+</Legal>

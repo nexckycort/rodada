@@ -8,7 +8,7 @@ import Icon from './Icon.astro'
   <p class="lead">Graba tus rutas sin señal, marca tus paradas y lleva al día los documentos y el mantenimiento de tu moto.</p>
   <div class="actions">
     <a class="button" href="#demo" data-demo="rutas"><Icon name="circle-play" /> Ver la demo</a>
-    <a class="button ghost" href="#lista"><Icon name="bell" /> Lista de espera</a>
+    <p class="soon">Próximamente en Google Play</p>
   </div>
   <p class="caption"><Icon name="map-pin" /> Andes colombianos</p>
 </section>
@@ -17,9 +17,8 @@ import Icon from './Icon.astro'
   .hero { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: clamp(560px, 46vw, 790px); padding: 5vw var(--gutter); background: linear-gradient(90deg, #070809e6, transparent 66%), linear-gradient(0deg, #08090ad9, transparent 25%), url('/images/ruta.webp') center 40% / cover; }
   h1 { margin: 22px 0 24px -0.025em; font-size: clamp(92px, 9.3vw, 159px); line-height: 0.86; }
   .lead { width: 46%; max-width: 510px; margin-bottom: 30px; color: #e2e1de; font-size: clamp(17px, 1.35vw, 22px); }
-  .actions { display: flex; gap: 12px; }
-  .ghost { border: 1px solid #ffffff68; background: #12121266; color: #fff; backdrop-filter: blur(9px); }
-  .ghost:hover { background: #ffffff15; }
+  .actions { display: flex; align-items: center; gap: 24px; }
+  .soon { font-weight: 700; }
   .caption { position: absolute; right: var(--gutter); bottom: 30px; display: flex; align-items: center; gap: 8px; color: #ddd; font-size: 13px; }
   .caption :global(.icon) { width: 17px; color: var(--orange); }
 
@@ -32,13 +31,7 @@ import Icon from './Icon.astro'
     .hero { min-height: 0; padding-top: min(70vw, 360px); padding-bottom: 30px; background: linear-gradient(0deg, #0b0c0d 0% calc(100% - min(83vw, 425px)), transparent calc(100% - min(45vw, 230px))), url('/images/ruta.webp') 84% top / auto min(84vw, 430px) no-repeat, #0b0c0d; }
     h1 { margin: 14px 0 20px; font-size: min(21vw, 106px); }
     .lead { width: 100%; margin-bottom: 22px; font-size: 16px; line-height: 1.55; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .actions .button { height: 50px; padding: 0 5px; gap: 7px; font-size: 15px; }
+    .actions { flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
     .caption { display: none; }
-  }
-
-  @media (max-width: 370px) {
-    .actions .button { font-size: 14px; }
-    .ghost :global(.icon) { display: none; }
   }
 </style>

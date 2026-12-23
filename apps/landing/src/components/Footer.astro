@@ -1,17 +1,14 @@
----
-import Icon from './Icon.astro'
----
-
 <footer>
   <strong>Rodada · Próximamente en Google Play</strong>
-  <a class="button" href="#lista"><Icon name="bell" /> Avísame cuando salga</a>
+  <a href="/privacidad">Política de privacidad</a>
 </footer>
 
 <style>
   footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 48px var(--gutter); }
+  a { display: inline-flex; align-items: center; min-height: 44px; }
+  a:hover { color: var(--orange); }
 
   @media (max-width: 760px) {
-    footer { flex-wrap: wrap; justify-content: center; padding-block: 36px; text-align: center; }
-    .button { width: 100%; margin-top: 8px; }
+    footer { flex-direction: column; padding-block: 36px; text-align: center; }
   }
 </style>
