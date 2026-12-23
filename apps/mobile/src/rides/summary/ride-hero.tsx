@@ -85,7 +85,6 @@ const useStyles = createStyles((colors) => ({
   title: { ...font.heading, color: colors.foreground },
   metrics: {
     flexDirection: 'row',
-    alignItems: 'center',
     paddingVertical: space.md,
     backgroundColor: colors.card,
     borderWidth: 1,
@@ -104,5 +103,10 @@ const useStyles = createStyles((colors) => ({
   },
   value: { ...font.heading, color: colors.foreground },
   durationValue: { ...font.heading, color: colors.foreground },
-  label: { ...font.label, fontSize: 11, color: colors.mutedForeground },
+  label: {
+    ...font.label,
+    fontSize: 11,
+    color: colors.mutedForeground,
+    textAlign: 'center',
+  },
 }))

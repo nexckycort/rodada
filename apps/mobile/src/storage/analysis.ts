@@ -1,5 +1,6 @@
 import {
   analyzeRide,
+  dropStaleStart,
   type GpsSample,
   type PauseInterval,
   simplify,
@@ -55,7 +56,7 @@ export const reanalyzeInTxn = async (txn: SQLiteDatabase, rideId: string) => {
     randomUUID
   )
   const preview = simplify(
-    samples
+    dropStaleStart(samples)
       .filter(
         (sample) =>
           crop === null || (sample.t >= crop.from && sample.t <= crop.to)
@@ -145,7 +146,7 @@ export const buildGpx = async (
     name,
     gpx: toGpx({
       name,
-      samples,
+      samples: dropStaleStart(samples),
       stops: rows.map((row) => stopFromRow(row, [])),
     }),
   }

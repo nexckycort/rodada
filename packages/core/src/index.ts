@@ -17,5 +17,6 @@ export {
   stepAutoPause,
   stepLive,
 } from './live.ts'
+export { dropStaleStart } from './stale-start.ts'
 export { decodeSamples, encodeSamples } from './track-codec.ts'
 export { RIDE_TUNING } from './tuning.ts'
