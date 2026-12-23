@@ -22,14 +22,13 @@ import {
 } from '../theme/preference'
 import { createStyles, useColors } from '../theme/use-theme'
 import { useKeepScreenOn, useSaveKeepScreenOn } from './keep-awake-queries'
-import { setAutoRecord, setUnits, usePreferences } from './preferences'
+import { setUnits, usePreferences } from './preferences'
 
 export function SettingsScreen() {
   const styles = useStyles()
   const colors = useColors()
   const user = useSession((state) => state.user)
   const units = usePreferences((state) => state.units)
-  const autoRecord = usePreferences((state) => state.autoRecord)
   const keepScreenOn = useKeepScreenOn()
   const { mutate: saveKeepScreenOn } = useSaveKeepScreenOn()
   const [theme, setTheme] = useState<ThemePreference>(savedThemePreference)
@@ -133,16 +132,6 @@ export function SettingsScreen() {
             value={keepScreenOn.data ?? false}
             disabled={keepScreenOn.isPending}
             onValueChange={(enabled) => saveKeepScreenOn(enabled)}
-            trackColor={{ true: colors.primary, false: colors.switchTrack }}
-          />
-        </View>
-        <View style={styles.switchRow}>
-          <Text style={styles.label}>{strings.settings.autoRecord}</Text>
-          <Switch
-            thumbColor={colors.switchThumb}
-            accessibilityLabel={strings.settings.autoRecord}
-            value={autoRecord}
-            onValueChange={(enabled) => void setAutoRecord(enabled)}
             trackColor={{ true: colors.primary, false: colors.switchTrack }}
           />
         </View>
