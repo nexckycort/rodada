@@ -12,6 +12,7 @@ import { font, radius, space } from '../components/ui/tokens'
 import { UNIT_SYSTEMS } from '../i18n/format'
 import { LANGUAGES, type Language, saveLanguage } from '../i18n/language'
 import { language, strings } from '../i18n/strings'
+import { hasBackend } from '../lib/backend'
 import { BatteryGuide } from '../permissions/battery-guide-view'
 import {
   saveThemePreference,
@@ -38,36 +39,38 @@ export function SettingsScreen() {
       <Text accessibilityRole='header' style={styles.screenTitle}>
         {strings.settings.title}
       </Text>
-      <Pressable
-        accessibilityRole='button'
-        accessibilityLabel={strings.account.settingsEntry}
-        onPress={() => router.push('/account')}
-        android_ripple={{ color: colors.pressed }}
-        style={styles.account}
-      >
-        <View style={styles.avatar}>
-          <Text style={styles.avatarLetter}>
-            {user?.name?.slice(0, 1).toUpperCase() ?? 'R'}
-          </Text>
-        </View>
-        <View style={styles.accountText}>
-          <Text style={styles.accountTitle}>
-            {user?.name ?? strings.account.title}
-          </Text>
-          <Text style={styles.hint}>
-            {user?.email ?? strings.account.settingsEntry}
-          </Text>
-        </View>
-        <SymbolView
-          name={{
-            ios: 'chevron.right',
-            android: 'chevron_right',
-            web: 'chevron_right',
-          }}
-          size={18}
-          tintColor={colors.mutedForeground}
-        />
-      </Pressable>
+      {hasBackend ? (
+        <Pressable
+          accessibilityRole='button'
+          accessibilityLabel={strings.account.settingsEntry}
+          onPress={() => router.push('/account')}
+          android_ripple={{ color: colors.pressed }}
+          style={styles.account}
+        >
+          <View style={styles.avatar}>
+            <Text style={styles.avatarLetter}>
+              {user?.name?.slice(0, 1).toUpperCase() ?? 'R'}
+            </Text>
+          </View>
+          <View style={styles.accountText}>
+            <Text style={styles.accountTitle}>
+              {user?.name ?? strings.account.title}
+            </Text>
+            <Text style={styles.hint}>
+              {user?.email ?? strings.account.settingsEntry}
+            </Text>
+          </View>
+          <SymbolView
+            name={{
+              ios: 'chevron.right',
+              android: 'chevron_right',
+              web: 'chevron_right',
+            }}
+            size={18}
+            tintColor={colors.mutedForeground}
+          />
+        </Pressable>
+      ) : null}
       <Pressable
         accessibilityRole='button'
         accessibilityLabel={strings.vehicle.vehicles.title}

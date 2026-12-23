@@ -10,6 +10,7 @@ import { Skeleton } from '../components/ui/skeleton'
 import { font, MIN_TOUCH, radius, space } from '../components/ui/tokens'
 import { formatNumber } from '../i18n/format'
 import { locale, strings } from '../i18n/strings'
+import { hasBackend } from '../lib/backend'
 import { HealthChip } from '../papers/health-chip'
 import { daysUntil } from '../papers/legal-status'
 import { useBikeDocuments, useBikeFinesSummary } from '../papers/queries'
@@ -88,18 +89,20 @@ function Greeting() {
               tintColor={colors.foreground}
             />
           </Pressable>
-          <Pressable
-            accessibilityRole='button'
-            accessibilityLabel={strings.account.title}
-            onPress={() => push('/account')}
-            style={styles.headerButton}
-          >
-            <View style={styles.avatar}>
-              <Text style={styles.avatarLetter}>
-                {user?.name?.slice(0, 1).toUpperCase() ?? 'R'}
-              </Text>
-            </View>
-          </Pressable>
+          {hasBackend ? (
+            <Pressable
+              accessibilityRole='button'
+              accessibilityLabel={strings.account.title}
+              onPress={() => push('/account')}
+              style={styles.headerButton}
+            >
+              <View style={styles.avatar}>
+                <Text style={styles.avatarLetter}>
+                  {user?.name?.slice(0, 1).toUpperCase() ?? 'R'}
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
         </View>
       </View>
       <Text style={styles.hello}>
@@ -121,13 +124,13 @@ function BikeHero({ bikeId, name }: { bikeId: string; name: string }) {
         <View style={styles.heroFooter}>
           <View style={styles.heroIdentity}>
             <Text style={styles.bikeName}>{name}</Text>
-            <BikePlate bikeId={bikeId} />
+            {hasBackend ? <BikePlate bikeId={bikeId} /> : null}
           </View>
-          <HealthChip bikeId={bikeId} />
+          {hasBackend ? <HealthChip bikeId={bikeId} /> : null}
         </View>
       </View>
       <QuickActions />
-      <VehicleState bikeId={bikeId} />
+      {hasBackend ? <VehicleState bikeId={bikeId} /> : null}
     </View>
   )
 }
@@ -345,7 +348,7 @@ function NoActiveBike() {
           tintColor={colors.primary}
         />
         <Text style={styles.emptyTitle}>{strings.home.noBikeTitle}</Text>
-        <Text style={styles.emptyHint}>{strings.home.signInToStart}</Text>
+        <Text style={styles.emptyHint}>{strings.home.noBikeHint}</Text>
         <Button onPress={() => push('/(tabs)/bike')}>
           <ButtonText>{strings.home.addBike}</ButtonText>
         </Button>

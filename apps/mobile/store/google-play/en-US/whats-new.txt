@@ -1,0 +1,1 @@
+First version of Rodada: record your motorcycle rides with map, speed and stops, even without signal. Track your bike's maintenance and expenses.

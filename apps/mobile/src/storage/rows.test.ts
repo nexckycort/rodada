@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   bikeFromRow,
   bikeParams,
+  maintenanceFromRow,
   previewFromJson,
   type StopRow,
   statsFromJson,
@@ -108,5 +109,33 @@ describe('json columns', () => {
   test('preview decodes points', () => {
     expect(previewFromJson('[{"lat":1,"lon":2}]')).toEqual([{ lat: 1, lon: 2 }])
     expect(previewFromJson('nope')).toEqual([])
+  })
+})
+
+describe('maintenanceFromRow', () => {
+  const row = {
+    id: 'service-1',
+    bike_id: 'bike-1',
+    kind: 'oil',
+    performed_at: 1_000,
+    odometer_km: 12_400,
+    note: null,
+    created_at: 2_000,
+  }
+
+  test('maps the row to a record', () => {
+    expect(maintenanceFromRow(row)).toEqual({
+      id: 'service-1',
+      bikeId: 'bike-1',
+      kind: 'oil',
+      performedAt: 1_000,
+      odometerKm: 12_400,
+      note: null,
+      createdAt: 2_000,
+    })
+  })
+
+  test('reads an unknown kind as other', () => {
+    expect(maintenanceFromRow({ ...row, kind: 'brakes' }).kind).toBe('other')
   })
 })

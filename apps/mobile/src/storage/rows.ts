@@ -1,3 +1,4 @@
+import { MaintenanceKind, type MaintenanceRecord } from '@rodada/contracts'
 import {
   type Bike,
   type FuelFill,
@@ -83,6 +84,16 @@ export type BikeRow = {
   updated_at: number
   synced_at: number | null
   deleted_at: number | null
+}
+
+export type MaintenanceRow = {
+  id: string
+  bike_id: string
+  kind: string
+  performed_at: number
+  odometer_km: number | null
+  note: string | null
+  created_at: number
 }
 
 export const sampleFromRow = (row: SampleRow): GpsSample => ({
@@ -212,6 +223,18 @@ export const stopPatchColumns = (
         fuel_total_currency: patch.fuel?.total?.currency ?? null,
       }
     : {}),
+})
+
+const maintenanceKind = Schema.decodeUnknownSync(MaintenanceKind)
+
+export const maintenanceFromRow = (row: MaintenanceRow): MaintenanceRecord => ({
+  id: row.id,
+  bikeId: row.bike_id,
+  kind: maintenanceKind(row.kind),
+  performedAt: row.performed_at,
+  odometerKm: row.odometer_km,
+  note: row.note,
+  createdAt: row.created_at,
 })
 
 export const bikeFromRow = (row: BikeRow): Bike => ({

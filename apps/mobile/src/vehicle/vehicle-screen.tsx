@@ -11,6 +11,7 @@ import { Skeleton } from '../components/ui/skeleton'
 import { font, MIN_TOUCH, radius, space } from '../components/ui/tokens'
 import { formatMoney } from '../i18n/format'
 import { locale, strings } from '../i18n/strings'
+import { hasBackend } from '../lib/backend'
 import { MaintenanceScreen } from '../maintenance/maintenance-screen'
 import { BikePapers, DocumentRow } from '../papers/documents-panel'
 import { HealthChip } from '../papers/health-chip'
@@ -26,9 +27,11 @@ import {
   plateDigit,
 } from './pico-y-placa'
 
-const TABS = ['summary', 'documents', 'maintenance', 'expenses'] as const
+type Tab = keyof typeof strings.vehicle.tabs
 
-type Tab = (typeof TABS)[number]
+const TABS: readonly Tab[] = hasBackend
+  ? ['summary', 'documents', 'maintenance', 'expenses']
+  : ['summary', 'maintenance', 'expenses']
 
 export function VehicleScreen({ bikes }: { bikes: readonly Bike[] }) {
   const styles = useStyles()
@@ -68,7 +71,10 @@ export function VehicleScreen({ bikes }: { bikes: readonly Bike[] }) {
       </View>
       <HeroCard bike={bike} />
       <TabRow value={tab} onChange={setTab} />
-      {tab === 'summary' ? <SummaryTab bikeId={bike.id} /> : null}
+      {tab === 'summary' && hasBackend ? <SummaryTab bikeId={bike.id} /> : null}
+      {tab === 'summary' && !hasBackend ? (
+        <PicoYPlacaRow bikeId={bike.id} plate={null} />
+      ) : null}
       {tab === 'documents' ? <BikePapers bikeId={bike.id} /> : null}
       {tab === 'maintenance' ? <MaintenanceScreen bike={bike} /> : null}
       {tab === 'expenses' ? <ExpensesTab bikeId={bike.id} /> : null}
@@ -103,25 +109,30 @@ export function VehicleScreen({ bikes }: { bikes: readonly Bike[] }) {
 
 function HeroCard({ bike }: { bike: Bike }) {
   const styles = useStyles()
-  const documents = useBikeDocuments(bike.id)
   return (
     <View style={styles.hero}>
       <BikeHeroImage style={styles.heroImage} />
       <Text style={styles.brand}>{bike.brand ?? ''}</Text>
       <View style={styles.identity}>
         <Text style={styles.name}>{bike.model ?? bike.name}</Text>
-        <HealthChip bikeId={bike.id} />
+        {hasBackend ? <HealthChip bikeId={bike.id} /> : null}
       </View>
       <View style={styles.metaRow}>
-        {documents.data?.plate != null ? (
-          <Text style={styles.plate}>{documents.data.plate}</Text>
-        ) : null}
+        {hasBackend ? <Plate bikeId={bike.id} /> : null}
         <Text style={styles.brand}>
           {`${strings.vehicle.motorcycle} · ${bike.name}`}
         </Text>
       </View>
     </View>
   )
+}
+
+function Plate({ bikeId }: { bikeId: string }) {
+  const styles = useStyles()
+  const documents = useBikeDocuments(bikeId)
+  return documents.data?.plate ? (
+    <Text style={styles.plate}>{documents.data.plate}</Text>
+  ) : null
 }
 
 function TabRow({
@@ -132,12 +143,6 @@ function TabRow({
   onChange: (tab: Tab) => void
 }) {
   const styles = useStyles()
-  const labels: Record<Tab, string> = {
-    summary: strings.vehicle.tabs.summary,
-    documents: strings.vehicle.tabs.documents,
-    maintenance: strings.vehicle.tabs.maintenance,
-    expenses: strings.vehicle.tabs.expenses,
-  }
   return (
     <View style={styles.tabRow}>
       {TABS.map((candidate) => (
@@ -154,7 +159,7 @@ function TabRow({
               candidate === value ? styles.tabLabelSelected : styles.tabLabel
             }
           >
-            {labels[candidate]}
+            {strings.vehicle.tabs[candidate]}
           </Text>
         </Pressable>
       ))}
