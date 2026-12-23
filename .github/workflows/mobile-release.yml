@@ -255,6 +255,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Free disk space and add swap
+        if: steps.record.outputs.built != 'true'
+        run: ../../scripts/release/prepare-android-runner.sh
+
       # Gradle's caches and ccache's objects carry over between builds; a fixed working dir keeps ccache keys stable.
       - name: Configure the build cache
         if: steps.record.outputs.built != 'true'
