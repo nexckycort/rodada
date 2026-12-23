@@ -12,7 +12,8 @@ export const enSettings: typeof esSettings = {
   themes: { system: 'System', light: 'Light', dark: 'Dark' },
   units: 'Units',
   unitSystems: { metric: 'Kilometers', imperial: 'Miles' },
-  keepAwake: 'Keep screen on while recording',
+  keepAwake: 'Keep the screen on while recording',
+  autoRecord: 'Auto-record on movement',
   battery: 'Battery',
   version: 'Version',
 }

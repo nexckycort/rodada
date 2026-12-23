@@ -3,6 +3,7 @@ import { Api } from '@rodada/contracts'
 import { Layer } from 'effect'
 import { HttpApiBuilder, HttpApiScalar } from 'effect/http-api'
 import { DatabaseLive } from './infrastructure/db/client.ts'
+import { ClientIpMiddleware } from './infrastructure/http/client-ip.ts'
 import { CorsMiddleware } from './infrastructure/http/cors.ts'
 import {
   ErrorBoundaryLive,
@@ -17,6 +18,18 @@ import { Auth } from './modules/auth/service.ts'
 import { BikesHandlers } from './modules/bikes/http.ts'
 import { BikesRepo } from './modules/bikes/repo.ts'
 import { Bikes } from './modules/bikes/service.ts'
+import { CaptchaSolver } from './modules/documents/captcha-solver.ts'
+import { DocumentsHandlers } from './modules/documents/http.ts'
+import { DocumentsRepo } from './modules/documents/repo.ts'
+import { Runt, RuntHttp } from './modules/documents/runt.ts'
+import { Documents } from './modules/documents/service.ts'
+import { FinesHandlers } from './modules/fines/http.ts'
+import { FinesRepo } from './modules/fines/repo.ts'
+import { Fines } from './modules/fines/service.ts'
+import { Simit, SimitHttp } from './modules/fines/simit.ts'
+import { MaintenanceHandlers } from './modules/maintenance/http.ts'
+import { MaintenanceRepo } from './modules/maintenance/repo.ts'
+import { Maintenance } from './modules/maintenance/service.ts'
 import { PhotosHandlers } from './modules/photos/http.ts'
 import { PhotosRepo } from './modules/photos/repo.ts'
 import { Photos } from './modules/photos/service.ts'
@@ -28,30 +41,58 @@ import { Rides } from './modules/rides/service.ts'
 const Repositories = Layer.mergeAll(
   BikesRepo.layer,
   RidesRepo.layer,
-  PhotosRepo.layer
+  PhotosRepo.layer,
+  DocumentsRepo.layer,
+  FinesRepo.layer,
+  MaintenanceRepo.layer
 ).pipe(Layer.provide(DatabaseLive))
 
-const Services = Layer.mergeAll(Bikes.layer, Rides.layer, Photos.layer).pipe(
-  Layer.provide([Repositories, PhotoStore.layerDisk])
+const Services = Layer.mergeAll(
+  Bikes.layer,
+  Rides.layer,
+  Photos.layer,
+  Documents.layer,
+  Fines.layer,
+  Maintenance.layer
+).pipe(
+  Layer.provide([Repositories, PhotoStore.layerDisk, Runt.layer, Simit.layer])
 )
 
 const ApiRoutes = HttpApiBuilder.layer(Api, {
   openapiPath: '/openapi.json',
 }).pipe(
-  Layer.provide([AuthHandlers, BikesHandlers, RidesHandlers, PhotosHandlers]),
+  Layer.provide([
+    AuthHandlers,
+    BikesHandlers,
+    RidesHandlers,
+    PhotosHandlers,
+    DocumentsHandlers,
+    FinesHandlers,
+    MaintenanceHandlers,
+  ]),
   Layer.provide([RequestValidationLive, ErrorBoundaryLive, AuthenticationLive]),
   Layer.provide(Services)
 )
 
-export const AppRoutes = Layer.mergeAll(
+export const AppRoutesWithoutClients = Layer.mergeAll(
   ApiRoutes,
   BetterAuthRoutes,
   HealthRoutes,
   HttpApiScalar.layer(Api, { path: '/docs' }),
   RequestIdMiddleware,
-  CorsMiddleware
+  CorsMiddleware,
+  ClientIpMiddleware
 ).pipe(
   Layer.provide(Auth.layer),
   Layer.provide(ErrorCapture.layerLog),
   Layer.provide(BunCrypto.layerSecureRandom)
+)
+
+export const AppRoutes = AppRoutesWithoutClients.pipe(
+  Layer.provide([
+    RuntHttp.layer,
+    CaptchaSolver.layer,
+    SimitHttp.layer,
+    DatabaseLive,
+  ])
 )

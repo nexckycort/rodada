@@ -11,6 +11,7 @@ export const esSettings = {
   units: 'Unidades',
   unitSystems: { metric: 'Kilómetros', imperial: 'Millas' },
   keepAwake: 'Pantalla encendida al grabar',
+  autoRecord: 'Autograbar al detectar movimiento',
   battery: 'Batería',
   version: 'Versión',
 }

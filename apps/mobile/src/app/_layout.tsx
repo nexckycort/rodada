@@ -77,6 +77,14 @@ export default function RootLayout() {
             >
               <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
               <Stack.Screen
+                name='maintenance'
+                options={{ title: strings.vehicle.maintenance.title }}
+              />
+              <Stack.Screen
+                name='reminders'
+                options={{ title: strings.vehicle.reminders.title }}
+              />
+              <Stack.Screen
                 name='ride/[id]/index'
                 options={{ title: strings.rides.summary.untitled }}
               />

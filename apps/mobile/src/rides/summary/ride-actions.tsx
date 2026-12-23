@@ -1,10 +1,31 @@
+import { File, Paths } from 'expo-file-system'
 import { router } from 'expo-router'
+import * as Sharing from 'expo-sharing'
 import { Alert, View } from 'react-native'
 import { Button, ButtonIcon, ButtonText } from '../../components/ui/button'
 import { space } from '../../components/ui/tokens'
 import { strings } from '../../i18n/strings'
+import { buildGpx } from '../../storage/analysis'
 import { createStyles } from '../../theme/use-theme'
 import { useDeleteRide } from '../queries'
+
+const fileNameOf = (title: string) =>
+  title
+    .replace(/[^\w\s.-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .toLowerCase() || 'rodada'
+
+const shareGpx = async (rideId: string) => {
+  const found = await buildGpx(rideId)
+  if (found === null) return
+  const file = new File(Paths.cache, `${fileNameOf(found.name)}.gpx`)
+  await file.write(found.gpx)
+  await Sharing.shareAsync(file.uri, {
+    mimeType: 'application/gpx+xml',
+    dialogTitle: strings.rides.summary.export,
+  })
+}
 
 export function RideActions({ rideId }: { rideId: string }) {
   const styles = useStyles()
@@ -12,7 +33,8 @@ export function RideActions({ rideId }: { rideId: string }) {
     <View style={styles.actions}>
       <Button
         style={styles.action}
-        size='lg'
+        variant='outline'
+        size='sm'
         onPress={() =>
           router.push({ pathname: '/ride/[id]/share', params: { id: rideId } })
         }
@@ -24,8 +46,23 @@ export function RideActions({ rideId }: { rideId: string }) {
       </Button>
       <Button
         style={styles.action}
-        size='lg'
-        variant='secondary'
+        size='sm'
+        variant='outline'
+        onPress={() => void shareGpx(rideId)}
+      >
+        <ButtonIcon
+          name={{
+            ios: 'square.and.arrow.down',
+            android: 'download',
+            web: 'download',
+          }}
+        />
+        <ButtonText>{strings.rides.summary.export}</ButtonText>
+      </Button>
+      <Button
+        style={styles.action}
+        size='sm'
+        variant='outline'
         onPress={() =>
           router.push({ pathname: '/ride/[id]/rename', params: { id: rideId } })
         }

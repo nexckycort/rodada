@@ -1,3 +1,3 @@
-import { RecordScreen } from '../../home/record-screen'
+import { HomeScreen } from '../../home/home-screen'
 
-export default RecordScreen
+export default HomeScreen

@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics'
 import { SymbolView } from 'expo-symbols'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import {
   GestureDetector,
   useLongPressGesture,
@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
-import { font, radius, space } from '../components/ui/tokens'
+import { radius } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { createStyles, useColors } from '../theme/use-theme'
 
@@ -63,12 +63,10 @@ export function HoldToFinish({ onFinish }: { onFinish: () => void }) {
         <View style={styles.content}>
           <SymbolView
             name={{ ios: 'stop.fill', android: 'stop', web: 'stop' }}
-            size={20}
-            tintColor={colors.destructive}
+            size={30}
+            tintColor={colors.destructiveForeground}
           />
-          <Text style={styles.label}>{strings.rides.record.finish}</Text>
         </View>
-        <Text style={styles.hint}>{strings.rides.record.holdToFinish}</Text>
       </View>
     </GestureDetector>
   )
@@ -76,16 +74,15 @@ export function HoldToFinish({ onFinish }: { onFinish: () => void }) {
 
 const useStyles = createStyles((colors) => ({
   button: {
-    flex: 1,
-    minHeight: 68,
+    width: 80,
+    height: 80,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 2,
-    paddingHorizontal: space.md,
-    borderRadius: radius.lg,
+    borderRadius: radius.full,
     borderCurve: 'continuous',
     overflow: 'hidden',
-    backgroundColor: colors.card,
+    backgroundColor: colors.destructive,
     borderColor: colors.destructive,
     borderWidth: 1,
   },
@@ -98,17 +95,5 @@ const useStyles = createStyles((colors) => ({
     transformOrigin: 'left',
     backgroundColor: colors.primarySubtle,
   },
-  content: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  label: {
-    ...font.button,
-    fontSize: 17,
-    fontWeight: '800',
-    color: colors.destructive,
-  },
-  hint: {
-    ...font.label,
-    fontSize: 11,
-    color: colors.mutedForeground,
-    textAlign: 'center',
-  },
+  content: { alignItems: 'center', justifyContent: 'center' },
 }))

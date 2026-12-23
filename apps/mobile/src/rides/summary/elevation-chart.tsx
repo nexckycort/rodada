@@ -16,7 +16,7 @@ import { strings } from '../../i18n/strings'
 import { useFormat } from '../../settings/use-format'
 import { createStyles, useColors } from '../../theme/use-theme'
 
-const HEIGHT = 128
+const HEIGHT = 86
 const GRID = [8, HEIGHT / 2, HEIGHT - 8]
 
 export function ElevationCard({

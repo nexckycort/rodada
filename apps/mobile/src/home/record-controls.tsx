@@ -1,13 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { router } from 'expo-router'
-import { Alert, View } from 'react-native'
+import { Alert, Text, View } from 'react-native'
 import {
   Button,
   ButtonIcon,
   ButtonSpinner,
   ButtonText,
 } from '../components/ui/button'
-import { space } from '../components/ui/tokens'
+import { font, radius, space } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { useRecorder } from '../recording/recorder'
 import { rideKeys } from '../rides/queries'
@@ -75,7 +75,10 @@ export function RecordControls() {
         <Button
           size='xl'
           variant={paused ? 'default' : 'secondary'}
-          style={styles.grow}
+          style={styles.pause}
+          accessibilityLabel={
+            paused ? strings.rides.record.resume : strings.rides.record.pause
+          }
           onPress={() =>
             paused
               ? useRecorder.getState().resume()
@@ -89,12 +92,10 @@ export function RecordControls() {
                 : { ios: 'pause.fill', android: 'pause', web: 'pause' }
             }
           />
-          <ButtonText>
-            {paused ? strings.rides.record.resume : strings.rides.record.pause}
-          </ButtonText>
         </Button>
         <HoldToFinish onFinish={() => void onFinish()} />
       </View>
+      <Text style={styles.holdHint}>{strings.rides.record.holdToFinish}</Text>
       {paused ? (
         <Button size='sm' variant='ghost' onPress={confirmDiscard}>
           <ButtonText>{strings.rides.record.discard}</ButtonText>
@@ -122,9 +123,24 @@ const confirmDiscard = () =>
     ]
   )
 
-const useStyles = createStyles(() => ({
+const useStyles = createStyles((colors) => ({
   start: { minHeight: 64 },
   controls: { gap: space.xs },
-  row: { flexDirection: 'row', gap: space.sm },
-  grow: { flex: 1 },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+    gap: space.xl,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: space.lg,
+  },
+  pause: { width: 80, height: 80, borderRadius: radius.full },
+  holdHint: {
+    ...font.label,
+    fontSize: 11,
+    color: colors.mutedForeground,
+    textAlign: 'center',
+    marginTop: space.sm,
+  },
 }))

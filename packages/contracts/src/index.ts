@@ -31,6 +31,30 @@ export {
   Money,
 } from './modules/bikes/contract.ts'
 export {
+  BikeDocuments,
+  DocumentsApi,
+  DocumentsRejected,
+  DocumentsUnavailable,
+  Owner,
+  OwnerDocumentType,
+  RefreshDocumentsInput,
+} from './modules/documents/contract.ts'
+export {
+  Fine,
+  FineKind,
+  FinesApi,
+  FinesSummary,
+  FinesUnavailable,
+  PlateRequired,
+} from './modules/fines/contract.ts'
+export {
+  MaintenanceApi,
+  MaintenanceInput,
+  MaintenanceKind,
+  MaintenanceList,
+  MaintenanceRecord,
+} from './modules/maintenance/contract.ts'
+export {
   FuelFill,
   Interval,
   Ride,

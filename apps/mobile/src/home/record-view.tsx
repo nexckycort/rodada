@@ -7,6 +7,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { SurfaceWash } from '../components/ui/surface-wash'
 import { font, radius, space } from '../components/ui/tokens'
+import { formatClock } from '../i18n/format'
 import { RideMap } from '../map/ride-map'
 import { useRecorder } from '../recording/recorder'
 import { useKeepScreenOn } from '../settings/keep-awake-queries'
@@ -31,18 +32,27 @@ export function RecordView() {
         <View style={styles.brandPlate}>
           <Text style={styles.brand}>Rodada</Text>
         </View>
-        <StatusBadge />
       </View>
       <View
         onLayout={(event) => setPanelHeight(event.nativeEvent.layout.height)}
         style={[styles.panel, fullBleed ? styles.floating : null]}
       >
         <SurfaceWash />
+        <View style={styles.recordingStatus}>
+          <StatusBadge />
+          <RecordingClock />
+        </View>
         <LivePanel />
         <RecordControls />
       </View>
     </View>
   )
+}
+
+function RecordingClock() {
+  const styles = useStyles()
+  const elapsed = useRecorder((state) => state.live.elapsedS)
+  return <Text style={styles.clock}>{formatClock(elapsed)}</Text>
 }
 
 function RecordingMap({ bottomInset }: { bottomInset: number }) {
@@ -102,6 +112,16 @@ const useStyles = createStyles((colors) => ({
     justifyContent: 'space-between',
     gap: space.sm,
   },
+  recordingStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+  },
+  clock: {
+    ...font.label,
+    color: colors.foreground,
+    fontVariant: ['tabular-nums'],
+  },
   brandPlate: {
     borderRadius: radius.md,
     paddingHorizontal: space.md,
@@ -111,10 +131,11 @@ const useStyles = createStyles((colors) => ({
   brand: { ...font.heading, fontStyle: 'italic', color: colors.foreground },
   panel: {
     gap: space.md,
-    padding: space.md,
+    padding: space.lg,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.xl,
+    borderCurve: 'continuous',
     marginHorizontal: space.sm,
     marginBottom: space.sm,
     backgroundColor: colors.card,

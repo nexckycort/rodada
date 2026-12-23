@@ -20,8 +20,13 @@ The contract is the only thing the server and the apps share. Old app versions s
 | `bikes`  | `GET /api/bikes`, `PUT /api/bikes/:id`, `DELETE /api/bikes/:id`                                                                                        |
 | `rides`  | `GET /api/rides`, `GET /api/rides/totals?range=week\|month\|year\|all&timeZone=…`, `GET /api/rides/:id`, `PUT /api/rides/:id`, `DELETE /api/rides/:id` |
 | `photos` | `PUT /api/rides/:rideId/stops/:stopId/photos/:photoId` (raw `image/jpeg`, 8 MB max), `GET /api/photos/:photoId`                                        |
+| `documents` | `GET /api/bikes/:id/documents`, `POST /api/bikes/:id/documents/refresh` — SOAT y tecnomecánica desde el RUNT                                        |
+| `fines`  | `GET /api/bikes/:id/fines/summary`, `GET /api/bikes/:id/fines`, `POST /api/bikes/:id/fines/refresh` — multas de tránsito desde SIMIT                   |
+| `maintenance` | `PUT /api/bikes/:bikeId/maintenance/:id`, `GET /api/bikes/:bikeId/maintenance`, `DELETE /api/bikes/:bikeId/maintenance/:id` — registros de mantenimiento |
 
 `api.test.ts` pins every route and status. `GET /health` and the docs (`/docs`, `/openapi.json`) live outside the contract.
+
+The `documents` and `fines` groups are consultations against the RUNT and SIMIT, not synced data: they are read from the server on demand and keyed to the bike. The bike's plate and the owner's document live server-side (`bike_documents`), collected the first time the rider refreshes.
 
 ## Local first: client ids and idempotent writes
 

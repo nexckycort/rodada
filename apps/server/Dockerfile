@@ -23,6 +23,16 @@ RUN cd apps/server && bun run build
 
 FROM debian:trixie-slim
 
+# The RUNT captcha is solved with OCR in the server, so the image needs tesseract.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends tesseract-ocr \
+ && rm -rf /var/lib/apt/lists/*
+
+# The Debian traineddata reads this captcha poorly; ship the high accuracy model instead.
+COPY apps/server/assets/eng.traineddata.gz /tmp/eng.traineddata.gz
+RUN gunzip -c /tmp/eng.traineddata.gz > /usr/share/tesseract-ocr/5/tessdata/eng.traineddata \
+ && rm /tmp/eng.traineddata.gz
+
 RUN useradd --system --uid 65532 --create-home --home-dir /home/app app \
   && mkdir -p /data/uploads \
   && chown app:app /data/uploads

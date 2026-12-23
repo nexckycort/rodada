@@ -30,9 +30,9 @@ function RideSummary({ ride }: { ride: RideDetail }) {
       header={
         <>
           <RideHero ride={ride} />
-          <RideActions rideId={ride.id} />
           {ride.crop ? <CropNotice rideId={ride.id} /> : null}
           <ElevationCard elevation={ride.analysis.elevation} />
+          <RideActions rideId={ride.id} />
           <RideStatsCard stats={ride.analysis.stats} />
           <FuelCard
             distanceM={ride.analysis.stats.distanceM}

@@ -31,6 +31,14 @@ describe('Api contract', () => {
       'DELETE /api/rides/{id} → 204 400 401 404 500',
       'PUT /api/rides/{rideId}/stops/{stopId}/photos/{photoId} → 200 400 401 404 500',
       'GET /api/photos/{photoId} → 200 400 401 404 500',
+      'GET /api/bikes/{id}/documents → 200 400 401 404 500 503',
+      'POST /api/bikes/{id}/documents/refresh → 200 400 401 404 422 500 503',
+      'GET /api/bikes/{id}/fines/summary → 200 400 401 404 500 503',
+      'GET /api/bikes/{id}/fines → 200 400 401 404 500 503',
+      'POST /api/bikes/{id}/fines/refresh → 200 400 401 404 422 500 503',
+      'PUT /api/bikes/{bikeId}/maintenance/{id} → 200 400 401 404 500',
+      'DELETE /api/bikes/{bikeId}/maintenance/{id} → 204 400 401 404 500',
+      'GET /api/bikes/{bikeId}/maintenance → 200 400 401 404 500',
     ])
   })
 })

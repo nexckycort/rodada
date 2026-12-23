@@ -11,10 +11,10 @@ export const enCommon: typeof esCommon = {
   loadError: "We couldn't load the data.",
   notFound: "We couldn't find what you're looking for.",
   tabs: {
-    record: 'Record',
-    history: 'History',
-    bike: 'Bike',
-    settings: 'Settings',
+    home: 'Home',
+    rides: 'Rides',
+    bike: 'Vehicle',
+    more: 'More',
   },
   map: {
     attribution: '© OpenFreeMap © OpenStreetMap',

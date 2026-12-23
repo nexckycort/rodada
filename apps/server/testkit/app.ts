@@ -1,10 +1,17 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Effect, Layer, Schema } from 'effect'
-import { HttpRouter, HttpServer } from 'effect/http'
-import { AppRoutes } from '../src/app.ts'
+import { Effect, Layer, Option, Redacted, Schema } from 'effect'
+import { HttpRouter, HttpServer, HttpServerRequest } from 'effect/http'
+import { AppRoutesWithoutClients } from '../src/app.ts'
+import { databaseLiveFor } from '../src/infrastructure/db/client.ts'
+import { CaptchaSolver } from '../src/modules/documents/captcha-solver.ts'
+import { RuntHttp } from '../src/modules/documents/runt.ts'
+import { SimitHttp } from '../src/modules/fines/simit.ts'
+import { captchaSolves } from './captcha.ts'
 import { TEST_ORIGIN, testConfig } from './config.ts'
+import { runtDown } from './runt.ts'
+import { simitDown } from './simit.ts'
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown))
 const decodeBody = Schema.decodeEffect(
@@ -19,20 +26,31 @@ export type TestResponse = {
 
 export const makeTestApp = Effect.fn(function* (options: {
   readonly databaseUrl: string
+  readonly runtHttp?: Layer.Layer<RuntHttp>
+  readonly captchaSolver?: Layer.Layer<CaptchaSolver>
+  readonly simitHttp?: Layer.Layer<SimitHttp>
+  readonly peerAddress?: string
 }) {
   const uploadsDir = yield* Effect.acquireRelease(
     Effect.promise(() => mkdtemp(join(tmpdir(), 'rodada-uploads-'))),
     (dir) => Effect.promise(() => rm(dir, { recursive: true, force: true }))
   )
   const { handler, dispose } = HttpRouter.toWebHandler(
-    AppRoutes.pipe(
+    AppRoutesWithoutClients.pipe(
+      Layer.provideMerge(connectedFrom(options.peerAddress)),
       Layer.provide(HttpServer.layerServices),
       Layer.provide(
         testConfig({
           DATABASE_URL: options.databaseUrl,
           UPLOADS_DIR: uploadsDir,
         })
-      )
+      ),
+      Layer.provide([
+        options.runtHttp ?? runtDown(),
+        options.captchaSolver ?? captchaSolves(['x7Kp2']).layer,
+        options.simitHttp ?? simitDown(),
+        databaseLiveFor(Redacted.make(options.databaseUrl)),
+      ])
     ),
     { disableLogger: true }
   )
@@ -77,5 +95,19 @@ export const makeTestApp = Effect.fn(function* (options: {
       call('DELETE', path, { ...(token && { token }) }),
   }
 })
+
+const connectedFrom = (peerAddress: string | undefined) =>
+  peerAddress === undefined
+    ? Layer.empty
+    : HttpRouter.middleware(
+        (effect) =>
+          Effect.updateService(
+            effect,
+            HttpServerRequest.HttpServerRequest,
+            (request) =>
+              request.modify({ remoteAddress: Option.some(peerAddress) })
+          ),
+        { global: true }
+      )
 
 export type TestApp = Effect.Success<ReturnType<typeof makeTestApp>>

@@ -3,10 +3,10 @@ import { router } from 'expo-router'
 import { SymbolView } from 'expo-symbols'
 import { type ReactNode, useState } from 'react'
 import { Pressable, Switch, Text, View } from 'react-native'
+import { useSession } from '../auth/session'
 import { Card, CardTitle } from '../components/ui/card'
-import { ScreenTitle, ScrollScreen } from '../components/ui/screen'
+import { ScrollScreen } from '../components/ui/screen'
 import { Segmented } from '../components/ui/segmented'
-import { SurfaceWash } from '../components/ui/surface-wash'
 import { SymbolTile } from '../components/ui/symbol-tile'
 import { font, radius, space } from '../components/ui/tokens'
 import { UNIT_SYSTEMS } from '../i18n/format'
@@ -21,19 +21,23 @@ import {
 } from '../theme/preference'
 import { createStyles, useColors } from '../theme/use-theme'
 import { useKeepScreenOn, useSaveKeepScreenOn } from './keep-awake-queries'
-import { setUnits, usePreferences } from './preferences'
+import { setAutoRecord, setUnits, usePreferences } from './preferences'
 
 export function SettingsScreen() {
   const styles = useStyles()
   const colors = useColors()
+  const user = useSession((state) => state.user)
   const units = usePreferences((state) => state.units)
+  const autoRecord = usePreferences((state) => state.autoRecord)
   const keepScreenOn = useKeepScreenOn()
   const { mutate: saveKeepScreenOn } = useSaveKeepScreenOn()
   const [theme, setTheme] = useState<ThemePreference>(savedThemePreference)
   const [chosenLanguage, setChosenLanguage] = useState<Language>(language)
   return (
     <ScrollScreen>
-      <ScreenTitle>{strings.settings.title}</ScreenTitle>
+      <Text accessibilityRole='header' style={styles.screenTitle}>
+        {strings.settings.title}
+      </Text>
       <Pressable
         accessibilityRole='button'
         accessibilityLabel={strings.account.settingsEntry}
@@ -41,13 +45,18 @@ export function SettingsScreen() {
         android_ripple={{ color: colors.pressed }}
         style={styles.account}
       >
-        <SurfaceWash />
-        <SymbolTile
-          name={{ ios: 'person.crop.circle', android: 'person', web: 'person' }}
-        />
+        <View style={styles.avatar}>
+          <Text style={styles.avatarLetter}>
+            {user?.name?.slice(0, 1).toUpperCase() ?? 'R'}
+          </Text>
+        </View>
         <View style={styles.accountText}>
-          <Text style={styles.accountTitle}>{strings.account.title}</Text>
-          <Text style={styles.hint}>{strings.account.settingsEntry}</Text>
+          <Text style={styles.accountTitle}>
+            {user?.name ?? strings.account.title}
+          </Text>
+          <Text style={styles.hint}>
+            {user?.email ?? strings.account.settingsEntry}
+          </Text>
         </View>
         <SymbolView
           name={{
@@ -56,11 +65,103 @@ export function SettingsScreen() {
             web: 'chevron_right',
           }}
           size={18}
-          tintColor={colors.primary}
+          tintColor={colors.mutedForeground}
+        />
+      </Pressable>
+      <Pressable
+        accessibilityRole='button'
+        accessibilityLabel={strings.vehicle.vehicles.title}
+        onPress={() => router.push('/(tabs)/bike')}
+        style={styles.account}
+      >
+        <SymbolTile
+          name={{
+            ios: 'motorcycle',
+            android: 'two_wheeler',
+            web: 'two_wheeler',
+          }}
+        />
+        <View style={styles.accountText}>
+          <Text style={styles.accountTitle}>
+            {strings.vehicle.vehicles.title}
+          </Text>
+          <Text style={styles.hint}>{strings.vehicle.vehicles.hint}</Text>
+        </View>
+        <SymbolView
+          name={{
+            ios: 'chevron.right',
+            android: 'chevron_right',
+            web: 'chevron_right',
+          }}
+          size={18}
+          tintColor={colors.mutedForeground}
         />
       </Pressable>
       <Card>
-        <CardTitle>{strings.settings.general}</CardTitle>
+        <Setting label={strings.settings.units}>
+          <Segmented
+            options={UNIT_SYSTEMS}
+            value={units}
+            labels={strings.settings.unitSystems}
+            onChange={(next) => void setUnits(next)}
+          />
+        </Setting>
+      </Card>
+      <Card>
+        <Setting label={strings.settings.theme}>
+          <Segmented
+            options={THEME_PREFERENCES}
+            value={theme}
+            labels={strings.settings.themes}
+            onChange={(next) => {
+              setTheme(next)
+              void saveThemePreference(next)
+            }}
+          />
+        </Setting>
+      </Card>
+      <Card>
+        <CardTitle>{strings.settings.recording}</CardTitle>
+        <View style={styles.switchRow}>
+          <Text style={styles.label}>{strings.settings.keepAwake}</Text>
+          <Switch
+            thumbColor={colors.card}
+            accessibilityLabel={strings.settings.keepAwake}
+            value={keepScreenOn.data ?? false}
+            disabled={keepScreenOn.isPending}
+            onValueChange={(enabled) => saveKeepScreenOn(enabled)}
+            trackColor={{ true: colors.primary, false: colors.muted }}
+          />
+        </View>
+        <View style={styles.switchRow}>
+          <Text style={styles.label}>{strings.settings.autoRecord}</Text>
+          <Switch
+            thumbColor={colors.card}
+            accessibilityLabel={strings.settings.autoRecord}
+            value={autoRecord}
+            onValueChange={(enabled) => void setAutoRecord(enabled)}
+            trackColor={{ true: colors.primary, false: colors.muted }}
+          />
+        </View>
+        <Pressable
+          accessibilityRole='button'
+          accessibilityLabel={strings.vehicle.reminders.title}
+          onPress={() => router.push('/reminders')}
+          style={styles.switchRow}
+        >
+          <Text style={styles.label}>{strings.vehicle.reminders.title}</Text>
+          <SymbolView
+            name={{
+              ios: 'chevron.right',
+              android: 'chevron_right',
+              web: 'chevron_right',
+            }}
+            size={16}
+            tintColor={colors.mutedForeground}
+          />
+        </Pressable>
+      </Card>
+      <Card>
         <Setting label={strings.settings.language}>
           <Segmented
             options={LANGUAGES}
@@ -75,38 +176,6 @@ export function SettingsScreen() {
             <Text style={styles.hint}>{strings.settings.languageRestart}</Text>
           )}
         </Setting>
-        <Setting label={strings.settings.theme}>
-          <Segmented
-            options={THEME_PREFERENCES}
-            value={theme}
-            labels={strings.settings.themes}
-            onChange={(next) => {
-              setTheme(next)
-              void saveThemePreference(next)
-            }}
-          />
-        </Setting>
-        <Setting label={strings.settings.units}>
-          <Segmented
-            options={UNIT_SYSTEMS}
-            value={units}
-            labels={strings.settings.unitSystems}
-            onChange={(next) => void setUnits(next)}
-          />
-        </Setting>
-      </Card>
-      <Card>
-        <CardTitle>{strings.settings.recording}</CardTitle>
-        <View style={styles.switchRow}>
-          <Text style={styles.label}>{strings.settings.keepAwake}</Text>
-          <Switch
-            accessibilityLabel={strings.settings.keepAwake}
-            value={keepScreenOn.data ?? false}
-            disabled={keepScreenOn.isPending}
-            onValueChange={(enabled) => saveKeepScreenOn(enabled)}
-            trackColor={{ true: colors.primary, false: colors.muted }}
-          />
-        </View>
       </Card>
       <BatteryGuide />
       <Card>
@@ -133,6 +202,11 @@ function Setting({ label, children }: { label: string; children: ReactNode }) {
 }
 
 const useStyles = createStyles((colors) => ({
+  screenTitle: {
+    ...font.heading,
+    color: colors.foreground,
+    marginVertical: space.sm,
+  },
   account: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -142,10 +216,20 @@ const useStyles = createStyles((colors) => ({
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: radius.lg,
+    borderCurve: 'continuous',
     overflow: 'hidden',
   },
   accountText: { flex: 1, gap: space.xs },
-  accountTitle: { ...font.heading, color: colors.foreground },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.full,
+    backgroundColor: colors.primarySubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarLetter: { ...font.heading, color: colors.primary },
+  accountTitle: { ...font.body, fontWeight: '700', color: colors.foreground },
   setting: { gap: space.sm },
   switchRow: {
     flexDirection: 'row',
@@ -153,7 +237,7 @@ const useStyles = createStyles((colors) => ({
     justifyContent: 'space-between',
     gap: space.md,
   },
-  label: { ...font.body, flex: 1, color: colors.foreground },
+  label: { ...font.body, fontWeight: '600', flex: 1, color: colors.foreground },
   value: { ...font.body, color: colors.mutedForeground },
   hint: { ...font.label, fontWeight: '400', color: colors.mutedForeground },
 }))

@@ -21,3 +21,6 @@ Gemfile.lock linguist-generated=true
 *.gen.ts linguist-generated=true
 *.generated.* linguist-generated=true
 expo-env.d.ts linguist-generated=true
+
+# Binary model shipped with the server image
+apps/server/assets/*.traineddata.gz linguist-generated=true
