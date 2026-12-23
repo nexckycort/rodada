@@ -6,6 +6,14 @@ const EAS_PROJECT_ID = 'fd7058b0-e568-471a-80cb-fdd927167e6e'
 const LOCATION_PERMISSION =
   'Rodada usa tu ubicación para grabar el recorrido de tu rodada, también con la pantalla apagada.'
 
+const MANROPE = [
+  { path: './assets/fonts/Manrope-Regular.ttf', weight: 400 },
+  { path: './assets/fonts/Manrope-Medium.ttf', weight: 500 },
+  { path: './assets/fonts/Manrope-SemiBold.ttf', weight: 600 },
+  { path: './assets/fonts/Manrope-Bold.ttf', weight: 700 },
+  { path: './assets/fonts/Manrope-ExtraBold.ttf', weight: 800 },
+]
+
 const config: ExpoConfig = {
   name: 'Rodada',
   slug: 'rodada',
@@ -30,7 +38,7 @@ const config: ExpoConfig = {
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       monochromeImage: './assets/adaptive-icon-monochrome.png',
-      backgroundColor: themes.dark.primary,
+      backgroundColor: themes.dark.background,
     },
     permissions: [
       'android.permission.ACCESS_FINE_LOCATION',
@@ -46,6 +54,18 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    [
+      'expo-font',
+      {
+        fonts: ['./assets/fonts/BarlowCondensed-ExtraBoldItalic.ttf'],
+        ios: {
+          fonts: MANROPE.map((font) => font.path),
+        },
+        android: {
+          fonts: [{ fontFamily: 'Manrope', fontDefinitions: MANROPE }],
+        },
+      },
+    ],
     'expo-sqlite',
     'expo-secure-store',
     '@maplibre/maplibre-react-native',

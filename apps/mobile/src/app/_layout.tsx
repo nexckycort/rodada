@@ -7,6 +7,7 @@ import { StatusBar, StyleSheet, useColorScheme } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SessionBridge } from '../auth/session-bridge'
 import { queryClient } from '../components/query-client'
+import { font } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { hasBackend } from '../lib/backend'
 import { recoverActiveRide } from '../recording/recorder'
@@ -73,10 +74,16 @@ export default function RootLayout() {
               screenOptions={{
                 headerBackButtonDisplayMode: 'minimal',
                 headerShadowVisible: false,
+                headerTitleStyle: HEADER_TITLE,
+                headerStyle: { backgroundColor: background },
                 contentStyle: { backgroundColor: background },
               }}
             >
               <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
+              <Stack.Screen
+                name='record'
+                options={{ title: strings.home.actions.ride }}
+              />
               <Stack.Screen
                 name='maintenance'
                 options={{ title: strings.vehicle.maintenance.title }}
@@ -126,6 +133,11 @@ export default function RootLayout() {
       </QueryClientProvider>
     </GestureHandlerRootView>
   )
+}
+
+const HEADER_TITLE = {
+  fontFamily: font.heading.fontFamily,
+  fontWeight: font.heading.fontWeight,
 }
 
 const styles = StyleSheet.create({ root: { flex: 1 } })

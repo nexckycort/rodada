@@ -11,10 +11,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, ButtonSpinner, ButtonText } from '../components/ui/button'
 import { Card } from '../components/ui/card'
+import { Kicker } from '../components/ui/kicker'
 import { ScreenTitle } from '../components/ui/screen'
 import { SurfaceWash } from '../components/ui/surface-wash'
 import { SymbolTile } from '../components/ui/symbol-tile'
 import { font, radius, space } from '../components/ui/tokens'
+import { Wordmark } from '../components/ui/wordmark'
 import { strings } from '../i18n/strings'
 import { createStyles, useColors } from '../theme/use-theme'
 import { BatteryGuide } from './battery-guide-view'
@@ -99,10 +101,8 @@ function StepProgress({ current, total }: { current: number; total: number }) {
   const styles = useStyles()
   return (
     <View style={styles.progress}>
-      <Text style={styles.brand}>Rodada</Text>
-      <Text style={styles.progressLabel}>
-        {strings.onboarding.stepOf(current, total)}
-      </Text>
+      <Wordmark />
+      <Kicker>{strings.onboarding.stepOf(current, total)}</Kicker>
       <View style={styles.segments} accessibilityElementsHidden>
         {Array.from({ length: total }, (_, index) => (
           <View
@@ -258,13 +258,7 @@ const usePermissionSteps = () => {
 const useStyles = createStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flow: { flexGrow: 1, gap: space.lg, justifyContent: 'center' },
-  progress: { gap: space.sm },
-  brand: { ...font.title, fontStyle: 'italic', color: colors.foreground },
-  progressLabel: {
-    ...font.caption,
-    textTransform: 'uppercase',
-    color: colors.primary,
-  },
+  progress: { gap: space.md },
   segments: { flexDirection: 'row', gap: space.xs },
   segment: {
     flex: 1,

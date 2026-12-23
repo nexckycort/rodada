@@ -1,114 +1,51 @@
-<section class="section feature-section" id="funciones" aria-labelledby="features-title">
-  <div class="wrap">
-    <div class="section-head">
-      <div><p class="eyebrow">Lo que guarda Rodada</p><h2 id="features-title">Más que una línea en el mapa.</h2></div>
-      <p>Dónde paraste, cuánto gastaste y una imagen de la ruta para mandar al grupo.</p>
-    </div>
-    <div class="feature-grid">
-      <article class="feature feature-stops">
-        <div class="feature-copy">
-          <svg class="icon feature-icon" aria-hidden="true"><use href="#pin"></use></svg>
-          <h3>Las paradas se guardan solas.</h3>
-          <p>Si te detienes dos minutos o más, aparece una parada. Etiquétala como desayuno, mirador, peaje o tanqueo. Agrega lugar, fotos, precio y una nota cuando tengas tiempo.</p>
-        </div>
-        <div class="feature-visual stop-phones">
-          <div class="phone stop-back"><img src="/images/autopausa-oscuro.webp" width="720" height="1600" alt="La grabación se pone en pausa cuando la moto se detiene." loading="lazy" /></div>
-          <div class="phone stop-front"><img src="/images/editor-parada-oscuro.webp" width="720" height="1600" alt="Editor de parada con categorías, lugar, fotos y gasto." loading="lazy" /></div>
-        </div>
-      </article>
-      <article class="feature feature-fuel">
-        <div class="feature-copy">
-          <svg class="icon feature-icon" aria-hidden="true"><use href="#fuel"></use></svg>
-          <h3>¿Cuánto salió la gasolina?</h3>
-          <p>Registra el tanqueo real o estima el costo con el rendimiento de tu moto. Usa litros o galones. Cada rodada suma kilómetros al odómetro.</p>
-        </div>
-        <div class="receipt">
-          <div class="receipt-top"><span>Ejemplo de rodada</span><span>COP</span></div>
-          <dl>
-            <div><dt>Gasolina</dt><dd>$ 24.000</dd></div>
-            <div><dt>Desayuno</dt><dd>$ 18.000</dd></div>
-            <div><dt>Total</dt><dd>$ 42.000</dd></div>
-          </dl>
-        </div>
-      </article>
-      <article class="feature feature-android">
-        <div class="feature-copy">
-          <svg class="icon feature-icon" aria-hidden="true"><use href="#shield"></use></svg>
-          <h3>Lista para tu Android.</h3>
-          <p>Hecha para celulares de gama media. La guía de batería te ayuda a evitar que Xiaomi, Redmi o Samsung corten la grabación con la pantalla apagada.</p>
-        </div>
-        <div class="feature-visual android-visual">
-          <div class="phone android-phone"><img src="/images/guia-bateria-claro.webp" width="720" height="1600" alt="Guía de Rodada para ajustar la batería y mantener la grabación en segundo plano." loading="lazy" /></div>
-        </div>
-      </article>
-      <article class="feature feature-share">
-        <div class="feature-copy">
-          <svg class="icon feature-icon" aria-hidden="true"><use href="#arrow"></use></svg>
-          <h3>La rodada, lista para el chat.</h3>
-          <p>Manda al parche el mapa con tus estadísticas por WhatsApp. Guarda también el GPX para llevarte el recorrido a otra app.</p>
-        </div>
-        <div class="feature-visual share-visual">
-          <div class="phone share-phone"><img src="/images/resumen-oscuro.webp" width="720" height="1600" alt="Resumen con mapa, paradas, distancia y desnivel." loading="lazy" /></div>
-          <img class="ride-poster" src="/images/rodada-poster.webp" width="720" height="1451" alt="Póster de ejemplo con el mapa y las estadísticas de una rodada." loading="lazy" />
-        </div>
-      </article>
-    </div>
-  </div>
+---
+import Icon from './Icon.astro'
+
+const features = [
+  { demo: 'rutas', icon: 'route', title: 'Rutas GPS', detail: 'Incluso sin señal' },
+  { demo: 'paradas', icon: 'map-pinned', title: 'Paradas', detail: 'Lugares y gastos' },
+  { demo: 'documentos', icon: 'file-check-2', title: 'Documentos', detail: 'SOAT y tecnomecánica' },
+  { demo: 'mantenimiento', icon: 'wrench', title: 'Mantenimiento', detail: 'Según tu kilometraje' },
+]
+---
+
+<section id="funciones" aria-label="Funciones">
+  {
+    features.map((feature) => (
+      <a href="#demo" data-demo={feature.demo}>
+        <Icon name={feature.icon} />
+        <span>
+          <strong>{feature.title}</strong>
+          <small>{feature.detail}</small>
+        </span>
+      </a>
+    ))
+  }
 </section>
 
 <style>
-  .feature-section { background: var(--deep); border-block: 1px solid #2d3232; }
-  .feature-grid { display: grid; gap: 14px; }
-  .feature { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); }
-  .feature-copy { z-index: 1; padding: clamp(20px, 3vw, 37px); }
-  h3 { font-size: clamp(25px, 3vw, 36px); }
-  .feature-copy p { margin-top: 8px; max-width: 43ch; color: var(--secondary); font-size: 15px; line-height: 1.57; }
-  .feature-visual { position: relative; height: 210px; margin-top: auto; }
-  .feature-stops { background: radial-gradient(ellipse at 68% 95%, #523523, transparent 65%), var(--card); }
-  .stop-phones .phone { position: absolute; top: 14px; width: 129px; }
-  .stop-phones .stop-back { left: calc(50% - 112px); transform: rotate(-13deg); }
-  .stop-phones .stop-front { left: calc(50% - 6px); transform: rotate(9deg); }
-  .feature-fuel { background: linear-gradient(155deg, #2f2520, var(--card) 79%); }
-  .receipt { margin: auto clamp(20px, 3vw, 37px) 24px; padding: 14px 15px 10px; border: 1px solid #655144; border-radius: var(--radius-sm); background: #191817; font-size: 13px; }
-  .receipt-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; border-bottom: 1px dashed #6a594b; padding-bottom: 9px; color: #c9b6a9; font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-  dl { padding-top: 5px; }
-  dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 4px 0; }
-  dt { color: var(--secondary); }
-  dd { font-weight: 800; font-variant-numeric: tabular-nums; }
-  dl div:last-child { margin-top: 5px; padding-top: 7px; border-top: 1px solid #625247; }
-  dl div:last-child dt { color: var(--ink); font-weight: 750; }
-  dl div:last-child dd { color: var(--orange); font-family: var(--display); font-size: 34px; line-height: 0.95; }
-  .feature-android { background: radial-gradient(ellipse at 70% 105%, #34463f, transparent 66%), var(--card); }
-  .android-visual { height: 178px; }
-  .android-phone { position: absolute; top: -3px; left: calc(50% - 66px); width: 146px; height: 233px; transform: rotate(-10deg); }
-  .android-phone img { transform: translateY(-30%); border-radius: 0; }
-  .feature-share { background: radial-gradient(ellipse at 75% 105%, #4b3025, transparent 68%), var(--card); }
-  .share-visual { height: 203px; }
-  .share-phone { position: absolute; width: 122px; top: 13px; left: calc(50% - 111px); transform: rotate(-11deg); }
-  .ride-poster { position: absolute; width: 115px; top: 3px; left: calc(50% - 2px); transform: rotate(9deg); border: 1px solid #83604d; border-radius: 8px; box-shadow: 0 12px 30px #000a; }
+  section { display: grid; grid-template-columns: repeat(4, 1fr); padding: 38px var(--gutter); border-block: 1px solid var(--line); background: #141517; }
+  a { display: flex; align-items: center; gap: 1.2vw; padding: 8px 0 8px 2.6vw; border-left: 1px solid #383838; text-decoration: none; }
+  a:first-child { padding-left: 0; border: 0; }
+  a:hover strong { color: var(--orange); }
+  a :global(.icon) { width: 36px; height: 36px; color: var(--orange); stroke-width: 1.65; }
+  strong { display: block; font-size: clamp(16px, 1.35vw, 22px); }
+  small { display: block; margin-top: 5px; color: var(--secondary); font-size: 14px; }
 
-  @media (min-width: 680px) {
-    .feature-grid { grid-template-columns: 1.18fr 1fr; grid-template-areas: 'stops fuel' 'android share'; gap: 18px; }
-    .feature-stops { grid-area: stops; }
-    .feature-fuel { grid-area: fuel; }
-    .feature-android { grid-area: android; }
-    .feature-share { grid-area: share; }
-    .receipt { margin-bottom: 30px; padding: 17px 18px; }
+  @media (max-width: 950px) {
+    a { flex-direction: column; align-items: start; }
   }
 
-  @media (min-width: 1024px) {
-    .feature-grid { grid-template-columns: repeat(12, 1fr); grid-template-areas: none; }
-    .feature-stops { grid-area: auto; grid-column: span 7; display: grid; grid-template-columns: 1.05fr 0.95fr; min-height: 323px; }
-    .feature-fuel { grid-area: auto; grid-column: span 5; }
-    .feature-android { grid-area: auto; grid-column: span 5; display: grid; grid-template-columns: 1.08fr 0.92fr; min-height: 285px; }
-    .feature-share { grid-area: auto; grid-column: span 7; display: grid; grid-template-columns: 1.05fr 0.95fr; min-height: 285px; }
-    .feature-stops .feature-visual, .feature-android .feature-visual, .feature-share .feature-visual { height: 93%; }
-    .feature-stops .feature-copy, .feature-android .feature-copy, .feature-share .feature-copy { align-self: center; padding-right: 0; }
-    .stop-phones .phone { width: clamp(120px, 12.3vw, 176px); }
-    .stop-phones .stop-back { top: 38px; left: 3%; }
-    .stop-phones .stop-front { top: 14px; left: 39%; }
-    .android-phone { width: clamp(126px, 12vw, 176px); top: 14%; left: 11%; height: 380px; }
-    .share-phone { width: clamp(114px, 11.5vw, 163px); top: 13%; left: 2%; }
-    .ride-poster { width: clamp(110px, 11vw, 157px); top: 6%; left: 41%; }
+  @media (max-width: 760px) {
+    section { grid-template-columns: 1fr 1fr; gap: 22px 0; padding-block: 26px; }
+    a { gap: 8px; padding: 0 0 0 14px; }
+    a:nth-child(odd) { padding-left: 0; border: 0; }
+    a :global(.icon) { width: 28px; height: 28px; }
+    strong { font-size: 17px; }
+    small { margin-top: 3px; font-size: 13px; }
+  }
+
+  @media (max-width: 360px) {
+    strong { font-size: 15px; }
   }
 </style>

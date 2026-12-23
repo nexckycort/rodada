@@ -1,0 +1,5 @@
+---
+const { name } = Astro.props as { name: string }
+---
+
+<svg class="icon" aria-hidden="true"><use href={`#${name}`}></use></svg>

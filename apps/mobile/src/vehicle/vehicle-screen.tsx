@@ -155,9 +155,10 @@ function TabRow({
         >
           <Text
             numberOfLines={1}
-            style={
-              candidate === value ? styles.tabLabelSelected : styles.tabLabel
-            }
+            style={[
+              styles.tabLabel,
+              candidate === value ? styles.tabLabelSelected : null,
+            ]}
           >
             {strings.vehicle.tabs[candidate]}
           </Text>
@@ -520,7 +521,12 @@ const useStyles = createStyles((colors) => ({
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  name: { ...font.title, color: colors.foreground, flexShrink: 1 },
+  name: {
+    ...font.title,
+    color: colors.foreground,
+    flex: 1,
+    textTransform: 'uppercase',
+  },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -539,28 +545,24 @@ const useStyles = createStyles((colors) => ({
   tabRow: {
     flexDirection: 'row',
     gap: space.xs,
-    backgroundColor: colors.card,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: space.xs,
   },
   tab: {
     flex: 1,
     minHeight: MIN_TOUCH,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.full,
-    paddingHorizontal: space.xs,
+    borderRadius: radius.sm,
+    borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
   },
-  tabSelected: { backgroundColor: colors.primary },
-  tabLabel: { ...font.label, fontSize: 11, color: colors.mutedForeground },
-  tabLabelSelected: {
-    ...font.label,
-    fontSize: 11,
-    color: colors.primaryForeground,
-    fontWeight: '700',
+  tabSelected: {
+    backgroundColor: colors.primarySubtle,
+    borderColor: colors.primary,
   },
+  tabLabel: { ...font.label, fontSize: 11, color: colors.foreground },
+  tabLabelSelected: { color: colors.primary },
   section: { gap: space.md },
   obligations: { gap: space.sm },
   summaryRow: {

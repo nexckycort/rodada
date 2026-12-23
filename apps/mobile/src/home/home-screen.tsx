@@ -8,6 +8,7 @@ import { useActiveBike, useBikes } from '../bike/queries'
 import { Button, ButtonText } from '../components/ui/button'
 import { Skeleton } from '../components/ui/skeleton'
 import { font, MIN_TOUCH, radius, space } from '../components/ui/tokens'
+import { Wordmark } from '../components/ui/wordmark'
 import { formatNumber } from '../i18n/format'
 import { locale, strings } from '../i18n/strings'
 import { hasBackend } from '../lib/backend'
@@ -19,7 +20,7 @@ import { createStyles, useColors } from '../theme/use-theme'
 
 export function HomeScreen() {
   const styles = useStyles()
-  const { data: bikes, isPending } = useBikes()
+  const { isPending } = useBikes()
   const active = useActiveBike()
   const insets = useSafeAreaInsets()
   return (
@@ -47,10 +48,8 @@ export function HomeScreen() {
             active.data.name
           }
         />
-      ) : bikes !== undefined && bikes.length > 0 ? (
-        <NoActiveBike />
       ) : (
-        <EmptyBikes />
+        <AddBikePrompt />
       )}
     </ScrollView>
   )
@@ -64,14 +63,7 @@ function Greeting() {
   return (
     <View style={styles.greeting}>
       <View style={styles.brandRow}>
-        <View style={styles.wordmark}>
-          <SymbolView
-            name={{ ios: 'mountain.2', android: 'landscape', web: 'landscape' }}
-            size={30}
-            tintColor={colors.primary}
-          />
-          <Text style={styles.appName}>{strings.appName}</Text>
-        </View>
+        <Wordmark />
         <View style={styles.headerActions}>
           <Pressable
             accessibilityRole='button'
@@ -331,38 +323,13 @@ function StateRow({
   )
 }
 
-function NoActiveBike() {
+function AddBikePrompt() {
   const styles = useStyles()
   const colors = useColors()
   const { push } = useRouter()
   return (
     <View style={styles.content}>
-      <View style={styles.empty}>
-        <SymbolView
-          name={{
-            ios: 'motorcycle',
-            android: 'two_wheeler',
-            web: 'two_wheeler',
-          }}
-          size={40}
-          tintColor={colors.primary}
-        />
-        <Text style={styles.emptyTitle}>{strings.home.noBikeTitle}</Text>
-        <Text style={styles.emptyHint}>{strings.home.noBikeHint}</Text>
-        <Button onPress={() => push('/(tabs)/bike')}>
-          <ButtonText>{strings.home.addBike}</ButtonText>
-        </Button>
-      </View>
-    </View>
-  )
-}
-
-function EmptyBikes() {
-  const styles = useStyles()
-  const colors = useColors()
-  const { push } = useRouter()
-  return (
-    <View style={styles.content}>
+      <BikeHeroImage style={styles.promptImage} />
       <View style={styles.empty}>
         <SymbolView
           name={{
@@ -392,7 +359,6 @@ const useStyles = createStyles((colors) => ({
     justifyContent: 'space-between',
     marginBottom: space.md,
   },
-  wordmark: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   headerActions: { flexDirection: 'row', gap: space.xs },
   headerButton: {
     width: MIN_TOUCH,
@@ -413,8 +379,12 @@ const useStyles = createStyles((colors) => ({
     paddingHorizontal: space.lg,
     gap: 2,
   },
-  appName: { ...font.title, fontStyle: 'italic', color: colors.foreground },
-  hello: { ...font.title, color: colors.foreground, marginTop: space.sm },
+  hello: {
+    ...font.display,
+    color: colors.foreground,
+    marginTop: space.sm,
+    textTransform: 'uppercase',
+  },
   subtitle: { ...font.body, color: colors.mutedForeground },
   content: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.lg },
   hero: {
@@ -423,6 +393,7 @@ const useStyles = createStyles((colors) => ({
     marginHorizontal: -space.lg,
   },
   heroImage: { width: '100%', height: 245, position: 'absolute', top: 0 },
+  promptImage: { height: 220, marginHorizontal: -space.lg },
   heroFooter: {
     flexDirection: 'row',
     alignItems: 'center',

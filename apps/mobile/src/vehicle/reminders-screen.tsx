@@ -90,11 +90,11 @@ export function RemindersScreen() {
               <Text style={styles.subtitle}>{row.subtitle}</Text>
             </View>
             <Switch
-              thumbColor={colors.card}
+              thumbColor={colors.switchThumb}
               accessibilityLabel={`${row.title}: ${row.subtitle}`}
               value={reminders[row.key]}
               onValueChange={(enabled) => void setReminder(row.key, enabled)}
-              trackColor={{ true: colors.primary, false: colors.muted }}
+              trackColor={{ true: colors.primary, false: colors.switchTrack }}
             />
           </View>
         ))}

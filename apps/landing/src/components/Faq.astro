@@ -1,23 +1,23 @@
 ---
 const questions = [
-  { question: '¿Rodada de verdad es gratis?', answer: 'Sí. Grabar, guardar paradas, compartir la imagen y exportar el GPX serán gratis desde el lanzamiento. El grupo en vivo también será gratis cuando llegue.' },
-  { question: '¿Funciona en modo avión?', answer: 'Sí, mientras el GPS del celular esté disponible. El recorrido se guarda en el equipo aunque no cargue el mapa base. Si el GPS se pierde, como en un túnel, verás el hueco punteado en el resumen.' },
-  { question: '¿Puedo grabar con la pantalla apagada?', answer: 'Sí, con los permisos de grabación configurados. Si tu teléfono restringe las apps en segundo plano, Rodada te guía a los ajustes de batería de tu marca.' },
-  { question: '¿Necesito crear una cuenta?', answer: 'Puedes grabar, consultar tu historial y compartir sin cuenta. La cuenta es opcional y sirve para respaldar y sincronizar tus rodadas.' },
-  { question: '¿Cuándo llega a iPhone?', answer: 'Primero llega Android por Google Play. La versión para iPhone está planeada para una etapa posterior.' },
+  { question: '¿Cómo grabo una ruta sin datos?', answer: 'Activa el GPS e inicia la grabación. El recorrido se guarda en tu celular aunque el mapa no cargue. Si pierdes la señal GPS en un túnel, el tramo aparecerá punteado.' },
+  { question: '¿Qué puedo guardar en cada parada?', answer: 'Agrega un nombre, una foto, una nota o lo que gastaste. Rodada también detecta las paradas de dos minutos o más.' },
+  { question: '¿Cómo funcionan los recordatorios?', answer: 'En Mi moto podrás ingresar los vencimientos del SOAT y la revisión tecnomecánica. Para el aceite y las llantas podrás definir el kilometraje del próximo cambio. Estas funciones están en desarrollo.' },
+  { question: '¿Cuánto cuesta Rodada?', answer: 'Grabar recorridos, guardar paradas, compartir el resumen y exportar tus rutas en GPX será gratis desde el lanzamiento.' },
+  { question: '¿Cuándo puedo descargarla?', answer: 'Rodada llegará primero a Google Play para Android. La versión para iPhone está prevista para después. Aún no hay una fecha confirmada.' },
 ]
 ---
 
-<section class="section wrap faq" id="preguntas" aria-labelledby="faq-title">
-  <div><p class="eyebrow">Preguntas frecuentes</p><h2 id="faq-title">Antes de salir.</h2></div>
-  <div class="questions">
+<section id="preguntas" aria-labelledby="faq-title">
+  <div>
+    <p class="kicker">Preguntas frecuentes</p>
+    <h2 id="faq-title">Antes de <em>salir.</em></h2>
+  </div>
+  <div>
     {
       questions.map((item) => (
         <details>
-          <summary>
-            {item.question}
-            <svg class="icon" aria-hidden="true"><use href="#plus" /></svg>
-          </summary>
+          <summary>{item.question}</summary>
           <p>{item.answer}</p>
         </details>
       ))
@@ -26,18 +26,20 @@ const questions = [
 </section>
 
 <style>
-  .faq { display: grid; gap: 23px; }
-  .eyebrow { margin-bottom: 12px; }
-  .questions { border-top: 1px solid var(--border); }
-  details { border-bottom: 1px solid var(--border); }
-  summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 55px; padding: 14px 0; font-size: 15px; font-weight: 800; line-height: 1.42; cursor: pointer; list-style: none; }
+  section { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: start; background: #111214; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; gap: 15px; padding: 22px 0; font-size: 18px; font-weight: 700; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  summary .icon { color: var(--orange); width: 19px; height: 19px; transition: transform 0.18s var(--ease); }
-  details[open] summary .icon { transform: rotate(45deg); }
-  details p { margin: 0 32px 15px 0; max-width: 63ch; color: var(--secondary); font-size: 14px; }
+  summary::after { content: '+'; color: var(--orange); }
+  details[open] summary::after { content: '−'; }
+  summary:hover { color: var(--orange); }
+  details p { margin-bottom: 16px; color: #c4c4c6; }
 
-  @media (min-width: 680px) {
-    .faq { grid-template-columns: 0.8fr 1.2fr; gap: 30px; }
-    summary { min-height: 62px; }
+  @media (max-width: 950px) {
+    section { grid-template-columns: 1fr; gap: 25px; }
+  }
+
+  @media (max-width: 760px) {
+    summary { font-size: 16px; }
   }
 </style>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { Card } from '../components/ui/card'
+import { Kicker } from '../components/ui/kicker'
 import { Segmented } from '../components/ui/segmented'
 import { Skeleton } from '../components/ui/skeleton'
 import { SurfaceWash } from '../components/ui/surface-wash'
@@ -33,7 +34,7 @@ export function TotalsHeader() {
         onChange={setRange}
       />
       <View style={styles.metrics}>
-        <Text style={styles.label}>{strings.rides.summary.distance}</Text>
+        <Kicker>{strings.rides.summary.distance}</Kicker>
         {totals.data ? (
           <>
             <Text numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
@@ -59,11 +60,10 @@ export function TotalsHeader() {
 const useStyles = createStyles((colors) => ({
   card: { padding: space.lg, gap: space.lg },
   metrics: { paddingHorizontal: space.xs, gap: space.xs },
-  label: { ...font.caption, textTransform: 'uppercase', color: colors.primary },
   value: {
     ...font.display,
-    fontSize: 47,
-    lineHeight: 53,
+    fontSize: 60,
+    lineHeight: 62,
     color: colors.foreground,
   },
   detail: { ...font.label, color: colors.mutedForeground },

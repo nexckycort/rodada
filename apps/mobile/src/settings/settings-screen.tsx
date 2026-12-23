@@ -128,22 +128,22 @@ export function SettingsScreen() {
         <View style={styles.switchRow}>
           <Text style={styles.label}>{strings.settings.keepAwake}</Text>
           <Switch
-            thumbColor={colors.card}
+            thumbColor={colors.switchThumb}
             accessibilityLabel={strings.settings.keepAwake}
             value={keepScreenOn.data ?? false}
             disabled={keepScreenOn.isPending}
             onValueChange={(enabled) => saveKeepScreenOn(enabled)}
-            trackColor={{ true: colors.primary, false: colors.muted }}
+            trackColor={{ true: colors.primary, false: colors.switchTrack }}
           />
         </View>
         <View style={styles.switchRow}>
           <Text style={styles.label}>{strings.settings.autoRecord}</Text>
           <Switch
-            thumbColor={colors.card}
+            thumbColor={colors.switchThumb}
             accessibilityLabel={strings.settings.autoRecord}
             value={autoRecord}
             onValueChange={(enabled) => void setAutoRecord(enabled)}
-            trackColor={{ true: colors.primary, false: colors.muted }}
+            trackColor={{ true: colors.primary, false: colors.switchTrack }}
           />
         </View>
         <Pressable
@@ -206,8 +206,9 @@ function Setting({ label, children }: { label: string; children: ReactNode }) {
 
 const useStyles = createStyles((colors) => ({
   screenTitle: {
-    ...font.heading,
+    ...font.display,
     color: colors.foreground,
+    textTransform: 'uppercase',
     marginVertical: space.sm,
   },
   account: {

@@ -65,6 +65,7 @@ const useStyles = createStyles((colors) => ({
   title: {
     ...font.display,
     color: colors.foreground,
+    textTransform: 'uppercase',
   },
   centered: {
     flex: 1,
