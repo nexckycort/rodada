@@ -117,8 +117,8 @@ const useStyles = createStyles(() => ({
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.4 },
   text: font.button,
-  large: { fontSize: 19, fontWeight: '800' },
-  small: { fontSize: 14 },
+  large: { fontSize: 19 },
+  small: { fontSize: 13 },
 }))
 
 const sizeStyles = StyleSheet.create({

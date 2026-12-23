@@ -122,7 +122,7 @@ const useStyles = createStyles((colors) => ({
   readout: { alignItems: 'center', paddingTop: space.xl, maxWidth: 170 },
   number: {
     ...font.hero,
-    lineHeight: 78,
+    lineHeight: 88,
     color: colors.foreground,
     includeFontPadding: false,
   },

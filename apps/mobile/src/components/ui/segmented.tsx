@@ -42,11 +42,7 @@ export function Segmented<T extends string>({
 const useStyles = createStyles((colors) => ({
   track: {
     flexDirection: 'row',
-    padding: 3,
-    gap: 3,
-    borderRadius: radius.full,
-    borderCurve: 'continuous',
-    backgroundColor: colors.muted,
+    gap: space.sm,
   },
   option: {
     flex: 1,
@@ -54,10 +50,16 @@ const useStyles = createStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.sm,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     borderCurve: 'continuous',
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
   },
-  selected: { backgroundColor: colors.primary },
-  label: { ...font.label, fontSize: 13, color: colors.mutedForeground },
-  selectedLabel: { color: colors.primaryForeground },
+  selected: {
+    backgroundColor: colors.primarySubtle,
+    borderColor: colors.primary,
+  },
+  label: { ...font.label, fontSize: 13, color: colors.foreground },
+  selectedLabel: { color: colors.primary },
 }))

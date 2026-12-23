@@ -4,7 +4,7 @@ import { SymbolView } from 'expo-symbols'
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { radius } from '../../components/ui/tokens'
+import { font, radius } from '../../components/ui/tokens'
 import { strings } from '../../i18n/strings'
 import { createStyles, useColors } from '../../theme/use-theme'
 
@@ -26,8 +26,14 @@ export default function TabsLayout() {
         }}
         indicatorColor={colors.primarySubtle}
         labelStyle={{
-          default: { color: colors.mutedForeground },
-          selected: { color: colors.foreground },
+          default: {
+            color: colors.mutedForeground,
+            fontFamily: font.label.fontFamily,
+          },
+          selected: {
+            color: colors.foreground,
+            fontFamily: font.label.fontFamily,
+          },
         }}
       >
         <NativeTabs.Trigger name='index'>

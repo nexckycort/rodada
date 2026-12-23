@@ -5,9 +5,11 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native'
+import { Kicker } from '../components/ui/kicker'
 import { StatGrid, StatTile } from '../components/ui/stat-tile'
 import { SurfaceWash } from '../components/ui/surface-wash'
 import { font, radius, space } from '../components/ui/tokens'
+import { Wordmark } from '../components/ui/wordmark'
 import { formatDuration } from '../i18n/format'
 import { strings } from '../i18n/strings'
 import { RideMap } from '../map/ride-map'
@@ -41,7 +43,7 @@ function Poster({ ride, title, ref }: ShareCardProps) {
     <View ref={ref} collapsable={false} style={[styles.card, { width }]}>
       <SurfaceWash />
       <View style={styles.header}>
-        <Text style={styles.date}>{formatRideDate(ride.startedAt)}</Text>
+        <Kicker>{formatRideDate(ride.startedAt)}</Kicker>
         <Text numberOfLines={2} style={styles.title}>
           {title}
         </Text>
@@ -79,7 +81,10 @@ function Poster({ ride, title, ref }: ShareCardProps) {
           value={String(stats.stopCount)}
         />
       </StatGrid>
-      <Text style={styles.brand}>{strings.rides.share.madeWith}</Text>
+      <View style={styles.brand}>
+        <Wordmark />
+        <Text style={styles.attribution}>{strings.rides.share.madeWith}</Text>
+      </View>
     </View>
   )
 }
@@ -95,8 +100,11 @@ const useStyles = createStyles((colors) => ({
     backgroundColor: colors.card,
   },
   header: { gap: space.xs, paddingVertical: space.sm },
-  title: { ...font.display, color: colors.foreground },
-  date: { ...font.caption, textTransform: 'uppercase', color: colors.primary },
+  title: {
+    ...font.display,
+    color: colors.foreground,
+    textTransform: 'uppercase',
+  },
   track: {
     alignItems: 'center',
     borderWidth: 1,
@@ -108,8 +116,8 @@ const useStyles = createStyles((colors) => ({
   distance: { gap: space.xs },
   value: {
     ...font.display,
-    fontSize: 48,
-    lineHeight: 54,
+    fontSize: 60,
+    lineHeight: 62,
     color: colors.foreground,
   },
   label: {
@@ -118,11 +126,11 @@ const useStyles = createStyles((colors) => ({
     color: colors.mutedForeground,
   },
   brand: {
-    ...font.caption,
-    color: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingTop: space.md,
     borderTopWidth: 1,
     borderColor: colors.border,
-    textTransform: 'uppercase',
   },
 }))

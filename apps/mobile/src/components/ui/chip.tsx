@@ -26,7 +26,7 @@ export function Chip({
 }) {
   const styles = useStyles()
   const colors = useColors()
-  const tint = selected ? colors.primaryForeground : colors.foreground
+  const tint = selected ? colors.primary : colors.foreground
   return (
     <Pressable
       accessibilityRole='radio'
@@ -48,11 +48,15 @@ const useStyles = createStyles((colors) => ({
     gap: space.xs,
     minHeight: MIN_TOUCH,
     paddingHorizontal: space.md,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
+    borderCurve: 'continuous',
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
-  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  selected: {
+    backgroundColor: colors.primarySubtle,
+    borderColor: colors.primary,
+  },
   label: { ...font.label, fontSize: 15 },
 }))

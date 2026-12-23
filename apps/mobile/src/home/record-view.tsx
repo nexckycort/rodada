@@ -4,9 +4,9 @@ import { useKeepAwake } from 'expo-keep-awake'
 import * as Location from 'expo-location'
 import { useState } from 'react'
 import { Platform, StyleSheet, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { SurfaceWash } from '../components/ui/surface-wash'
 import { font, radius, space } from '../components/ui/tokens'
+import { Wordmark } from '../components/ui/wordmark'
 import { formatClock } from '../i18n/format'
 import { RideMap } from '../map/ride-map'
 import { useRecorder } from '../recording/recorder'
@@ -18,19 +18,15 @@ import { StatusBadge } from './status-badge'
 
 export function RecordView() {
   const styles = useStyles()
-  const insets = useSafeAreaInsets()
   const [panelHeight, setPanelHeight] = useState(0)
   const fullBleed = Platform.OS === 'android'
   return (
     <View style={styles.screen}>
       <RecordingWakeLock />
       <RecordingMap bottomInset={fullBleed ? panelHeight + space.sm : 0} />
-      <View
-        pointerEvents='box-none'
-        style={[styles.top, { top: insets.top + space.md }]}
-      >
+      <View pointerEvents='box-none' style={styles.top}>
         <View style={styles.brandPlate}>
-          <Text style={styles.brand}>Rodada</Text>
+          <Wordmark />
         </View>
       </View>
       <View
@@ -105,6 +101,7 @@ const useStyles = createStyles((colors) => ({
   map: { flex: 1 },
   top: {
     position: 'absolute',
+    top: space.md,
     left: space.lg,
     right: space.lg,
     flexDirection: 'row',
@@ -128,7 +125,6 @@ const useStyles = createStyles((colors) => ({
     paddingVertical: space.sm,
     backgroundColor: colors.card,
   },
-  brand: { ...font.heading, fontStyle: 'italic', color: colors.foreground },
   panel: {
     gap: space.md,
     padding: space.lg,
