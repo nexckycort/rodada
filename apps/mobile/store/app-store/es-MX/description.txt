@@ -1,0 +1,24 @@
+Rodada graba tus rutas en moto aunque no haya señal. Guarda las paradas con sus fotos y gastos, y lleva la cuenta del mantenimiento de tu moto. Es gratis, sin cuenta y sin anuncios.
+
+GRABA SIN SEÑAL
+El GPS no necesita datos móviles. El recorrido se guarda en tu iPhone y sigue grabándose con la pantalla apagada. Si pierdes la señal GPS en un túnel, ese tramo aparece punteado.
+
+PAUSA AUTOMÁTICA
+Rodada se pausa cuando te detienes y continúa cuando arrancas. Así ves tu velocidad promedio en movimiento sin contar los semáforos ni el desayuno.
+
+PARADAS CON FOTOS Y GASTOS
+Las paradas de dos minutos o más se guardan solas. Agrega el lugar, una foto, una nota y lo que gastaste. Si tanqueaste, anota los galones o litros y el total.
+
+RESUMEN DE CADA RODADA
+Mira el mapa, la distancia, el tiempo, las velocidades, el desnivel y el costo estimado de la gasolina. Recorta el inicio o el final si la rodada empezó después de salir de casa.
+
+COMPARTE TU RUTA
+Crea una imagen con tu recorrido o exporta el archivo GPX.
+
+TU MOTO AL DÍA
+Registra marca, modelo, kilometraje y consumo. Los kilómetros que grabas suman al odómetro. Anota cada servicio con su fecha y kilometraje, y consulta tu día de pico y placa.
+
+TUS DATOS SE QUEDAN CONTIGO
+No hay que crear una cuenta. Tus rodadas, tus fotos y los datos de tu moto se guardan en tu iPhone.
+
+Rodada usa tu ubicación en segundo plano solo mientras grabas una rodada. El GPS en uso continuo puede reducir la duración de la batería.

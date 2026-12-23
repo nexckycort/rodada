@@ -1,0 +1,1 @@
+gps,motero,motociclista,viaje,recorrido,mapa,velocidad,mantenimiento,gasolina,gpx,odómetro
