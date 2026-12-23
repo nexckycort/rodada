@@ -63,12 +63,12 @@ export const esVehicle = {
   },
   reminders: {
     title: 'Recordatorios',
-    hint: 'Te avisamos antes de cada vencimiento.',
-    soat: { title: 'SOAT', subtitle: 'Recordar 30 días antes' },
-    inspection: { title: 'Tecnomecánica', subtitle: 'Recordar 30 días antes' },
+    hint: 'Marca lo que quieres tener presente. Por ahora Rodada no envía avisos.',
+    soat: { title: 'SOAT', subtitle: '30 días antes' },
+    inspection: { title: 'Tecnomecánica', subtitle: '30 días antes' },
     vehicleTax: {
       title: 'Impuesto vehicular',
-      subtitle: 'Recordar en la fecha',
+      subtitle: 'En la fecha',
     },
     oil: { title: 'Cambio de aceite', subtitle: 'Cada 3.000 km' },
     generalInspection: { title: 'Revisión general', subtitle: 'Cada 6 meses' },

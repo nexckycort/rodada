@@ -63,7 +63,7 @@ export const enVehicle = {
   },
   reminders: {
     title: 'Reminders',
-    hint: 'We let you know before each deadline.',
+    hint: 'Pick what you want to keep track of. Rodada doesn’t send alerts yet.',
     soat: { title: 'SOAT', subtitle: '30 days before' },
     inspection: { title: 'Inspection', subtitle: '30 days before' },
     vehicleTax: { title: 'Vehicle tax', subtitle: 'On the due date' },
