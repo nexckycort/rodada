@@ -1,20 +1,24 @@
 import type { ExpoConfig } from 'expo/config'
 import { themes } from '../../packages/theme/src/index.ts'
 
+const EAS_PROJECT_ID = 'fd7058b0-e568-471a-80cb-fdd927167e6e'
+
 const LOCATION_PERMISSION =
   'Rodada usa tu ubicación para grabar el recorrido de tu rodada, también con la pantalla apagada.'
 
 const config: ExpoConfig = {
   name: 'Rodada',
   slug: 'rodada',
-  version: '0.1.0',
+  owner: 'nexckycort',
+  version: '1.0.0',
   orientation: 'portrait',
   scheme: 'rodada',
   userInterfaceStyle: 'automatic',
   runtimeVersion: { policy: 'fingerprint' },
+  updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
   icon: './assets/icon.png',
   ios: {
-    bundleIdentifier: 'app.rodada',
+    bundleIdentifier: 'cc.evuo.rodada',
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
     infoPlist: {
@@ -22,7 +26,7 @@ const config: ExpoConfig = {
     },
   },
   android: {
-    package: 'app.rodada',
+    package: 'cc.evuo.rodada',
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       monochromeImage: './assets/adaptive-icon-monochrome.png',
@@ -83,8 +87,17 @@ const config: ExpoConfig = {
         },
       },
     ],
-    ['expo-build-properties', { android: { minSdkVersion: 26 } }],
+    [
+      'expo-build-properties',
+      {
+        android: {
+          minSdkVersion: 26,
+          buildArchs: ['armeabi-v7a', 'arm64-v8a'],
+        },
+      },
+    ],
   ],
+  extra: { eas: { projectId: EAS_PROJECT_ID } },
   experiments: { reactCompiler: true, typedRoutes: true },
 }
 

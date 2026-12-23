@@ -93,4 +93,16 @@ export const MIGRATIONS = [
     WHERE status = 'finished' AND stats_json IS NOT NULL;
   CREATE INDEX rides_status ON rides (status);
   `,
+  `
+  CREATE TABLE bike_maintenance (
+    id TEXT PRIMARY KEY NOT NULL,
+    bike_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    performed_at INTEGER NOT NULL,
+    odometer_km REAL,
+    note TEXT,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX bike_maintenance_bike ON bike_maintenance (bike_id, performed_at);
+  `,
 ]

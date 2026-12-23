@@ -1,24 +1,28 @@
+import type { MaintenanceRecord } from '@rodada/contracts'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api } from '../lib/api'
+import {
+  deleteMaintenance,
+  listMaintenance,
+  saveMaintenance,
+} from '../storage/maintenance'
+
+const maintenanceKey = ['maintenance'] as const
 
 export const useMaintenance = (bikeId: string) =>
-  useQuery(
-    api.maintenance.list.queryOptions({
-      params: { bikeId },
-      query: { limit: 50 },
-    })
-  )
+  useQuery({
+    queryKey: [...maintenanceKey, bikeId],
+    queryFn: () => listMaintenance(bikeId),
+  })
 
 const useInvalidateMaintenance = () => {
   const queryClient = useQueryClient()
-  return () =>
-    void queryClient.invalidateQueries({ queryKey: ['api', 'maintenance'] })
+  return () => queryClient.invalidateQueries({ queryKey: maintenanceKey })
 }
 
 export const useSaveMaintenance = () => {
   const invalidate = useInvalidateMaintenance()
   return useMutation({
-    ...api.maintenance.upsert.mutationOptions(),
+    mutationFn: (record: MaintenanceRecord) => saveMaintenance(record),
     onSuccess: invalidate,
   })
 }
@@ -26,7 +30,7 @@ export const useSaveMaintenance = () => {
 export const useDeleteMaintenance = () => {
   const invalidate = useInvalidateMaintenance()
   return useMutation({
-    ...api.maintenance.remove.mutationOptions(),
+    mutationFn: (id: string) => deleteMaintenance(id),
     onSuccess: invalidate,
   })
 }

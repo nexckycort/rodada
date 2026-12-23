@@ -11,6 +11,7 @@ import { SymbolTile } from '../components/ui/symbol-tile'
 import { font, radius, space } from '../components/ui/tokens'
 import { formatNumber } from '../i18n/format'
 import { locale, strings } from '../i18n/strings'
+import { hasBackend } from '../lib/backend'
 import { BikePapers } from '../papers/documents-panel'
 import { createStyles, useColors } from '../theme/use-theme'
 import { useActiveBike, useBikes, useSetActiveBike } from './queries'
@@ -125,7 +126,7 @@ function BikeRow({ bike, active }: { bike: Bike; active: boolean }) {
           style={styles.reading}
         >{`${formatNumber(bike.odometerKm, locale)} km`}</Text>
       </View>
-      <BikePapers bikeId={bike.id} />
+      {hasBackend ? <BikePapers bikeId={bike.id} /> : null}
       {active ? null : (
         <Button
           size='sm'

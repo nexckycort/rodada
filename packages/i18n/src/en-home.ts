@@ -16,7 +16,6 @@ export const enHome = {
   finesOverdue: 'Unpaid fines',
   noBikeTitle: 'Add your bike',
   noBikeHint:
-    'With your bike on file we show its SOAT, inspection and fines here.',
+    'With your bike on file we track its mileage, expenses and maintenance.',
   addBike: 'Add bike',
-  signInToStart: 'Sign in to sync your bike.',
 }

@@ -16,7 +16,6 @@ export const esHome = {
   finesOverdue: 'Multas pendientes',
   noBikeTitle: 'Agrega tu moto',
   noBikeHint:
-    'Con tu moto registrada vemos el SOAT, la tecnomecánica y las multas aquí.',
+    'Con tu moto registrada llevamos su kilometraje, sus gastos y su mantenimiento.',
   addBike: 'Agregar moto',
-  signInToStart: 'Inicia sesión para sincronizar tu moto.',
 }

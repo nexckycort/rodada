@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SessionBridge } from '../auth/session-bridge'
 import { queryClient } from '../components/query-client'
 import { strings } from '../i18n/strings'
+import { hasBackend } from '../lib/backend'
 import { recoverActiveRide } from '../recording/recorder'
 import { SyncTrigger } from '../sync/sync-trigger'
 import { applyThemePreference, savedThemePreference } from '../theme/preference'
@@ -61,8 +62,8 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <QueryClientProvider client={queryClient}>
-        <SessionBridge />
-        <SyncTrigger />
+        {hasBackend ? <SessionBridge /> : null}
+        {hasBackend ? <SyncTrigger /> : null}
         <ThemeScope name={name}>
           <ThemeProvider value={navigationThemes[name]}>
             <StatusBar
@@ -105,18 +106,20 @@ export default function RootLayout() {
                 name='bike/[id]'
                 options={{ title: strings.bike.edit }}
               />
-              <Stack.Screen
-                name='account/index'
-                options={{ title: strings.account.title }}
-              />
-              <Stack.Screen
-                name='account/sign-in'
-                options={{ title: strings.account.signIn }}
-              />
-              <Stack.Screen
-                name='account/sign-up'
-                options={{ title: strings.account.signUp }}
-              />
+              <Stack.Protected guard={hasBackend}>
+                <Stack.Screen
+                  name='account/index'
+                  options={{ title: strings.account.title }}
+                />
+                <Stack.Screen
+                  name='account/sign-in'
+                  options={{ title: strings.account.signIn }}
+                />
+                <Stack.Screen
+                  name='account/sign-up'
+                  options={{ title: strings.account.signUp }}
+                />
+              </Stack.Protected>
             </Stack>
           </ThemeProvider>
         </ThemeScope>

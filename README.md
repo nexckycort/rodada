@@ -50,5 +50,6 @@ Otros comandos útiles en la raíz: `pnpm test`, `pnpm tc` (typecheck), `pnpm li
 - [Producto](docs/producto.md): visión, historia principal, MVP y fases
 - [Investigación de competencia](docs/investigacion-competencia.md)
 - [Arquitectura](docs/arquitectura.md)
+- [Publicación](docs/releases.md)
 - Decisiones (ADRs): [SQLite local-first](docs/adr/0001-sqlite-local-first.md) · [Mapas](docs/adr/0002-mapas-apple-maps-y-maplibre-openfreemap.md) · [PostgreSQL y Effect](docs/adr/0003-postgresql-y-effect.md) · [Auto-pausa y paradas](docs/adr/0004-auto-pausa-y-paradas-estilo-strava.md)
 - Backend: [Contratos](docs/contracts.md) · [Servicios Effect](docs/effect-services.md) · [Pruebas](docs/testing.md)

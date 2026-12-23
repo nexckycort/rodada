@@ -49,7 +49,7 @@ export function MaintenanceScreen({ bike }: { bike: Bike }) {
   const today = useToday()
   const { data, isPending, isError } = useMaintenance(bike.id)
   const [openForm, setOpenForm] = useState(false)
-  const records = data?.data ?? []
+  const records = data ?? []
 
   return (
     <View style={styles.list}>
@@ -128,9 +128,7 @@ export function MaintenanceScreen({ bike }: { bike: Bike }) {
       {isPending ? null : records.length === 0 ? (
         <Text style={styles.hint}>{strings.vehicle.maintenance.noRecords}</Text>
       ) : (
-        records.map((entry) => (
-          <RecordRow key={entry.id} entry={entry} bike={bike} />
-        ))
+        records.map((entry) => <RecordRow key={entry.id} entry={entry} />)
       )}
       <Pressable
         accessibilityRole='button'
@@ -165,7 +163,7 @@ const KINDS: readonly MaintenanceKind[] = [
 const kindLabel = (kind: MaintenanceKind) =>
   strings.vehicle.maintenance.kinds[kind]
 
-function RecordRow({ entry, bike }: { entry: MaintenanceRecord; bike: Bike }) {
+function RecordRow({ entry }: { entry: MaintenanceRecord }) {
   const styles = useStyles()
   const colors = useColors()
   const remove = useDeleteMaintenance()
@@ -175,8 +173,7 @@ function RecordRow({ entry, bike }: { entry: MaintenanceRecord; bike: Bike }) {
       {
         text: strings.common.delete,
         style: 'destructive',
-        onPress: () =>
-          remove.mutate({ params: { bikeId: bike.id, id: entry.id } }),
+        onPress: () => remove.mutate(entry.id),
       },
     ])
   return (
@@ -296,13 +293,13 @@ function ServiceForm({ bike, onDone }: { bike: Bike; onDone: () => void }) {
         onPress={() =>
           save.mutate(
             {
-              params: { bikeId: bike.id, id: randomUUID() },
-              payload: {
-                kind,
-                performedAt,
-                odometerKm,
-                note: note.trim() === '' ? null : note.trim(),
-              },
+              id: randomUUID(),
+              bikeId: bike.id,
+              kind,
+              performedAt,
+              odometerKm,
+              note: note.trim() === '' ? null : note.trim(),
+              createdAt: Date.now(),
             },
             { onSuccess: onDone }
           )
