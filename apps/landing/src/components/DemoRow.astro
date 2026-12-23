@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro'
+
+const { icon, label, detail, value } = Astro.props as {
+  icon: string
+  label: string
+  detail?: string
+  value?: string
+}
+---
+
+<div class="row">
+  <Icon name={icon} />
+  <span>{label}<small><slot>{detail}</slot></small></span>
+  <strong><slot name="value">{value}</slot></strong>
+</div>

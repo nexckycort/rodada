@@ -1,0 +1,136 @@
+---
+import DemoRow from './DemoRow.astro'
+import Icon from './Icon.astro'
+
+const demos = [
+  { id: 'rutas', name: 'Rutas', title: 'Cada curva <em>cuenta.</em>', text: 'Graba con el GPS del celular, incluso sin datos. Al terminar, revisa los kilómetros y el tiempo en ruta. Comparte el resumen con tu parche o exporta el archivo GPX.' },
+  { id: 'paradas', name: 'Paradas', title: '¿Dónde fue <em>ese café?</em>', text: 'Guarda el lugar con una foto o una nota. Rodada detecta las pausas de dos minutos o más y suma lo que gastaste en cada parada.' },
+  { id: 'documentos', name: 'Documentos', title: 'Tus papeles <em>al día.</em>', text: 'En Mi moto podrás guardar las fechas de vencimiento del SOAT y la revisión tecnomecánica. Prueba cómo cambiaría el aviso según la anticipación que elijas.' },
+  { id: 'mantenimiento', name: 'Mantenimiento', title: 'Cada kilómetro <em>suma.</em>', text: 'Cada salida suma kilómetros al odómetro. Podrás elegir cuándo cambiar el aceite y las llantas. Mueve el control para simular otra rodada y ver qué cambio se acerca.' },
+]
+const papers = [
+  { label: 'SOAT', days: 25 },
+  { label: 'Tecnomecánica', days: 110 },
+]
+const services = [
+  { icon: 'droplet', label: 'Aceite', km: 13000 },
+  { icon: 'circle-dot', label: 'Llanta trasera', km: 14500 },
+  { icon: 'circle-dot', label: 'Llanta delantera', km: 16000 },
+]
+const km = new Intl.NumberFormat('es-CO')
+---
+
+<section class="demo" id="demo" aria-label="Demo interactiva">
+  <div>
+    <p class="kicker">Demo interactiva</p>
+    {
+      demos.map((demo, index) => (
+        <div data-panel={demo.id} hidden={index > 0}>
+          <h2 set:html={demo.title} />
+          <p class="text">{demo.text}</p>
+        </div>
+      ))
+    }
+    <div class="menu">
+      {
+        demos.map((demo, index) => (
+          <button type="button" data-demo={demo.id} aria-pressed={index === 0 ? 'true' : 'false'}>
+            {demo.name}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  <div class="screen">
+    <div data-panel="rutas">
+      <div class="bar"><strong>Medellín – Guatapé</strong><small>Ejemplo</small></div>
+      <svg class="map" viewBox="0 0 360 160" role="img" aria-label="Recorrido ilustrativo con dos paradas">
+        <path d="M28 123Q75 119 70 91T98 83Q104 108 142 102T161 73Q137 61 178 57T225 74Q238 104 257 72T303 54L330 28" fill="none" stroke="#ff631f" stroke-width="5"></path>
+        <g fill="#17181b" stroke="#fff" stroke-width="4"><circle cx="28" cy="123" r="6"></circle><circle cx="142" cy="102" r="6"></circle><circle cx="257" cy="72" r="6"></circle><circle cx="330" cy="28" r="6"></circle></g>
+      </svg>
+      <DemoRow icon="route" label="82,4 km" value="2 h 18 min" />
+      <button type="button" class="row" data-demo="paradas"><Icon name="map-pin" /> Ver las 2 paradas</button>
+    </div>
+    <div data-panel="paradas" hidden>
+      <div class="bar"><strong>Paradas y gastos</strong><small>Ejemplo</small></div>
+      <DemoRow icon="coffee" label="Café en Las Palmas" detail="8:15 a. m. · Desayuno" value="$ 18.000" />
+      <DemoRow icon="fuel" label="El Peñol" detail="9:42 a. m. · Tanqueo" value="$ 24.000" />
+      <DemoRow icon="wallet" label="Total en pesos" value="$ 42.000" />
+      <button type="button" class="row" data-demo="rutas"><Icon name="route" /> Ver recorrido</button>
+    </div>
+    <div data-panel="documentos" hidden>
+      <div class="bar"><strong>Mi moto · Documentos</strong><small>Ejemplo</small></div>
+      <label for="days">Avisarme antes del vencimiento</label>
+      <input id="days" type="range" min="1" max="60" value="15" />
+      <output for="days">15 días</output>
+      {
+        papers.map((paper) => (
+          <div data-paper={paper.days}>
+            <DemoRow icon="file-check-2" label={paper.label}>
+              <span data-dates />
+              <span slot="value" data-state />
+            </DemoRow>
+          </div>
+        ))
+      }
+    </div>
+    <div data-panel="mantenimiento" hidden>
+      <div class="bar"><strong>Mi moto · Taller</strong><small>Ejemplo</small></div>
+      <label for="km">Odómetro de la moto</label>
+      <input id="km" type="range" min="12000" max="16000" step="50" value="12400" />
+      <output for="km">12.400 km</output>
+      {
+        services.map((service) => (
+          <div data-service={service.km}>
+            <DemoRow icon={service.icon} label={service.label} detail={`Cambio a los ${km.format(service.km)} km`}>
+              <span slot="value" data-state />
+            </DemoRow>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script src="../scripts/demo.ts"></script>
+
+<style>
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center; }
+  .text { color: #c4c4c6; }
+  .menu { display: flex; flex-wrap: wrap; gap: 8px; margin: 30px 0; }
+  .menu button { min-height: 44px; padding: 0 15px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; font-weight: 700; }
+  .menu button:hover { background: #ffffff15; }
+  .menu button[aria-pressed='true'] { border-color: var(--orange); background: #ff641412; color: #ff813e; }
+  .screen { min-height: 380px; padding: 26px; border: 1px solid #424244; border-radius: 24px; background: #17181b; box-shadow: 0 25px 80px #0006; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; font-size: 21px; }
+  .bar small { color: #ff9055; font-size: 14px; }
+  .map { display: block; width: 100%; height: 162px; border-radius: 14px; background: repeating-radial-gradient(ellipse at 20% 100%, #272d2a 0 11px, #373f3a 12px, #272d2a 13px 18px); }
+  .screen :global(.row) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 17px 0; border-bottom: 1px solid #ffffff18; text-align: left; }
+  .screen :global(.row .icon) { color: var(--orange); }
+  .screen :global(.row > span) { flex: 1; }
+  .screen :global(.row small) { display: block; margin-top: 5px; color: var(--secondary); font-size: 14px; }
+  .screen :global(.row small:empty) { display: none; }
+  .screen :global(.row > strong) { text-align: right; }
+  .screen :global([data-due]) { color: var(--orange); }
+  .screen :global([data-dates]) { white-space: pre-line; }
+  .screen > div > :global(:last-child.row), .screen > div > :global(:last-child .row) { border: 0; }
+  button.row:hover { color: var(--orange); }
+  input { width: 100%; height: 36px; margin: 0; accent-color: var(--orange); }
+  output { display: block; font-weight: 700; }
+
+  @media (max-width: 950px) {
+    .demo { grid-template-columns: 1fr; gap: 25px; }
+  }
+
+  @media (max-width: 760px) {
+    .demo { gap: 18px; padding-top: 44px; }
+    h2 { min-height: 1.85em; margin: 15px 0 0; }
+    .text { margin-top: 14px; }
+    .menu { display: grid; grid-template-columns: 1fr 1fr; margin: 20px 0 0; }
+    .screen { min-height: 345px; padding: 18px 15px; font-size: 14px; }
+    .bar { font-size: 17px; }
+    .screen :global(.row) { gap: 9px; }
+    .screen :global(.row > strong) { max-width: 41%; }
+    .screen :global(.row small) { font-size: 13px; line-height: 1.5; }
+  }
+</style>
