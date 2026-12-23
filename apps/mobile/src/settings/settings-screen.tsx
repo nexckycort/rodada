@@ -2,7 +2,7 @@ import Constants from 'expo-constants'
 import { router } from 'expo-router'
 import { SymbolView } from 'expo-symbols'
 import { type ReactNode, useState } from 'react'
-import { Pressable, Switch, Text, View } from 'react-native'
+import { Linking, Pressable, Switch, Text, View } from 'react-native'
 import { useSession } from '../auth/session'
 import { Card, CardTitle } from '../components/ui/card'
 import { ScrollScreen } from '../components/ui/screen'
@@ -22,14 +22,13 @@ import {
 } from '../theme/preference'
 import { createStyles, useColors } from '../theme/use-theme'
 import { useKeepScreenOn, useSaveKeepScreenOn } from './keep-awake-queries'
-import { setAutoRecord, setUnits, usePreferences } from './preferences'
+import { setUnits, usePreferences } from './preferences'
 
 export function SettingsScreen() {
   const styles = useStyles()
   const colors = useColors()
   const user = useSession((state) => state.user)
   const units = usePreferences((state) => state.units)
-  const autoRecord = usePreferences((state) => state.autoRecord)
   const keepScreenOn = useKeepScreenOn()
   const { mutate: saveKeepScreenOn } = useSaveKeepScreenOn()
   const [theme, setTheme] = useState<ThemePreference>(savedThemePreference)
@@ -136,16 +135,6 @@ export function SettingsScreen() {
             trackColor={{ true: colors.primary, false: colors.switchTrack }}
           />
         </View>
-        <View style={styles.switchRow}>
-          <Text style={styles.label}>{strings.settings.autoRecord}</Text>
-          <Switch
-            thumbColor={colors.switchThumb}
-            accessibilityLabel={strings.settings.autoRecord}
-            value={autoRecord}
-            onValueChange={(enabled) => void setAutoRecord(enabled)}
-            trackColor={{ true: colors.primary, false: colors.switchTrack }}
-          />
-        </View>
         <Pressable
           accessibilityRole='button'
           accessibilityLabel={strings.vehicle.reminders.title}
@@ -189,6 +178,23 @@ export function SettingsScreen() {
             {Constants.expoConfig?.version ?? '—'}
           </Text>
         </View>
+        <Pressable
+          accessibilityRole='link'
+          accessibilityLabel={strings.settings.privacy}
+          onPress={() => void Linking.openURL(strings.settings.privacyUrl)}
+          style={styles.switchRow}
+        >
+          <Text style={styles.label}>{strings.settings.privacy}</Text>
+          <SymbolView
+            name={{
+              ios: 'arrow.up.right',
+              android: 'open_in_new',
+              web: 'open_in_new',
+            }}
+            size={16}
+            tintColor={colors.mutedForeground}
+          />
+        </Pressable>
       </Card>
     </ScrollScreen>
   )

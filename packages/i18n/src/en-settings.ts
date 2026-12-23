@@ -13,7 +13,8 @@ export const enSettings: typeof esSettings = {
   units: 'Units',
   unitSystems: { metric: 'Kilometers', imperial: 'Miles' },
   keepAwake: 'Keep the screen on while recording',
-  autoRecord: 'Auto-record on movement',
   battery: 'Battery',
   version: 'Version',
+  privacy: 'Privacy policy',
+  privacyUrl: 'https://rodada.evuo.cc/privacy',
 }

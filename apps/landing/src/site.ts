@@ -1,3 +1,5 @@
+export const CONTACT_EMAIL = 'hello@evuo.cc'
+
 export const site = {
   title: 'Rodada — Tu moto, tus rutas',
   description:

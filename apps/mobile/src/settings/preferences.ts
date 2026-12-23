@@ -91,7 +91,6 @@ export const usePreferences = create(() => ({
   units: readChoice('units', UNIT_SYSTEMS, 'metric'),
   onboarded: readChoice('onboarded', SWITCH, 'off') === 'on',
   reminders: readReminders(),
-  autoRecord: readChoice('auto-record', SWITCH, 'off') === 'on',
   picoYPlaca: readPicoYPlaca(),
 }))
 
@@ -109,11 +108,6 @@ export const setReminder = async (key: ReminderKey, enabled: boolean) => {
   const reminders = { ...usePreferences.getState().reminders, [key]: enabled }
   usePreferences.setState({ reminders })
   await preferenceFile('reminders').write(JSON.stringify(reminders))
-}
-
-export const setAutoRecord = async (enabled: boolean) => {
-  usePreferences.setState({ autoRecord: enabled })
-  await preferenceFile('auto-record').write(enabled ? 'on' : 'off')
 }
 
 export const setPicoYPlaca = async (

@@ -33,8 +33,6 @@ jobs:
 
       - name: Build
         run: pnpm --filter @rodada/landing run build
-        env:
-          PUBLIC_WAITLIST_URL: ${{ vars.PUBLIC_WAITLIST_URL }}
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

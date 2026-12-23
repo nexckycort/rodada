@@ -12,9 +12,9 @@ export const enOnboarding: typeof esOnboarding = {
     'Rodada uses GPS to draw your route and work out distance and speed. It works without mobile data.',
   backgroundTitle: 'Record with the screen off',
   backgroundBody:
-    'To keep every kilometer with the phone in your pocket, choose “Allow all the time” for Rodada’s location.',
+    'Rodada collects your location to record your route even when the app is closed or not in use, only while you record a ride. The route is stored on your phone. Choose “Allow all the time”.',
   backgroundIos:
-    'Choose “Always” for Rodada’s location to keep recording with the screen off.',
+    'Rodada uses your location in the background only while you record a ride, and the route is stored on your phone. Choose “Always” to keep recording with the screen off.',
   notificationsTitle: 'Recording notification',
   notificationsBody:
     'While you record you’ll see a pinned notification. It keeps the system from closing Rodada mid-ride.',

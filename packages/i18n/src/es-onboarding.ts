@@ -10,9 +10,9 @@ export const esOnboarding = {
     'Rodada usa el GPS para dibujar tu recorrido y calcular distancia y velocidad. Funciona sin datos móviles.',
   backgroundTitle: 'Grabar con la pantalla apagada',
   backgroundBody:
-    'Para no perder ni un kilómetro con el celular en el bolsillo, elige “Permitir todo el tiempo” en la ubicación de Rodada.',
+    'Rodada recoge tu ubicación para grabar el recorrido incluso con la app cerrada o sin usarla, solo mientras grabas una rodada. El recorrido se guarda en tu celular. Elige “Permitir todo el tiempo”.',
   backgroundIos:
-    'Elige “Siempre” en la ubicación de Rodada para seguir grabando con la pantalla apagada.',
+    'Rodada usa tu ubicación en segundo plano solo mientras grabas una rodada, y el recorrido se guarda en tu celular. Elige “Siempre” para seguir grabando con la pantalla apagada.',
   notificationsTitle: 'Notificación de grabación',
   notificationsBody:
     'Mientras grabas verás una notificación fija. Así el sistema no cierra Rodada a mitad de la rodada.',
