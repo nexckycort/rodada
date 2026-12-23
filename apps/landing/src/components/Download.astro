@@ -1,0 +1,23 @@
+---
+import StoreLinks from './StoreLinks.astro'
+---
+
+<section id="descargar" aria-labelledby="download-title">
+  <div>
+    <p class="kicker">Descarga Rodada</p>
+    <h2 id="download-title">Nos vemos <em>en la ruta.</em></h2>
+  </div>
+  <div>
+    <p class="lead">Gratis para Android y iPhone. No tienes que crear una cuenta.</p>
+    <StoreLinks />
+  </div>
+</section>
+
+<style>
+  section { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center; }
+  .lead { margin-bottom: 20px; color: #c4c4c6; font-size: 18px; }
+
+  @media (max-width: 950px) {
+    section { grid-template-columns: 1fr; gap: 12px; }
+  }
+</style>

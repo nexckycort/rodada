@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro'
+import StoreLinks from './StoreLinks.astro'
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -7,8 +8,8 @@ import Icon from './Icon.astro'
   <h1 id="hero-title">Tu moto.<br /><em>Tus rutas.</em></h1>
   <p class="lead">Graba tus rutas sin señal, marca tus paradas y lleva al día los documentos y el mantenimiento de tu moto.</p>
   <div class="actions">
-    <a class="button" href="#demo" data-demo="rutas"><Icon name="circle-play" /> Ver la demo</a>
-    <p class="soon">Próximamente en Google Play</p>
+    <StoreLinks />
+    <a class="demo" href="#demo" data-demo="rutas"><Icon name="circle-play" /> Ver la demo</a>
   </div>
   <p class="caption"><Icon name="map-pin" /> Andes colombianos</p>
 </section>
@@ -18,7 +19,9 @@ import Icon from './Icon.astro'
   h1 { margin: 22px 0 24px -0.025em; font-size: clamp(92px, 9.3vw, 159px); line-height: 0.86; }
   .lead { width: 46%; max-width: 510px; margin-bottom: 30px; color: #e2e1de; font-size: clamp(17px, 1.35vw, 22px); }
   .actions { display: flex; align-items: center; gap: 24px; }
-  .soon { font-weight: 700; }
+  .demo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-weight: 700; }
+  .demo:hover { color: var(--orange); }
+  .demo :global(.icon) { width: 20px; }
   .caption { position: absolute; right: var(--gutter); bottom: 30px; display: flex; align-items: center; gap: 8px; color: #ddd; font-size: 13px; }
   .caption :global(.icon) { width: 17px; color: var(--orange); }
 

@@ -1,0 +1,15 @@
+---
+import { stores } from '../site'
+---
+
+<div class="stores">
+  {stores.map((store) => <a class="button" href={store.url}>{store.name}</a>)}
+</div>
+
+<style>
+  .stores { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 760px) {
+    .stores { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+</style>
