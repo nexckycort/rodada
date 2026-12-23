@@ -17,6 +17,7 @@ import {
   type SustainedWindow,
 } from './motion.ts'
 import { buildSegments } from './segments.ts'
+import { dropStaleStart } from './stale-start.ts'
 import { RIDE_TUNING } from './tuning.ts'
 
 export const analyzeRide = (
@@ -26,8 +27,9 @@ export const analyzeRide = (
     readonly crop?: PauseInterval | null | undefined
   } = {}
 ): RideAnalysis => {
+  const recorded = dropStaleStart(samples)
   const scan = scanSamples(
-    options.crop ? cropSamples(samples, options.crop) : samples
+    options.crop ? cropSamples(recorded, options.crop) : recorded
   )
   const accepted = scan.accepted
   const stopped = unionIntervals([
