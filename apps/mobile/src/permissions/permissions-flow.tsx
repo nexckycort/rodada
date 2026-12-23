@@ -37,6 +37,10 @@ import {
 
 const PLATFORM = Platform.OS === 'ios' ? 'ios' : 'android'
 
+// App Review rejects "Allow" or a way out before the iOS prompt (guideline 5.1.1).
+const PROMPT_LABEL =
+  PLATFORM === 'ios' ? strings.onboarding.continue : strings.onboarding.allow
+
 const REQUESTS: Record<
   Exclude<PermissionStep, 'battery'>,
   () => Promise<PermissionGrant>
@@ -91,7 +95,7 @@ export function PermissionsFlow({ onDone }: { onDone: () => void }) {
         grant={GRANT_OF[step](flow.snapshot)}
         busy={flow.busy}
         onAllow={flow.allow}
-        onSkip={flow.skip}
+        onSkip={PLATFORM === 'android' || flow.asked ? flow.skip : null}
       />
     </FlowFrame>
   )
@@ -147,7 +151,7 @@ function PermissionCard({
   grant: PermissionGrant
   busy: boolean
   onAllow: () => void
-  onSkip: () => void
+  onSkip: (() => void) | null
 }) {
   const styles = useStyles()
   const blocked = needsSettings(grant)
@@ -166,15 +170,15 @@ function PermissionCard({
             <ButtonSpinner />
           ) : (
             <ButtonText>
-              {blocked
-                ? strings.onboarding.openSettings
-                : strings.onboarding.allow}
+              {blocked ? strings.onboarding.openSettings : PROMPT_LABEL}
             </ButtonText>
           )}
         </Button>
-        <Button variant='ghost' disabled={busy} onPress={onSkip}>
-          <ButtonText>{strings.onboarding.skip}</ButtonText>
-        </Button>
+        {onSkip ? (
+          <Button variant='ghost' disabled={busy} onPress={onSkip}>
+            <ButtonText>{strings.onboarding.skip}</ButtonText>
+          </Button>
+        ) : null}
       </View>
     </Card>
   )
@@ -220,6 +224,7 @@ const usePermissionSteps = () => {
   const [snapshot, setSnapshot] = useState<PermissionSnapshot | null>(null)
   const [total, setTotal] = useState(0)
   const [skipped, setSkipped] = useState<ReadonlySet<PermissionStep>>(new Set())
+  const [requested, setRequested] = useState<PermissionStep | null>(null)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     void readPermissions().then((initial) => {
@@ -235,6 +240,11 @@ const usePermissionSteps = () => {
     ? pendingSteps(snapshot, PLATFORM).filter((step) => !skipped.has(step))
     : null
   const current = remaining?.[0]
+  const asked =
+    snapshot !== null &&
+    current !== undefined &&
+    current !== 'battery' &&
+    (requested === current || needsSettings(GRANT_OF[current](snapshot)))
   const skip = () => {
     if (current) setSkipped((steps) => new Set([...steps, current]))
   }
@@ -249,10 +259,11 @@ const usePermissionSteps = () => {
       .then(readPermissions)
       .then((latest) => {
         setSnapshot(latest)
+        setRequested(current)
         setBusy(false)
       })
   }
-  return { snapshot, remaining, total, busy, skip, allow }
+  return { snapshot, remaining, total, busy, asked, skip, allow }
 }
 
 const useStyles = createStyles((colors) => ({

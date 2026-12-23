@@ -1,3 +1,4 @@
 {
+  "apps/mobile/src/permissions/permissions-flow.tsx": 1,
   "apps/server/src/infrastructure/http/client-ip.ts": 1
 }

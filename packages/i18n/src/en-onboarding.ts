@@ -14,7 +14,7 @@ export const enOnboarding: typeof esOnboarding = {
   backgroundBody:
     'Rodada collects your location to record your route even when the app is closed or not in use, only while you record a ride. The route is stored on your phone. Choose “Allow all the time”.',
   backgroundIos:
-    'Rodada uses your location in the background only while you record a ride, and the route is stored on your phone. Choose “Always” to keep recording with the screen off.',
+    'Rodada uses your location in the background only while you record a ride, and the route is stored on your phone. With “Always” it keeps recording with the screen off.',
   notificationsTitle: 'Recording notification',
   notificationsBody:
     'While you record you’ll see a pinned notification. It keeps the system from closing Rodada mid-ride.',

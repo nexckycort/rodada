@@ -12,7 +12,7 @@ export const esOnboarding = {
   backgroundBody:
     'Rodada recoge tu ubicación para grabar el recorrido incluso con la app cerrada o sin usarla, solo mientras grabas una rodada. El recorrido se guarda en tu celular. Elige “Permitir todo el tiempo”.',
   backgroundIos:
-    'Rodada usa tu ubicación en segundo plano solo mientras grabas una rodada, y el recorrido se guarda en tu celular. Elige “Siempre” para seguir grabando con la pantalla apagada.',
+    'Rodada usa tu ubicación en segundo plano solo mientras grabas una rodada, y el recorrido se guarda en tu celular. Con “Siempre” sigue grabando con la pantalla apagada.',
   notificationsTitle: 'Notificación de grabación',
   notificationsBody:
     'Mientras grabas verás una notificación fija. Así el sistema no cierra Rodada a mitad de la rodada.',

@@ -2,7 +2,7 @@ import Constants from 'expo-constants'
 import { router } from 'expo-router'
 import { SymbolView } from 'expo-symbols'
 import { type ReactNode, useState } from 'react'
-import { Linking, Pressable, Switch, Text, View } from 'react-native'
+import { Linking, Platform, Pressable, Switch, Text, View } from 'react-native'
 import { useSession } from '../auth/session'
 import { Card, CardTitle } from '../components/ui/card'
 import { ScrollScreen } from '../components/ui/screen'
@@ -169,7 +169,7 @@ export function SettingsScreen() {
           )}
         </Setting>
       </Card>
-      <BatteryGuide />
+      {Platform.OS === 'android' ? <BatteryGuide /> : null}
       <Card>
         <CardTitle>{strings.settings.about}</CardTitle>
         <View style={styles.switchRow}>
