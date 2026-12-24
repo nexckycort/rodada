@@ -1,0 +1,9 @@
+{
+  "platforms": ["android", "apple"],
+  "android": {
+    "modules": ["cc.evuo.rodada.crash.CrashAlarmModule"]
+  },
+  "apple": {
+    "modules": ["CrashAlarmModule"]
+  }
+}
