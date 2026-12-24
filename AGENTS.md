@@ -6,7 +6,7 @@ Lint, format, typecheck, tests and git hooks enforce the conventions. Run `bun l
 
 ## Icons
 
-Use native icons from `expo-symbols` (`SymbolView`): SF Symbols on iOS, Material Symbols on Android. No icon fonts.
+Use native icons through `Icon` (`@/components/ui/icon`), which wraps `expo-symbols` and hides the drawing from screen readers: SF Symbols on iOS, Material Symbols on Android. No icon fonts. An icon-only button needs its own `accessibilityLabel`.
 
 ## Vendored repositories
 

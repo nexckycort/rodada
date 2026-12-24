@@ -1,7 +1,8 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols'
+import type { SymbolViewProps } from 'expo-symbols'
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { createStyles, useColors } from '../../theme/use-theme'
+import { Icon } from './icon'
 import { font, radius, space } from './tokens'
 
 export function ListGroup({ children }: { children: ReactNode }) {
@@ -35,7 +36,7 @@ export function ListRow({
       style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
     >
       <View style={styles.tile}>
-        <SymbolView name={icon} size={22} tintColor={colors.primary} />
+        <Icon name={icon} size={22} tintColor={colors.primary} />
       </View>
       <View style={styles.body}>
         <View style={styles.line}>
@@ -61,7 +62,7 @@ export function RowValue({ children }: { children: string }) {
 export function RowChevron() {
   const colors = useColors()
   return (
-    <SymbolView
+    <Icon
       name={{
         ios: 'chevron.right',
         android: 'chevron_right',

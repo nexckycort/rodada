@@ -1,7 +1,7 @@
 import { router } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
 import { Text, View } from 'react-native'
 import { Card } from '../../components/ui/card'
+import { Icon } from '../../components/ui/icon'
 import { font, radius, space } from '../../components/ui/tokens'
 import { formatDuration } from '../../i18n/format'
 import { strings } from '../../i18n/strings'
@@ -35,7 +35,7 @@ export function RideHero({ ride }: { ride: RideDetail }) {
           {rideTitle(ride)}
         </Text>
         <View style={styles.dateRow}>
-          <SymbolView
+          <Icon
             name={{
               ios: 'calendar',
               android: 'calendar_today',

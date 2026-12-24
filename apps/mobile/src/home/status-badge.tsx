@@ -1,5 +1,5 @@
 import { RIDE_TUNING, type RecorderPhase } from '@rodada/core'
-import { SymbolView, type SymbolViewProps } from 'expo-symbols'
+import type { SymbolViewProps } from 'expo-symbols'
 import { useEffect } from 'react'
 import { Text, View } from 'react-native'
 import Animated, {
@@ -9,6 +9,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated'
+import { Icon } from '../components/ui/icon'
 import { font, radius, space } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { type RecorderStatus, useRecorder } from '../recording/recorder'
@@ -52,7 +53,7 @@ export function StatusBadge() {
       style={styles.badge}
     >
       <Animated.View style={animated}>
-        <SymbolView name={ICONS[kind]} size={16} tintColor={tone} />
+        <Icon name={ICONS[kind]} size={16} tintColor={tone} />
       </Animated.View>
       <Text style={styles.label}>{strings.rides.record.status[kind]}</Text>
     </View>

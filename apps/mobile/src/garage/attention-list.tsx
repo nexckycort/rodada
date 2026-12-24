@@ -1,8 +1,8 @@
 import type { Bike } from '@rodada/core'
 import { useRouter } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
 import { Text, View } from 'react-native'
 import { Card } from '../components/ui/card'
+import { Icon } from '../components/ui/icon'
 import { ListGroup, ListRow, RowChevron } from '../components/ui/list-row'
 import { font, space } from '../components/ui/tokens'
 import { region, strings } from '../i18n/strings'
@@ -89,7 +89,7 @@ function AllGood() {
   return (
     <Card>
       <View style={styles.good}>
-        <SymbolView
+        <Icon
           name={{
             ios: 'checkmark.circle.fill',
             android: 'check_circle',

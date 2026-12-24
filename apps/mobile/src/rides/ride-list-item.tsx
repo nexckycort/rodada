@@ -1,7 +1,7 @@
 import { router } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
 import { memo } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { Icon } from '../components/ui/icon'
 import { font, radius, space } from '../components/ui/tokens'
 import { formatDuration } from '../i18n/format'
 import { strings } from '../i18n/strings'
@@ -46,7 +46,7 @@ export const RideListItem = memo(function RideListItem({
           <Text style={styles.stats}>{strings.rides.history.inProgress}</Text>
         )}
       </View>
-      <SymbolView
+      <Icon
         name={{
           ios: 'chevron.right',
           android: 'chevron_right',

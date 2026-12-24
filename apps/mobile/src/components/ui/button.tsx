@@ -1,4 +1,4 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols'
+import type { SymbolViewProps } from 'expo-symbols'
 import { createContext, type ReactNode, use } from 'react'
 import {
   ActivityIndicator,
@@ -8,6 +8,7 @@ import {
   Text,
 } from 'react-native'
 import { createStyles, useColors } from '../../theme/use-theme'
+import { Icon } from './icon'
 import { font, MIN_TOUCH, radius, space } from './tokens'
 
 export type ButtonVariant =
@@ -87,7 +88,7 @@ export function ButtonIcon({ name }: { name: SymbolViewProps['name'] }) {
   const context = use(ButtonContext)
   const textStyles = useTextStyles()
   return (
-    <SymbolView
+    <Icon
       name={name}
       size={ICON_SIZES[context.size]}
       weight='semibold'

@@ -1,10 +1,10 @@
 import DateTimePicker, {
   DateTimePickerAndroid,
 } from '@react-native-community/datetimepicker'
-import { SymbolView } from 'expo-symbols'
 import { Platform, Pressable, Text, View } from 'react-native'
 import { locale, strings } from '../../i18n/strings'
 import { createStyles, useColors } from '../../theme/use-theme'
+import { Icon } from './icon'
 import { font, MIN_TOUCH, radius, space } from './tokens'
 
 const dateFormat = new Intl.DateTimeFormat(locale, {
@@ -69,7 +69,7 @@ export function DateField({
         style={styles.box}
       >
         <Text style={value ? styles.value : styles.placeholder}>{text}</Text>
-        <SymbolView
+        <Icon
           name={{ ios: 'calendar', android: 'event', web: 'event' }}
           size={20}
           tintColor={colors.mutedForeground}

@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router'
 import type { BottomTabBarProps } from 'expo-router/js-tabs'
-import { SymbolView, type SymbolViewProps } from 'expo-symbols'
+import type { SymbolViewProps } from 'expo-symbols'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Icon } from '../components/ui/icon'
 import { font, MIN_TOUCH, radius, space } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { useRecorder } from '../recording/recorder'
@@ -98,7 +99,7 @@ function TabButton({
       style={styles.tab}
     >
       {icon ? (
-        <SymbolView
+        <Icon
           name={focused ? icon.focused : icon.idle}
           size={24}
           weight={focused ? 'bold' : 'regular'}
@@ -136,7 +137,7 @@ function RecordButton() {
               pressed ? styles.pressed : null,
             ]}
           >
-            <SymbolView
+            <Icon
               name={
                 recording
                   ? {
