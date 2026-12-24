@@ -52,10 +52,7 @@ const config: ExpoConfig = {
       'android.permission.WAKE_LOCK',
       'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
     ],
-    blockedPermissions: [
-      'android.permission.SYSTEM_ALERT_WINDOW',
-      'android.permission.ACTIVITY_RECOGNITION',
-    ],
+    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
   },
   plugins: [
     'expo-router',
