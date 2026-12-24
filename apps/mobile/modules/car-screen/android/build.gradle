@@ -1,0 +1,27 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'cc.evuo.rodada'
+version = '1.0.0'
+
+def mapLibre = new Properties()
+project(':maplibre_maplibre-react-native').file('gradle.properties').withInputStream { mapLibre.load(it) }
+def mapLibreOf = { name -> mapLibre.getProperty("org.maplibre.reactnative.${name}") }
+
+android {
+  namespace "cc.evuo.rodada.car"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  implementation 'androidx.car.app:app:1.8.0'
+  implementation 'androidx.car.app:app-projected:1.8.0'
+  implementation 'androidx.core:core-ktx:1.17.0'
+  implementation "org.maplibre.gl:android-sdk-${mapLibreOf('nativeVariant')}:${mapLibreOf('nativeVersion')}"
+  implementation 'com.facebook.react:react-android'
+}

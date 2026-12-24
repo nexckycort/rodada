@@ -29,9 +29,22 @@ export const useFollow = create(() => ({
 
 const queue = createSerialQueue()
 
+const testDrive = { active: false }
+
+export const setTestDrive = (active: boolean) => {
+  testDrive.active = active
+}
+
+export const isTestDrive = () => testDrive.active
+
+export const followTestDrive = (sample: GpsSample) =>
+  queue(() => absorb([sample]))
+
 export const registerFollow = () => {
   quietly(load)
-  onSamples((_, samples) => quietly(() => absorb(samples)))
+  onSamples((_, samples) => {
+    if (!testDrive.active) quietly(() => absorb(samples))
+  })
   useRecorder.subscribe((state, previous) => {
     if (previous.status === 'finishing' && state.status === 'idle')
       quietly(clear)

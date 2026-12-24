@@ -54,8 +54,13 @@ export const speedValue = (kmh: number, units: UnitSystem) =>
 export const speedUnit = (units: UnitSystem) =>
   units === 'imperial' ? 'mph' : 'km/h'
 
-export const formatSpeed = (kmh: number, locale: string, units: UnitSystem) =>
-  `${formatNumber(speedValue(kmh, units), locale, 1)} ${speedUnit(units)}`
+export const formatSpeed = (
+  kmh: number,
+  locale: string,
+  units: UnitSystem,
+  digits = 1
+) =>
+  `${formatNumber(speedValue(kmh, units), locale, digits)} ${speedUnit(units)}`
 
 export const formatAltitude = (
   meters: number,
