@@ -20,28 +20,20 @@ import { buildSegments } from './segments.ts'
 import { dropStaleStart } from './stale-start.ts'
 import { RIDE_TUNING } from './tuning.ts'
 
+type RideOptions = {
+  readonly pauses?: readonly PauseInterval[] | undefined
+  readonly crop?: PauseInterval | null | undefined
+}
+
 export const analyzeRide = (
   samples: readonly GpsSample[],
-  options: {
-    readonly pauses?: readonly PauseInterval[] | undefined
-    readonly crop?: PauseInterval | null | undefined
-  } = {}
+  options: RideOptions = {}
 ): RideAnalysis => {
-  const recorded = dropStaleStart(samples)
-  const scan = scanSamples(
-    options.crop ? cropSamples(recorded, options.crop) : recorded
+  const { accepted, stopped, track, elevation, maxMps } = measureRide(
+    samples,
+    options
   )
-  const accepted = scan.accepted
-  const stopped = unionIntervals([
-    ...scan.autoPauses,
-    ...(options.pauses ?? []),
-  ])
-  const track = measureTrack(accepted, stopped)
   const stops = detectStops(accepted, stopped)
-  const elevation = analyzeElevation(
-    accepted.filter((_, index) => !track.stoppedSamples[index]),
-    track.distances.filter((_, index) => !track.stoppedSamples[index])
-  )
   const first = accepted[0]
   const last = accepted[accepted.length - 1]
   const elapsedS =
@@ -55,7 +47,7 @@ export const analyzeRide = (
       stoppedS: elapsedS - movingS,
       avgMovingKmh: movingS > 0 ? (track.distanceM / movingS) * 3.6 : 0,
       avgTotalKmh: elapsedS > 0 ? (track.distanceM / elapsedS) * 3.6 : 0,
-      maxKmh: scan.maxMps * 3.6,
+      maxKmh: maxMps * 3.6,
       elevationGainM: elevation.gainM,
       elevationLossM: elevation.lossM,
       minAltM: elevation.minAltM,
@@ -66,6 +58,36 @@ export const analyzeRide = (
     segments: buildSegments(accepted, stopped),
     elevation: elevation.profile,
     bounds: first === undefined ? null : boundsOf(accepted),
+  }
+}
+
+export const analyzableSamples = (
+  samples: readonly GpsSample[],
+  crop: PauseInterval | null | undefined
+) => {
+  const recorded = dropStaleStart(samples)
+  return crop ? cropSamples(recorded, crop) : recorded
+}
+
+export const measureRide = (
+  samples: readonly GpsSample[],
+  options: RideOptions = {}
+) => {
+  const scan = scanSamples(analyzableSamples(samples, options.crop))
+  const stopped = unionIntervals([
+    ...scan.autoPauses,
+    ...(options.pauses ?? []),
+  ])
+  const track = measureTrack(scan.accepted, stopped)
+  return {
+    accepted: scan.accepted,
+    stopped,
+    track,
+    maxMps: scan.maxMps,
+    elevation: analyzeElevation(
+      scan.accepted.filter((_, index) => !track.stoppedSamples[index]),
+      track.distances.filter((_, index) => !track.stoppedSamples[index])
+    ),
   }
 }
 
@@ -125,16 +147,21 @@ const measureTrack = (
     )
   })
   const totals = { distanceM: 0, movingS: 0 }
-  const distances = samples.map((sample, index) => {
+  const progress = samples.map((sample, index) => {
     const previous = samples[index - 1]
-    if (previous === undefined) return 0
-    if (stoppedAt((previous.t + sample.t) / 2) !== null) return totals.distanceM
+    if (previous === undefined) return { ...totals }
+    if (stoppedAt((previous.t + sample.t) / 2) !== null) return { ...totals }
     const interval = movingInterval(previous, sample)
     totals.distanceM += interval.distanceM
     totals.movingS += interval.movingS
-    return totals.distanceM
+    return { ...totals }
   })
-  return { ...totals, distances, stoppedSamples }
+  return {
+    ...totals,
+    distances: progress.map((step) => step.distanceM),
+    movingTimes: progress.map((step) => step.movingS),
+    stoppedSamples,
+  }
 }
 
 const detectStops = (

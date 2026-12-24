@@ -1,14 +1,20 @@
 import { esAccount } from './es-account.ts'
+import { esAutoRide } from './es-auto-ride.ts'
 import { esBackup } from './es-backup.ts'
 import { esBike } from './es-bike.ts'
 import { esCommon } from './es-common.ts'
+import { esCrash } from './es-crash.ts'
 import { esGarage } from './es-garage.ts'
+import { esGroups } from './es-groups.ts'
 import { esHome } from './es-home.ts'
+import { esLean } from './es-lean.ts'
 import { esLive } from './es-live.ts'
 import { esOfflineMaps } from './es-offline-maps.ts'
 import { esOnboarding } from './es-onboarding.ts'
+import { esPicoYPlaca } from './es-pico-y-placa.ts'
 import { esPlan } from './es-plan.ts'
 import { esRecording } from './es-recording.ts'
+import { esReplay } from './es-replay.ts'
 import { esRides } from './es-rides.ts'
 import { esRoutes } from './es-routes.ts'
 import { esSettings } from './es-settings.ts'
@@ -24,18 +30,24 @@ export const es = {
   home: esHome,
   recording: esRecording,
   rides: esRides,
+  replay: esReplay,
   routes: esRoutes,
   plan: esPlan,
   stops: esStops,
   backup: esBackup,
   offlineMaps: esOfflineMaps,
   sos: esSos,
+  lean: esLean,
   live: esLive,
+  groups: esGroups,
+  autoRide: esAutoRide,
+  crash: esCrash,
   bike: esBike,
   settings: esSettings,
   account: esAccount,
   onboarding: esOnboarding,
   vehicle: esVehicle,
+  picoYPlaca: esPicoYPlaca,
   widget: esWidget,
 }
 

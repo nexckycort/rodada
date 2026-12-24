@@ -7,6 +7,7 @@ coverage/
 .expo/
 apps/mobile/android/
 apps/mobile/ios/
+apps/mobile/modules/*/android/build/
 .claude/worktrees/
 *.log
 credentials.json

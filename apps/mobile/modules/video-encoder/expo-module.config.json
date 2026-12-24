@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["VideoEncoderModule"]
+  },
+  "android": {
+    "modules": ["cc.evuo.rodada.videoencoder.VideoEncoderModule"]
+  }
+}

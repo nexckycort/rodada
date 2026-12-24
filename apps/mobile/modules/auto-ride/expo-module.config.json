@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["cc.evuo.rodada.autoride.AutoRideModule"]
+  }
+}

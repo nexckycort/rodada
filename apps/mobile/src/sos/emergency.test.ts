@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { cleanPhone, emergencyNumber, mapsUrl } from './emergency'
+import { cleanEmail, cleanPhone, emergencyNumber, mapsUrl } from './emergency'
 
 describe('emergencyNumber', () => {
   test('uses the number of the country', () => {
@@ -24,6 +24,12 @@ describe('cleanPhone', () => {
     expect(cleanPhone('mamá')).toBeNull()
     expect(cleanPhone('123')).toBeNull()
   })
+})
+
+test('cleanEmail takes one address and nothing else', () => {
+  expect(cleanEmail(' Mama@Correo.co ')).toBe('mama@correo.co')
+  expect(cleanEmail('mama@correo')).toBeNull()
+  expect(cleanEmail('a@b.co, c@d.co')).toBeNull()
 })
 
 test('mapsUrl points at the position', () => {

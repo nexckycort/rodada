@@ -40,6 +40,17 @@ export {
   RefreshDocumentsInput,
 } from './modules/documents/contract.ts'
 export {
+  EmergencyApi,
+  EmergencyClear,
+  EmergencyInput,
+  EmergencyLimitReached,
+  EmergencyNotFound,
+  EmergencyReceipt,
+  EmergencyTooOld,
+  EmergencyUnavailable,
+  MAX_EMERGENCY_CONTACTS,
+} from './modules/emergency/contract.ts'
+export {
   Fine,
   FineKind,
   FinesApi,
@@ -61,11 +72,28 @@ export {
   ServiceEntry,
 } from './modules/garage/contract.ts'
 export {
+  GroupsApi,
+  MeetingPoint,
+  NotGroupOrganizer,
+  RideGroup,
+  RideGroupFull,
+  RideGroupInput,
+  RideGroupMember,
+  RideGroupNotFound,
+  RideGroupSync,
+  TooManyCodeAttempts,
+} from './modules/groups/contract.ts'
+export {
   LiveApi,
   LivePosition,
   LiveShare,
   LiveShareNotFound,
 } from './modules/live/contract.ts'
+export {
+  PicoYPlacaApi,
+  PicoYPlacaCity,
+  PicoYPlacaRules,
+} from './modules/pico-y-placa/contract.ts'
 export {
   Coordinate,
   CurveLevel,

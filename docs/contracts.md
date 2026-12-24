@@ -25,9 +25,12 @@ The contract is the only thing the server and the apps share. Old app versions s
 | `garage`    | `GET /api/bikes/:bikeId/garage`, `PUT /api/garage/:id`, `DELETE /api/garage/:id` — services, fill-ups, expenses, documents and service plans, one tagged `data` per entry |
 | `sync`      | `GET /api/sync/changes?cursor=…` — what changed since the cursor, deletions included                                                                                      |
 | `live`      | `PUT /api/live/:id`, `PUT /api/live/:id/position`, `DELETE /api/live/:id` — share where I am during a ride |
+| `groups`    | `PUT /api/groups/:id`, `POST /api/groups/join`, `POST /api/groups/:id/sync`, `DELETE /api/groups/:id/members/:memberId`, `DELETE /api/groups/:id` — ride in a group and see each other |
+| `picoYPlaca` | `GET /api/pico-y-placa` — motorcycle restrictions by city, public and read only |
+| `emergency` | `PUT /api/emergency/:id`, `PUT /api/emergency/:id/all-clear` — email the rider's emergency contacts when nobody answers the crash alarm |
 | `routing`   | `POST /api/routes/plan`, `GET /api/places?q=…` — plan a route with curves and search a place |
 
-`api.test.ts` pins every route and status. `GET /health`, the docs (`/docs`, `/openapi.json`) and the page of a live share (`GET /live/:token`, `GET /live/:token/position`) live outside the contract.
+`api.test.ts` pins every route and status. `GET /health`, the docs (`/docs`, `/openapi.json`), the page of a live share (`GET /live/:token`, `GET /live/:token/position`) and the group invitation (`GET /g/:code`) live outside the contract.
 
 The `documents` and `fines` groups are consultations against the RUNT and SIMIT, not synced data: they are read from the server on demand and keyed to the bike. The bike's plate and the owner's document live server-side (`bike_documents`), collected the first time the rider refreshes.
 
@@ -57,6 +60,30 @@ The app records offline and syncs later, so **the client generates every id** (U
 - Only the last position is stored, and stopping erases it.
 - The link carries a random token that is not the share's id. Whoever has it sees the rider's name and last position, without an account.
 
+## Group rides
+
+- A rider is in one group at a time: creating or joining another one leaves the previous. A group has 30 members at most and expires after 12 hours. The organizer is whoever has been in it the longest, so when they leave the next one takes over.
+- `PUT /api/groups/:id` creates the group with an id from the client; repeating it as the organizer updates the name and the meeting point. The code and the expiry never change.
+- `POST /api/groups/join` takes the code. Ten attempts per account and 100 per address every 10 minutes, right or wrong, then `429`. A wrong code, an expired group and one that removed me all answer the same `404`.
+- `POST /api/groups/:id/sync` is the only request while riding: it sends my position (or `null`, which erases it) and answers the group with everyone's last one. `sentAt` orders the requests of a phone, so a late position never replaces a newer one nor comes back after a `null`. Ages are computed from the phone's own clock (`sentAt - at`), so a wrong clock doesn't matter.
+- `members` is not paginated: it is bounded by the 30 members and the map needs them together.
+- `DELETE /api/groups/:id/members/:memberId` with my own member id (`me`) is leaving, and I can come back with the code. The organizer removing someone else also blocks their return.
+- Only the last position is stored. It goes away with the member, the group, or the sweep that erases expired groups every 5 minutes. Outside the group every route answers `404`.
+
+## Pico y placa rules
+
+- `GET /api/pico-y-placa` needs no account. It serves the versioned rules of `@rodada/core` as one document, bounded by the number of cities, so it isn't paginated.
+- The app keeps the highest `version` between its own copy and the server's. A mode, effect or kind it doesn't know decodes as `'unknown'` and shows as unconfirmed.
+- A rule that doesn't fit this shape needs a new route: see [`pico-y-placa.md`](pico-y-placa.md).
+
+## Emergency alert
+
+- `PUT /api/emergency/:id` emails up to 5 addresses with the last position. Repeating it only writes to whoever has not received it, so the app retries until `failed` is 0. `limited` counts the addresses the server refused to write to.
+- Limits, because sign-up does not verify the email: 5 alerts a day per rider, 5 a day per address whoever sends them, fixed texts, and the rider's name loses anything that could become a link. An alert older than 6 hours answers `422`.
+- `PUT /api/emergency/:id/all-clear` writes only to the addresses that got the alert, once.
+- The server never stores the addresses (only an HMAC, to count) nor the position, and forgets everything after 7 days.
+- `503` means no email went out: retry. Without `RESEND_API_KEY` it is always `503`.
+
 ## Planning routes
 
 - `POST /api/routes/plan` stores nothing: the answer is the route and the phone keeps it. `trip` is `oneWay`, `roundTrip` or `loop`; another `variant` of a loop is another road.
@@ -73,7 +100,7 @@ Accounts and sessions are [Better Auth](https://better-auth.com), mounted by the
 - `POST /api/auth/email-otp/request-password-reset` `{ email }` and `POST /api/auth/email-otp/reset-password` `{ email, otp, password }`: a forgotten password, with a code sent by email.
 - `POST /api/auth/delete-user` `{ password }`: deletes the account with its bikes, garage, rides and photos.
 
-Every other request sends `Authorization: Bearer <set-auth-token>`. Sessions last 180 days. The `Authentication` middleware (all contract groups) validates the session with Better Auth, answers `401 Unauthorized` and provides `CurrentUser` (`userId`, `sessionId`, `user`) to the handlers. User ids are Better Auth's strings, not UUIDs.
+Every other request sends `Authorization: Bearer <set-auth-token>`. Sessions last 180 days. The `Authentication` middleware (all contract groups except `picoYPlaca`) validates the session with Better Auth, answers `401 Unauthorized` and provides `CurrentUser` (`userId`, `sessionId`, `user`) to the handlers. User ids are Better Auth's strings, not UUIDs.
 
 ## Evolving responses without breaking old apps
 

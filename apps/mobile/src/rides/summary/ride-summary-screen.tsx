@@ -1,5 +1,7 @@
+import { analyzeLean } from '@rodada/core'
 import { useLocalSearchParams } from 'expo-router'
 import { View } from 'react-native'
+import { ContinueRideCard } from '../../auto-ride/continue-card'
 import { CenteredMessage } from '../../components/ui/screen'
 import { Skeleton } from '../../components/ui/skeleton'
 import { space } from '../../components/ui/tokens'
@@ -11,7 +13,8 @@ import { useRide } from '../queries'
 import { CropNotice } from './crop-notice'
 import { ElevationCard } from './elevation-chart'
 import { FuelCard } from './fuel-card'
-import { DeleteRideAction, RideActions } from './ride-actions'
+import { LeanCard } from './lean-card'
+import { DeleteRideAction, RideActions, WatchRide } from './ride-actions'
 import { RideHero } from './ride-hero'
 import { RideStatsCard } from './ride-stats-card'
 import { StopList } from './stop-list'
@@ -25,17 +28,21 @@ export function RideSummaryScreen() {
 }
 
 function RideSummary({ ride }: { ride: RideDetail }) {
+  const lean = analyzeLean(ride.samples, { crop: ride.crop })
   return (
     <StopList
       ride={ride}
       header={
         <>
+          <ContinueRideCard rideId={ride.id} />
           <RideHero ride={ride} />
+          <WatchRide rideId={ride.id} />
           {ride.crop ? <CropNotice rideId={ride.id} /> : null}
           <ElevationCard elevation={ride.analysis.elevation} />
           <RideActions rideId={ride.id} />
           <SaveAsRouteButton ride={ride} />
           <RideStatsCard stats={ride.analysis.stats} />
+          <LeanCard lean={lean} />
           <FuelCard
             distanceM={ride.analysis.stats.distanceM}
             bikeId={ride.bikeId}

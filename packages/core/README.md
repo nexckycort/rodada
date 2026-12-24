@@ -13,8 +13,12 @@ bun run test   # pruebas sobre trazas sintéticas de fixtures/
 | `geo.ts`         | `haversineM`, `simplify` (Douglas–Peucker en metros)                                                                                                               |
 | `live.ts`        | `initialAutoPause`, `stepAutoPause`, `initialLive`, `stepLive`, `liveStats`                                                                                        |
 | `analyze.ts`     | `analyzeRide`, `cropSamples`                                                                                                                                       |
+| `lean.ts`        | `analyzeLean`, `leanDeg`                                                                                                                                           |
+| `stillness.ts`   | `initialStillness`, `stepStillness`, `stillMs`                                                                                                                     |
+| `crash.ts`       | `measureImpact`, `judgeCrash`                                                                                                                                      |
 | `track-codec.ts` | `encodeSamples`, `decodeSamples`                                                                                                                                   |
 | `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                                                                                                           |
+| `pico-y-placa/`  | `cityDay`, `colombianHolidays`, `PICO_Y_PLACA_RULES` ([docs](../../docs/pico-y-placa.md))                                                                          |
 | `gpx.ts`         | `toGpx`                                                                                                                                                            |
 | `route/`         | `routesFromGpx`, `routeToGpx`, `shapeRoute`, `shapeFromRide`, `routeLine`, `stepFollow`, `remainingM`, `routeCurves`, `repeatedShare`, `chooseRoute`, `chooseLoop` |
 
@@ -89,6 +93,30 @@ Cadena `r1:` seguida, por muestra, de enteros con zigzag y codificación tipo po
 - **Desvío:** más de 40 m + la precisión del GPS, durante 4 posiciones, 5 s y 50 m recorridos. Volver pide 3 posiciones a menos de 25 m + precisión y en el sentido de la vía, así que cruzar la ruta no cuenta como volver. Las posiciones con precisión peor que 60 m se ignoran.
 - **Fuera de la ruta:** `back` trae el punto más cercano _hacia adelante_, con distancia y rumbo.
 - **Llegada:** quedan menos de 40 m de _ruta_, no de línea recta; un circuito no termina al empezar.
+
+## Inclinación estimada
+
+`analyzeLean` calcula `tan θ = v · ω / g`, la inclinación de una moto en equilibrio en una curva a velocidad `v` que gira a `ω`. Sale del GPS, así que da igual cómo vaya montado el celular, y sirve para rodadas viejas porque se calcula al abrir el resumen.
+
+- `ω` sale del rumbo del GPS (diferencia entre la muestra anterior y la siguiente). Si no hay rumbo, o no concuerda con el desplazamiento (más de 45°, por ejemplo cuando Android lo deja en 0), se usa el giro del recorrido en una ventana de ±3 muestras.
+- Se descarta lo que va a menos de 20 km/h, los tramos con más de 3 s sin muestras, los giros de más de 60°/s y los ángulos de más de 60°. Cada ángulo es la mediana de tres.
+- La máxima es la que se sostuvo dos muestras seguidas, no un pico.
+- Umbrales en `LEAN_TUNING`.
+
+Error medido **solo con trazas sintéticas** (ruido σ ≈ 3 m y 1° de rumbo, 200 semillas): de −1° a +2° en curvas de 4 s o más con rumbo, y de −7° a +3° sin él. Con GPS a 1 Hz una curva de 2 s queda unos 14° corta. En recta el ruido da hasta 7°. No está comparado contra un sensor en una moto real. Además la fórmula supone llanta delgada y piloto alineado con la moto: con llanta ancha la moto se inclina algunos grados más que lo estimado, y colgarse cambia el ángulo de la moto, no el resultado.
+
+## Detección de caídas (beta)
+
+`measureImpact` resume una ventana del acelerómetro (pico en g, cuánto giró el celular, caída libre) y `judgeCrash` la cruza con el GPS. Es una caída solo si pasan las cuatro cosas:
+
+1. Venía a 25 km/h o más en los 8 s anteriores.
+2. Golpe de 3,8 g con el celular girado 40° o más, o de 7 g sin importar el giro.
+3. Se detuvo de golpe: 3 m/s² o más, con 3 s de margen por el retraso del GPS.
+4. Sigue quieta 20 s, sin alejarse 20 m.
+
+Todos los umbrales viven en `CRASH_TUNING` (`tuning.ts`). **Están puestos con trazas sintéticas (`fixtures/crashes.ts`), no con caídas reales**: no hay una tasa de aciertos medida. Descarta huecos, frenadas, topes, el celular en el bolsillo y el celular que se cae con la moto parada.
+
+Límites conocidos, con prueba: el celular que se suelta en marcha y queda tirado en la vía se ve igual que una caída; sin GPS no decide; una caída a menos de 25 km/h no cuenta. En celulares cuyo sensor llega a ±4 g por eje el pico se recorta y casi todo depende del giro.
 
 ## Pruebas
 

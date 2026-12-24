@@ -7,9 +7,9 @@ const SERVER_URL =
   Bun.env.RODADA_TEST_DATABASE_URL ??
   'postgres://rodada:rodada@127.0.0.1:5434/rodada'
 
-export const onDatabase = (
+export const onDatabase = <A>(
   url: string,
-  statement: (sql: SqlClient.SqlClient) => Effect.Effect<unknown, unknown>
+  statement: (sql: SqlClient.SqlClient) => Effect.Effect<A, unknown>
 ) =>
   Effect.runPromise(
     SqlClient.SqlClient.use(statement).pipe(

@@ -24,6 +24,9 @@ import { DocumentsHandlers } from './modules/documents/http.ts'
 import { DocumentsRepo } from './modules/documents/repo.ts'
 import { Runt, RuntHttp } from './modules/documents/runt.ts'
 import { Documents } from './modules/documents/service.ts'
+import { EmergencyHandlers } from './modules/emergency/http.ts'
+import { EmergencyRepo } from './modules/emergency/repo.ts'
+import { Emergency } from './modules/emergency/service.ts'
 import { FinesHandlers } from './modules/fines/http.ts'
 import { FinesRepo } from './modules/fines/repo.ts'
 import { Fines } from './modules/fines/service.ts'
@@ -31,6 +34,9 @@ import { Simit, SimitHttp } from './modules/fines/simit.ts'
 import { GarageHandlers } from './modules/garage/http.ts'
 import { GarageRepo } from './modules/garage/repo.ts'
 import { Garage } from './modules/garage/service.ts'
+import { GroupsHandlers, GroupsRoutes } from './modules/groups/http.ts'
+import { GroupsRepo } from './modules/groups/repo.ts'
+import { Groups } from './modules/groups/service.ts'
 import { LiveHandlers, LiveRoutes } from './modules/live/http.ts'
 import { LiveRepo } from './modules/live/repo.ts'
 import { Live } from './modules/live/service.ts'
@@ -38,6 +44,8 @@ import { PhotosHandlers } from './modules/photos/http.ts'
 import { PhotosRepo } from './modules/photos/repo.ts'
 import { Photos } from './modules/photos/service.ts'
 import { PhotoStore } from './modules/photos/store.ts'
+import { PicoYPlacaHandlers } from './modules/pico-y-placa/http.ts'
+import { PicoYPlaca } from './modules/pico-y-placa/service.ts'
 import { RidesHandlers } from './modules/rides/http.ts'
 import { RidesRepo } from './modules/rides/repo.ts'
 import { Rides } from './modules/rides/service.ts'
@@ -60,6 +68,8 @@ const Repositories = Layer.mergeAll(
   GarageRepo.layer,
   SyncRepo.layer,
   LiveRepo.layer,
+  GroupsRepo.layer,
+  EmergencyRepo.layer,
   RoutingRepo.layer
 ).pipe(Layer.provide(DatabaseLive))
 
@@ -72,6 +82,9 @@ const Services = Layer.mergeAll(
   Garage.layer,
   Sync.layer,
   Live.layer,
+  Groups.layer,
+  PicoYPlaca.layer,
+  Emergency.layer,
   Routing.layer
 ).pipe(
   Layer.provide([
@@ -97,13 +110,18 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
     GarageHandlers,
     SyncHandlers,
     LiveHandlers,
+    GroupsHandlers,
+    PicoYPlacaHandlers,
+    EmergencyHandlers,
     RoutingHandlers,
   ]),
   Layer.provide([RequestValidationLive, ErrorBoundaryLive, AuthenticationLive])
 )
 
 export const AppRoutesWithoutClients = Layer.mergeAll(
-  Layer.mergeAll(ApiRoutes, LiveRoutes).pipe(Layer.provide(Services)),
+  Layer.mergeAll(ApiRoutes, LiveRoutes, GroupsRoutes).pipe(
+    Layer.provide(Services)
+  ),
   BetterAuthRoutes,
   HealthRoutes,
   HttpApiScalar.layer(Api, { path: '/docs' }),

@@ -5,15 +5,17 @@ import { View } from 'react-native'
 import { APPLE_STOP_ICONS } from '../stops/stop-kind'
 import { createStyles, useColors, useThemeName } from '../theme/use-theme'
 import { centerOf, zoomForBounds } from './geo'
-import type { MapStop, RideMapProps } from './ride-map-props'
+import type { MapRider, MapStop, RideMapProps } from './ride-map-props'
 
 const NO_PLAN: readonly LatLon[] = []
 const NO_STOPS: readonly MapStop[] = []
+const NO_RIDERS: readonly MapRider[] = []
 
 export function RideMap({
   segments,
   plan = NO_PLAN,
   stops = NO_STOPS,
+  riders = NO_RIDERS,
   livePosition = null,
   followUser = false,
   bounds = null,
@@ -52,15 +54,24 @@ export function RideMap({
           ...polylines(segments, 'recorded', colors.routeCasing, 8),
           ...polylines(segments, 'recorded', colors.route, 5),
         ]}
-        markers={stops.map((stop) => ({
-          id: stop.id,
-          coordinates: { latitude: stop.lat, longitude: stop.lon },
-          systemImage:
-            stop.order === undefined
-              ? APPLE_STOP_ICONS[stop.kind ?? 'untagged']
-              : `${stop.order}.circle.fill`,
-          tintColor: colors.stop,
-        }))}
+        markers={[
+          ...stops.map((stop) => ({
+            id: stop.id,
+            coordinates: { latitude: stop.lat, longitude: stop.lon },
+            systemImage:
+              stop.order === undefined
+                ? APPLE_STOP_ICONS[stop.kind ?? 'untagged']
+                : `${stop.order}.circle.fill`,
+            tintColor: colors.stop,
+          })),
+          ...riders.map((rider) => ({
+            id: rider.id,
+            coordinates: { latitude: rider.lat, longitude: rider.lon },
+            monogram: rider.initials,
+            title: `${rider.name} · ${rider.detail}`,
+            tintColor: colors.stop,
+          })),
+        ]}
         circles={
           livePosition && !followUser
             ? [
