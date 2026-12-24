@@ -1,0 +1,72 @@
+export const esPlan = {
+  title: 'Planear ruta',
+  entry: 'Planear ruta',
+  trip: { oneWay: 'Ida', roundTrip: 'Ida y vuelta', loop: 'Circuito' },
+  tripLabel: 'Recorrido',
+  origin: {
+    here: 'Sales desde donde estás',
+    chosen: 'Sales desde el punto que marcaste',
+    locating: 'Buscando dónde estás…',
+    missing: 'No sabemos dónde estás. Toca el mapa para elegir la salida.',
+    locate: 'Usar mi ubicación',
+  },
+  search: 'Buscar un lugar',
+  searchHint: 'Pueblo, mirador, alto…',
+  searchEmpty: 'No encontramos ese lugar. También puedes tocar el mapa.',
+  searchError: 'La búsqueda no está disponible. Toca el mapa para elegir.',
+  mapHint:
+    'Toca el mapa para agregar puntos, en el orden en que quieres pasar.',
+  loopHint: 'Volvemos al punto de salida. Toca el mapa para cambiarlo.',
+  point: (order: number) => `Punto ${order}`,
+  removePoint: (name: string) => `Quitar ${name}`,
+  full: 'Llegaste al máximo de 10 puntos.',
+  loopDistance: 'Distancia aproximada',
+  curvesLabel: 'Curvas',
+  curves: {
+    direct: 'Directa',
+    curvy: 'Curvas',
+    veryCurvy: 'Muchas curvas',
+  },
+  avoidLabel: 'Evitar',
+  avoid: {
+    unpaved: 'Destapado',
+    tolls: 'Peajes',
+    highways: 'Autopistas y troncales',
+  },
+  submit: 'Planear',
+  another: 'Otro circuito',
+  edit: 'Cambiar opciones',
+  save: 'Guardar ruta',
+  saveError: 'No se pudo guardar la ruta. Intenta de nuevo.',
+  attribution: 'Rutas con datos de © OpenStreetMap',
+  accountTitle: 'Necesitas una cuenta',
+  accountBody:
+    'Planear usa nuestro servidor. La ruta queda en tu celular y la sigues sin señal.',
+  time: 'Tiempo',
+  bends: 'Curvas',
+  notes: {
+    unpaved: (distance: string) => `${distance} de destapado`,
+    tolls: 'Pasa por peajes',
+    highways: (distance: string) => `${distance} por autopista o troncal`,
+    unknown: (distance: string) =>
+      `${distance} sin dato de superficie: pueden ser destapados`,
+  },
+  names: {
+    to: (place: string) => `A ${place}`,
+    loop: (distance: string) => `Circuito de ${distance}`,
+    planned: 'Ruta planeada',
+  },
+  errors: {
+    offline:
+      'Planear necesita internet. Las rutas guardadas funcionan sin señal.',
+    unavailable: 'El servicio de rutas no responde. Intenta más tarde.',
+    noRoadNearby: 'Uno de los puntos está lejos de una vía. Muévelo.',
+    outsideArea: 'Aún no planeamos rutas en esa zona.',
+    notConnected: 'No encontramos una vía entre esos puntos.',
+    noLoop: 'No encontramos un circuito desde ahí. Cambia la distancia.',
+    limit: (minutes: number) =>
+      `Planeaste muchas rutas. Intenta de nuevo en ${minutes} min.`,
+    unauthorized: 'Tu sesión terminó. Inicia sesión de nuevo.',
+    failed: 'No se pudo planear la ruta. Intenta de nuevo.',
+  },
+}
