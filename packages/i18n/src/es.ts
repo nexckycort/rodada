@@ -3,6 +3,7 @@ import { esBackup } from './es-backup.ts'
 import { esBike } from './es-bike.ts'
 import { esCommon } from './es-common.ts'
 import { esGarage } from './es-garage.ts'
+import { esGuidance } from './es-guidance.ts'
 import { esHome } from './es-home.ts'
 import { esLive } from './es-live.ts'
 import { esOfflineMaps } from './es-offline-maps.ts'
@@ -26,6 +27,7 @@ export const es = {
   rides: esRides,
   routes: esRoutes,
   plan: esPlan,
+  guidance: esGuidance,
   stops: esStops,
   backup: esBackup,
   offlineMaps: esOfflineMaps,

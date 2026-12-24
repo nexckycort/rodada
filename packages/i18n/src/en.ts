@@ -3,6 +3,7 @@ import { enBackup } from './en-backup.ts'
 import { enBike } from './en-bike.ts'
 import { enCommon } from './en-common.ts'
 import { enGarage } from './en-garage.ts'
+import { enGuidance } from './en-guidance.ts'
 import { enHome } from './en-home.ts'
 import { enLive } from './en-live.ts'
 import { enOfflineMaps } from './en-offline-maps.ts'
@@ -27,6 +28,7 @@ export const en: Strings = {
   rides: enRides,
   routes: enRoutes,
   plan: enPlan,
+  guidance: enGuidance,
   stops: enStops,
   backup: enBackup,
   offlineMaps: enOfflineMaps,
