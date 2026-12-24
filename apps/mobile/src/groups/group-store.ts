@@ -72,6 +72,8 @@ export const registerGroup = () => {
   })
 }
 
+export const resumeGroup = () => settle()
+
 export const createGroup = async (id: string, input: RideGroupInput) =>
   enter(
     await withTimeout(
