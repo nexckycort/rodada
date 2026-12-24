@@ -41,6 +41,8 @@ import { PhotosHandlers } from './modules/photos/http.ts'
 import { PhotosRepo } from './modules/photos/repo.ts'
 import { Photos } from './modules/photos/service.ts'
 import { PhotoStore } from './modules/photos/store.ts'
+import { PicoYPlacaHandlers } from './modules/pico-y-placa/http.ts'
+import { PicoYPlaca } from './modules/pico-y-placa/service.ts'
 import { RidesHandlers } from './modules/rides/http.ts'
 import { RidesRepo } from './modules/rides/repo.ts'
 import { Rides } from './modules/rides/service.ts'
@@ -69,7 +71,8 @@ const Services = Layer.mergeAll(
   Garage.layer,
   Sync.layer,
   Live.layer,
-  Groups.layer
+  Groups.layer,
+  PicoYPlaca.layer
 ).pipe(
   Layer.provide([Repositories, PhotoStore.layerDisk, Runt.layer, Simit.layer])
 )
@@ -88,6 +91,7 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
     SyncHandlers,
     LiveHandlers,
     GroupsHandlers,
+    PicoYPlacaHandlers,
   ]),
   Layer.provide([RequestValidationLive, ErrorBoundaryLive, AuthenticationLive])
 )

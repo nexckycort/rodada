@@ -8,6 +8,7 @@ import { esHome } from './es-home.ts'
 import { esLive } from './es-live.ts'
 import { esOfflineMaps } from './es-offline-maps.ts'
 import { esOnboarding } from './es-onboarding.ts'
+import { esPicoYPlaca } from './es-pico-y-placa.ts'
 import { esRecording } from './es-recording.ts'
 import { esRides } from './es-rides.ts'
 import { esSettings } from './es-settings.ts'
@@ -34,6 +35,7 @@ export const es = {
   account: esAccount,
   onboarding: esOnboarding,
   vehicle: esVehicle,
+  picoYPlaca: esPicoYPlaca,
   widget: esWidget,
 }
 

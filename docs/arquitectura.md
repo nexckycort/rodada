@@ -167,7 +167,8 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 
 - Notificaciones locales (`expo-notifications`), sin servidor. `src/reminders/plan.ts` calcula los avisos y `notifier.ts` los reprograma cada vez que cambian los datos.
 - Documentos: 30, 15, 7, 3 y 1 día antes, y el mismo día. Mantenimiento: por km o por fecha, lo que llegue primero; la fecha de los km se estima con lo que la persona rueda.
-- **Widget:** `src/widget/content.ts` arma el contenido (moto, kilometraje y `rows.ts`) para las dos plataformas. En Android lo dibuja `react-native-android-widget`, al cambiar los datos y cada seis horas en segundo plano. En iOS, ver [Widget de iPhone y actividad en vivo](#widget-de-iphone-y-actividad-en-vivo).
+- **Widget:** `src/widget/content.ts` arma el contenido (moto, kilometraje y `rows.ts`) para las dos plataformas. En Android lo dibuja `react-native-android-widget`, al cambiar los datos y cada seis horas en segundo plano. En iOS, ver [Widget de iPhone y actividad en vivo](widget-ios.md).
+- **Pico y placa:** `core/pico-y-placa` guarda las reglas con fuente y vigencia, y calcula el día en hora de Colombia. `src/pico-y-placa` las muestra y agrega sus avisos (14 días, hasta 20) al mismo plan. Se actualizan desde `GET /api/pico-y-placa`; sin servidor usa la copia local. Detalle en [`pico-y-placa.md`](pico-y-placa.md).
 - **Vigía de grabación:** mientras se graba hay dos avisos programados que se posponen con cada punto. Si el sistema mata la app, nadie los pospone y suena "tu rodada dejó de grabar" a los 10 minutos; si la moto no se mueve, "¿terminaste la rodada?" a los 45.
 
 ## Seguridad

@@ -26,6 +26,7 @@ The contract is the only thing the server and the apps share. Old app versions s
 | `sync`      | `GET /api/sync/changes?cursor=…` — what changed since the cursor, deletions included                                                                                      |
 | `live`      | `PUT /api/live/:id`, `PUT /api/live/:id/position`, `DELETE /api/live/:id` — share where I am during a ride |
 | `groups`    | `PUT /api/groups/:id`, `POST /api/groups/join`, `POST /api/groups/:id/sync`, `DELETE /api/groups/:id/members/:memberId`, `DELETE /api/groups/:id` — ride in a group and see each other |
+| `picoYPlaca` | `GET /api/pico-y-placa` — motorcycle restrictions by city, public and read only |
 
 `api.test.ts` pins every route and status. `GET /health`, the docs (`/docs`, `/openapi.json`), the page of a live share (`GET /live/:token`, `GET /live/:token/position`) and the group invitation (`GET /g/:code`) live outside the contract.
 
@@ -67,6 +68,12 @@ The app records offline and syncs later, so **the client generates every id** (U
 - `DELETE /api/groups/:id/members/:memberId` with my own member id (`me`) is leaving, and I can come back with the code. The organizer removing someone else also blocks their return.
 - Only the last position is stored. It goes away with the member, the group, or the sweep that erases expired groups every 5 minutes. Outside the group every route answers `404`.
 
+## Pico y placa rules
+
+- `GET /api/pico-y-placa` needs no account. It serves the versioned rules of `@rodada/core` as one document, bounded by the number of cities, so it isn't paginated.
+- The app keeps the highest `version` between its own copy and the server's. A mode, effect or kind it doesn't know decodes as `'unknown'` and shows as unconfirmed.
+- A rule that doesn't fit this shape needs a new route: see [`pico-y-placa.md`](pico-y-placa.md).
+
 ## Authentication
 
 Accounts and sessions are [Better Auth](https://better-auth.com), mounted by the server at `/api/auth/*`. Those routes are **not** in the contract (the app talks to them with the Better Auth client, `@better-auth/expo`):
@@ -76,7 +83,7 @@ Accounts and sessions are [Better Auth](https://better-auth.com), mounted by the
 - `POST /api/auth/email-otp/request-password-reset` `{ email }` and `POST /api/auth/email-otp/reset-password` `{ email, otp, password }`: a forgotten password, with a code sent by email.
 - `POST /api/auth/delete-user` `{ password }`: deletes the account with its bikes, garage, rides and photos.
 
-Every other request sends `Authorization: Bearer <set-auth-token>`. Sessions last 180 days. The `Authentication` middleware (all contract groups) validates the session with Better Auth, answers `401 Unauthorized` and provides `CurrentUser` (`userId`, `sessionId`, `user`) to the handlers. User ids are Better Auth's strings, not UUIDs.
+Every other request sends `Authorization: Bearer <set-auth-token>`. Sessions last 180 days. The `Authentication` middleware (all contract groups except `picoYPlaca`) validates the session with Better Auth, answers `401 Unauthorized` and provides `CurrentUser` (`userId`, `sessionId`, `user`) to the handlers. User ids are Better Auth's strings, not UUIDs.
 
 ## Evolving responses without breaking old apps
 

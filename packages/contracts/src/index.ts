@@ -79,6 +79,11 @@ export {
   LiveShareNotFound,
 } from './modules/live/contract.ts'
 export {
+  PicoYPlacaApi,
+  PicoYPlacaCity,
+  PicoYPlacaRules,
+} from './modules/pico-y-placa/contract.ts'
+export {
   SyncApi,
   RideVersion,
   SyncChange,

@@ -49,6 +49,7 @@ describe('Api contract', () => {
       'POST /api/groups/join → 200 400 401 404 409 429 500',
       'POST /api/groups/{id}/sync → 200 400 401 404 500',
       'DELETE /api/groups/{id}/members/{memberId} → 204 400 401 403 404 500',
+      'GET /api/pico-y-placa → 200 400 500',
     ])
   })
 })

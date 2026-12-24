@@ -31,6 +31,7 @@ export {
   stepAutoPause,
   stepLive,
 } from './live.ts'
+export * from './pico-y-placa/index.ts'
 export { dropStaleStart } from './stale-start.ts'
 export { decodeSamples, encodeSamples } from './track-codec.ts'
 export { RIDE_TUNING } from './tuning.ts'
