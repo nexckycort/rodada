@@ -57,7 +57,7 @@ const config: ExpoConfig = {
     blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
   },
   plugins: [
-    'expo-router',
+    ['expo-router', { sitemap: false }],
     [
       'expo-font',
       {
