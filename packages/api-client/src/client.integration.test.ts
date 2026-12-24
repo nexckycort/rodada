@@ -19,6 +19,9 @@ const bikes = {
       kmPerLiter: 38,
       fuelPricePerLiter: { amount: 4200, currency: 'COP' },
       fuelUnit: 'gallon' as const,
+      plate: null,
+      year: null,
+      tankLiters: null,
       updatedAt: 1_700_000_000_000,
     },
   ],
@@ -46,6 +49,7 @@ const ride = (stopKind: string) => ({
   startedAt: 1_700_000_000_000,
   endedAt: 1_700_003_600_000,
   updatedAt: 1_700_003_600_000,
+  editedAt: 1_700_003_600_000,
   stats: {
     distanceM: 42_000,
     elapsedS: 3600,

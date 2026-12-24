@@ -5,7 +5,7 @@ import { internalErrors } from '../../infrastructure/db/unexpected.ts'
 import { excludedSet } from '../../infrastructure/db/upsert.ts'
 import { ErrorCapture } from '../../infrastructure/http/errors.ts'
 
-const UPDATABLE = [
+export const BIKE_FIELDS = [
   'name',
   'brand',
   'model',
@@ -14,6 +14,9 @@ const UPDATABLE = [
   'kmPerLiter',
   'fuelPricePerLiter',
   'fuelUnit',
+  'plate',
+  'year',
+  'tankLiters',
 ] as const
 
 export class BikesRepo extends Context.Service<BikesRepo>()(
@@ -23,7 +26,7 @@ export class BikesRepo extends Context.Service<BikesRepo>()(
       const sql = yield* SqlClient.SqlClient
       const unexpected = internalErrors(yield* ErrorCapture)
       const columns = sql.literal(
-        `id, ${UPDATABLE.map(String.camelToSnake).join(', ')}, epoch_ms(updated_at) AS updated_at`
+        `id, ${BIKE_FIELDS.map(String.camelToSnake).join(', ')}, epoch_ms(updated_at) AS updated_at`
       )
 
       return {
@@ -58,7 +61,7 @@ export class BikesRepo extends Context.Service<BikesRepo>()(
             execute: () => sql`
               INSERT INTO bikes ${sql.insert(row)}
               ON CONFLICT (id) DO UPDATE
-              SET ${excludedSet(sql, UPDATABLE)}, updated_at = now()
+              SET ${excludedSet(sql, BIKE_FIELDS)}, updated_at = now()
               WHERE bikes.user_id = EXCLUDED.user_id
               RETURNING ${columns}
             `,

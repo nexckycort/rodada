@@ -26,16 +26,18 @@ curl -s localhost:4000/api/rides -H "authorization: Bearer $TOKEN"
 
 ## Configuration
 
-| Variable                      | Default                 | What                                               |
-| ----------------------------- | ----------------------- | -------------------------------------------------- |
-| `DATABASE_URL`                | (required)              | PostgreSQL with PostGIS                            |
-| `HOST` / `PORT`               | `127.0.0.1` / `4000`    | Where to listen                                    |
-| `BETTER_AUTH_SECRET`          | (required)              | Signs Better Auth sessions (32+ random characters) |
-| `BETTER_AUTH_URL`             | `http://localhost:4000` | Public URL of the server                           |
-| `UPLOADS_DIR`                 | `uploads`               | Where `PhotoStore` keeps stop photos               |
-| `WEB_ORIGINS`                 | none                    | Comma-separated origins allowed by CORS            |
-| `NODE_ENV`                    | `production`            | Anything else logs every request                   |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | none                    | Enables OTLP traces, metrics and logs              |
+| Variable                      | Default                        | What                                                                          |
+| ----------------------------- | ------------------------------ | ----------------------------------------------------------------------------- |
+| `DATABASE_URL`                | (required)                     | PostgreSQL with PostGIS                                                       |
+| `HOST` / `PORT`               | `127.0.0.1` / `4000`           | Where to listen                                                               |
+| `BETTER_AUTH_SECRET`          | (required)                     | Signs Better Auth sessions (32+ random characters)                            |
+| `BETTER_AUTH_URL`             | `http://localhost:4000`        | Public URL of the server                                                      |
+| `UPLOADS_DIR`                 | `uploads`                      | Where `PhotoStore` keeps stop photos                                          |
+| `WEB_ORIGINS`                 | none                           | Comma-separated origins allowed by CORS                                       |
+| `RESEND_API_KEY`              | none                           | Sends password codes by email; without it they are only logged in development |
+| `MAIL_FROM`                   | `Rodada <hola@rodada.evuo.cc>` | Sender of those emails                                                        |
+| `NODE_ENV`                    | `production`                   | Anything else logs every request                                              |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | none                           | Enables OTLP traces, metrics and logs                                         |
 
 ## Build
 

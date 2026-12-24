@@ -9,6 +9,10 @@ export const env = {
     Config.withDefault('http://localhost:4000')
   ),
   uploadsDir: Config.String('UPLOADS_DIR').pipe(Config.withDefault('uploads')),
+  resendApiKey: Config.option(Config.Redacted('RESEND_API_KEY')),
+  mailFrom: Config.String('MAIL_FROM').pipe(
+    Config.withDefault('Rodada <hola@rodada.evuo.cc>')
+  ),
   webOrigins: Config.Array(Schema.String, 'WEB_ORIGINS').pipe(
     Config.withDefault([])
   ),

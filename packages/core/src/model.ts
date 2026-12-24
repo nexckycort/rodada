@@ -106,6 +106,9 @@ export type Bike = {
   readonly kmPerLiter: number | null
   readonly fuelPricePerLiter: Money | null
   readonly fuelUnit: FuelUnit
+  readonly plate: string | null
+  readonly year: number | null
+  readonly tankLiters: number | null
 }
 
 export type FuelEstimate = {

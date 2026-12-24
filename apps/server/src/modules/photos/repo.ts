@@ -47,6 +47,17 @@ export class PhotosRepo extends Context.Service<PhotosRepo>()(
           `
           return rows.length > 0
         }, unexpected),
+
+        remove: Effect.fn('PhotosRepo.remove')(function* (
+          userId: string,
+          photoId: string
+        ) {
+          const rows = yield* sql`
+            DELETE FROM stop_photos WHERE id = ${photoId} AND user_id = ${userId}
+            RETURNING id
+          `
+          return rows.length > 0
+        }, unexpected),
       }
     }),
   }

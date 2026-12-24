@@ -14,6 +14,7 @@ import { HealthRoutes } from './infrastructure/http/health.ts'
 import { RequestIdMiddleware } from './infrastructure/http/request-id.ts'
 import { AuthenticationLive } from './modules/auth/authentication.ts'
 import { AuthHandlers, BetterAuthRoutes } from './modules/auth/http.ts'
+import { Mailer } from './modules/auth/mailer.ts'
 import { Auth } from './modules/auth/service.ts'
 import { BikesHandlers } from './modules/bikes/http.ts'
 import { BikesRepo } from './modules/bikes/repo.ts'
@@ -27,9 +28,9 @@ import { FinesHandlers } from './modules/fines/http.ts'
 import { FinesRepo } from './modules/fines/repo.ts'
 import { Fines } from './modules/fines/service.ts'
 import { Simit, SimitHttp } from './modules/fines/simit.ts'
-import { MaintenanceHandlers } from './modules/maintenance/http.ts'
-import { MaintenanceRepo } from './modules/maintenance/repo.ts'
-import { Maintenance } from './modules/maintenance/service.ts'
+import { GarageHandlers } from './modules/garage/http.ts'
+import { GarageRepo } from './modules/garage/repo.ts'
+import { Garage } from './modules/garage/service.ts'
 import { PhotosHandlers } from './modules/photos/http.ts'
 import { PhotosRepo } from './modules/photos/repo.ts'
 import { Photos } from './modules/photos/service.ts'
@@ -37,6 +38,9 @@ import { PhotoStore } from './modules/photos/store.ts'
 import { RidesHandlers } from './modules/rides/http.ts'
 import { RidesRepo } from './modules/rides/repo.ts'
 import { Rides } from './modules/rides/service.ts'
+import { SyncHandlers } from './modules/sync/http.ts'
+import { SyncRepo } from './modules/sync/repo.ts'
+import { Sync } from './modules/sync/service.ts'
 
 const Repositories = Layer.mergeAll(
   BikesRepo.layer,
@@ -44,7 +48,8 @@ const Repositories = Layer.mergeAll(
   PhotosRepo.layer,
   DocumentsRepo.layer,
   FinesRepo.layer,
-  MaintenanceRepo.layer
+  GarageRepo.layer,
+  SyncRepo.layer
 ).pipe(Layer.provide(DatabaseLive))
 
 const Services = Layer.mergeAll(
@@ -53,7 +58,8 @@ const Services = Layer.mergeAll(
   Photos.layer,
   Documents.layer,
   Fines.layer,
-  Maintenance.layer
+  Garage.layer,
+  Sync.layer
 ).pipe(
   Layer.provide([Repositories, PhotoStore.layerDisk, Runt.layer, Simit.layer])
 )
@@ -68,7 +74,8 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
     PhotosHandlers,
     DocumentsHandlers,
     FinesHandlers,
-    MaintenanceHandlers,
+    GarageHandlers,
+    SyncHandlers,
   ]),
   Layer.provide([RequestValidationLive, ErrorBoundaryLive, AuthenticationLive]),
   Layer.provide(Services)
@@ -83,7 +90,7 @@ export const AppRoutesWithoutClients = Layer.mergeAll(
   CorsMiddleware,
   ClientIpMiddleware
 ).pipe(
-  Layer.provide(Auth.layer),
+  Layer.provide(Auth.layer.pipe(Layer.provide(PhotoStore.layerDisk))),
   Layer.provide(ErrorCapture.layerLog),
   Layer.provide(BunCrypto.layerSecureRandom)
 )
@@ -93,6 +100,7 @@ export const AppRoutes = AppRoutesWithoutClients.pipe(
     RuntHttp.layer,
     CaptchaSolver.layer,
     SimitHttp.layer,
+    Mailer.layer,
     DatabaseLive,
   ])
 )

@@ -1,4 +1,7 @@
 {
   "apps/mobile/src/permissions/permissions-flow.tsx": 1,
-  "apps/server/src/infrastructure/http/client-ip.ts": 1
+  "apps/mobile/src/reminders/plan.ts": 1,
+  "apps/mobile/src/storage/files.ts": 1,
+  "apps/server/src/infrastructure/http/client-ip.ts": 1,
+  "apps/server/src/migrations/0005_sync.ts": 1
 }

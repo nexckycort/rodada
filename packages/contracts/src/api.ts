@@ -4,9 +4,10 @@ import { AuthApi } from './modules/auth/contract.ts'
 import { BikesApi } from './modules/bikes/contract.ts'
 import { DocumentsApi } from './modules/documents/contract.ts'
 import { FinesApi } from './modules/fines/contract.ts'
-import { MaintenanceApi } from './modules/maintenance/contract.ts'
+import { GarageApi } from './modules/garage/contract.ts'
 import { PhotosApi } from './modules/photos/contract.ts'
 import { RidesApi } from './modules/rides/contract.ts'
+import { SyncApi } from './modules/sync/contract.ts'
 
 export const Api = HttpApi.make('RodadaApi')
   .add(AuthApi)
@@ -15,6 +16,7 @@ export const Api = HttpApi.make('RodadaApi')
   .add(PhotosApi)
   .add(DocumentsApi)
   .add(FinesApi)
-  .add(MaintenanceApi)
+  .add(GarageApi)
+  .add(SyncApi)
   .middleware(RequestValidation)
   .middleware(ErrorBoundary)

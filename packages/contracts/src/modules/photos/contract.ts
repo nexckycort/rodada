@@ -45,4 +45,10 @@ export const PhotosApi = HttpApiGroup.make('photos')
       error: PhotoNotFound,
     })
   )
+  .add(
+    HttpApiEndpoint.delete('remove', '/api/photos/:photoId', {
+      params: { photoId: Uuid },
+      error: PhotoNotFound,
+    })
+  )
   .middleware(Authentication)

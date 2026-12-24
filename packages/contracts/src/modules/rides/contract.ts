@@ -89,6 +89,7 @@ const summaryFields = {
   bikeId: Schema.NullOr(Uuid),
   startedAt: EpochMillis,
   endedAt: EpochMillis,
+  editedAt: EpochMillis,
   stats: RideStats,
 }
 

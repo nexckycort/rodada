@@ -26,6 +26,11 @@ export const BikeInput = Schema.Struct({
   kmPerLiter: Schema.NullOr(Schema.Finite.check(Schema.isGreaterThan(0))),
   fuelPricePerLiter: Schema.NullOr(Money),
   fuelUnit: FuelUnit,
+  plate: Label(10),
+  year: Schema.NullOr(
+    Schema.Int.check(Schema.isBetween({ minimum: 1900, maximum: 2100 }))
+  ),
+  tankLiters: Schema.NullOr(Schema.Finite.check(Schema.isGreaterThan(0))),
 })
 export type BikeInput = typeof BikeInput.Type
 
