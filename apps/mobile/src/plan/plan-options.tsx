@@ -5,8 +5,9 @@ import { Section, SectionHeader } from '../components/ui/section'
 import { Segmented } from '../components/ui/segmented'
 import { SwitchRow } from '../components/ui/switch-row'
 import { font, MIN_TOUCH, space } from '../components/ui/tokens'
-import { strings } from '../i18n/strings'
-import { useFormat } from '../settings/use-format'
+import { formatRoundDistance } from '../i18n/format'
+import { locale, strings } from '../i18n/strings'
+import { usePreferences } from '../settings/preferences'
 import { createStyles } from '../theme/use-theme'
 import { PlaceSearch } from './place-search'
 import {
@@ -71,7 +72,7 @@ function Origin() {
 function LoopDistance() {
   const styles = useStyles()
   const { draft, change } = usePlan()
-  const format = useFormat()
+  const units = usePreferences((state) => state.units)
   return (
     <View style={styles.missing}>
       <Text style={styles.hint}>{strings.plan.loopHint}</Text>
@@ -80,7 +81,7 @@ function LoopDistance() {
         {LOOP_DISTANCES_M.map((loopM) => (
           <Chip
             key={loopM}
-            label={format.distance(loopM)}
+            label={formatRoundDistance(loopM, locale, units)}
             selected={loopM === draft.loopM}
             onPress={() => change({ ...draft, loopM, variant: 0 })}
           />

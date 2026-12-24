@@ -11,7 +11,8 @@ import {
 import { Card, CardTitle } from '../components/ui/card'
 import { StatGrid, StatTile } from '../components/ui/stat-tile'
 import { font, space } from '../components/ui/tokens'
-import { strings } from '../i18n/strings'
+import { formatRoundDistance } from '../i18n/format'
+import { locale, strings } from '../i18n/strings'
 import { PlanNotes, PlanTiles } from '../routes/plan-facts'
 import { useSaveRoute } from '../routes/queries'
 import { useFormat } from '../settings/use-format'
@@ -92,13 +93,15 @@ export function PlannedCard({ route }: { route: PlannedRoute }) {
 function SaveButton({ route }: { route: PlannedRoute }) {
   const { replace } = useRouter()
   const { draft } = usePlan()
-  const { distance } = useFormat()
+  const { units } = useFormat()
   const { mutate, isPending } = useSaveRoute()
   const onSave = () => {
     const planned = toNewRoute(
       route,
       draft,
-      planName(draft, strings.plan.names, distance)
+      planName(draft, strings.plan.names, (meters) =>
+        formatRoundDistance(meters, locale, units)
+      )
     )
     if (planned === null) return Alert.alert(strings.plan.saveError)
     mutate(planned, {
