@@ -14,6 +14,7 @@ bun run test   # pruebas sobre trazas sintéticas de fixtures/
 | `live.ts`        | `initialAutoPause`, `stepAutoPause`, `initialLive`, `stepLive`, `liveStats` |
 | `analyze.ts`     | `analyzeRide`, `cropSamples`                                                |
 | `lean.ts`        | `analyzeLean`, `leanDeg`                                                    |
+| `stillness.ts`   | `initialStillness`, `stepStillness`, `stillMs`                              |
 | `track-codec.ts` | `encodeSamples`, `decodeSamples`                                            |
 | `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                    |
 | `gpx.ts`         | `toGpx`                                                                     |
