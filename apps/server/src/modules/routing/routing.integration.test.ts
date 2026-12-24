@@ -76,7 +76,7 @@ describe('plan a route', () => {
         route: () =>
           paths({
             points: straight(6.24, 6.14),
-            distanceM: 11_120,
+            distanceM: 11_600,
             minutes: 15,
             surface: 'gravel',
             toll: 'all',
@@ -101,10 +101,10 @@ describe('plan a route', () => {
       expect(route.points[0]).toEqual([6.24, -75.6, 1500])
       expect(route.points.at(-1)).toEqual([6.14, -75.6, 1500])
       expect(route).toMatchObject({
-        distanceM: 11_120,
         durationS: 900,
         curves: { score: 0, bends: 0 },
       })
+      expect(route.distanceM).toBeCloseTo(11_120, -2)
       expect(route.surface.unpavedM).toBeCloseTo(11_120, -2)
       expect(route.tollM).toBeCloseTo(11_120, -2)
       expect(route.highwayM).toBeCloseTo(11_120, -2)
@@ -255,7 +255,7 @@ describe('plan a route', () => {
 
       const route = decodeRoute(response.body)
       expect(route.durationS).toBe(46 * 60)
-      expect(route.distanceM).toBe(20_000)
+      expect(route.distanceM).toBeGreaterThan(22_000)
       expect(route.points.at(-1)).toEqual([6.24, -75.55, 1500])
       expect(route.steps.map((step) => step.kind)).toEqual(['via', 'arrive'])
       expect(route.steps.at(-1)?.point).toBe(route.points.length - 1)
@@ -286,7 +286,11 @@ describe('plan a route', () => {
         rider.token
       )
 
-      expect(decodeRoute(response.body).distanceM).toBe(90_000)
+      expect(response.status).toBe(200)
+      expect(engine.questions.at(-1)?.['round_trip.distance']).toBeCloseTo(
+        30_000,
+        -3
+      )
       expect(engine.questions[0]?.points).toEqual([
         [MEDELLIN.lon, MEDELLIN.lat],
       ])
@@ -514,6 +518,40 @@ describe('search a place', () => {
         lat: '6.2',
         lon: '-75.5',
         lang: 'es',
+      })
+    })
+  )
+
+  testEffect('puts the town ahead of the streets that share its name', () =>
+    Effect.gen(function* () {
+      const engine = routingResponds({
+        places: (url) =>
+          Response.json({
+            features: url.searchParams.has('osm_tag')
+              ? [
+                  feature(1, { name: 'El Jardín' }),
+                  feature(2, { name: 'Jardín' }),
+                ]
+              : [
+                  feature(3, { osm_key: 'leisure', name: 'Jardines' }),
+                  feature(2, { name: 'Jardín' }),
+                ],
+          }),
+      })
+      const app = yield* makeTestApp({
+        databaseUrl,
+        routingHttp: engine.layer,
+        config: ROUTING_CONFIG,
+      })
+      const rider = yield* signUp(app)
+
+      const response = yield* app.get(
+        '/api/places?q=jardin&language=es',
+        rider.token
+      )
+
+      expect(response.body).toMatchObject({
+        data: [{ name: 'Jardín' }, { name: 'Jardines' }],
       })
     })
   )

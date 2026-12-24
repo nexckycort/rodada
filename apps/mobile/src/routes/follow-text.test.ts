@@ -33,6 +33,12 @@ describe('followText', () => {
     )
   })
 
+  test('does not measure the way to a route it is already on', () => {
+    expect(say({ back: { ...back, distanceM: 4 } })).toBe(
+      'Estás en la ruta. Arranca y sigue la línea'
+    )
+  })
+
   test('only guesses the time with a real average speed', () => {
     expect(say({ phase: 'onRoute' }, 4)).toBe('Faltan 20 km')
     expect(say({ phase: 'onRoute' }, 40)).toBe('Faltan 20 km · unos 30 min')

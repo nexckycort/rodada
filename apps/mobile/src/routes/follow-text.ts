@@ -7,6 +7,8 @@ const MIN_KMH = 10
 
 const MIN_TIMED_M = 1000
 
+const AT_ROUTE_M = 30
+
 export const followText = (
   session: Pick<FollowSession, 'line' | 'progress'>,
   avgKmh: number,
@@ -16,6 +18,8 @@ export const followText = (
   const text = strings.status
   const { phase, back, wrongWay } = session.progress
   if (phase === 'arrived') return text.arrived
+  if (phase === 'approaching' && back !== null && back.distanceM < AT_ROUTE_M)
+    return text.atStart
   if (phase !== 'onRoute')
     return back === null
       ? text.ready
