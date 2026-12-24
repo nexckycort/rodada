@@ -61,8 +61,10 @@ export type GroupRider = {
 }
 
 export type RiderStatus =
-  | { readonly kind: 'hidden' | 'riding' }
-  | { readonly kind: 'lost' | 'stopped'; readonly forS: number }
+  | { readonly kind: 'hidden' }
+  | { readonly kind: 'riding' }
+  | { readonly kind: 'lost'; readonly forS: number }
+  | { readonly kind: 'stopped'; readonly forS: number }
 
 export const riderStatus = (
   position: RiderPosition | null,
