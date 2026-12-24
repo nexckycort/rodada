@@ -1,4 +1,4 @@
-import type { GpsSample } from './model.ts'
+import type { GpsSample, LatLon } from './model.ts'
 
 export type GpxTrack = {
   readonly name: string | null
@@ -24,15 +24,13 @@ const trackSamples = (track: string) => {
 }
 
 const toSample = (attributes: string, body: string): GpsSample | null => {
-  const lat = attribute(attributes, 'lat')
-  const lon = attribute(attributes, 'lon')
+  const position = coordinates(attributes)
   const t = Date.parse(textOf(body, 'time') ?? '')
   const alt = Number.parseFloat(textOf(body, 'ele') ?? '')
-  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && Number.isFinite(t)
+  return position !== null && Number.isFinite(t)
     ? {
         t,
-        lat,
-        lon,
+        ...position,
         alt: Number.isFinite(alt) ? alt : null,
         accuracy: null,
         speed: null,
@@ -41,13 +39,19 @@ const toSample = (attributes: string, body: string): GpsSample | null => {
     : null
 }
 
+export const coordinates = (attributes: string): LatLon | null => {
+  const lat = attribute(attributes, 'lat')
+  const lon = attribute(attributes, 'lon')
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null
+}
+
 const attribute = (attributes: string, name: 'lat' | 'lon') =>
   Number.parseFloat(
     attributes.match(new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`))?.[1] ??
       ''
   )
 
-const textOf = (xml: string, tag: 'name' | 'time' | 'ele') => {
+export const textOf = (xml: string, tag: 'name' | 'time' | 'ele') => {
   const raw = xml
     .match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1]
     ?.replace(/^\s*<!\[CDATA\[([\s\S]*)\]\]>\s*$/, '$1')

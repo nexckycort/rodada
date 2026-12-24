@@ -3,6 +3,7 @@ import * as Sharing from 'expo-sharing'
 import { isoDay } from '../garage/days'
 import { strings } from '../i18n/strings'
 import { rideTitle } from '../rides/ride-title'
+import { routeData } from '../routes/route-row'
 import {
   backupBikes,
   backupGarage,
@@ -11,6 +12,7 @@ import {
 } from '../storage/backup'
 import { setKv } from '../storage/db'
 import { photoFile } from '../storage/files'
+import { getRoute, listRoutes } from '../storage/planned-routes'
 import { getRide } from '../storage/rides'
 import { bikeInput, rideInput } from '../sync/payload'
 import { type BackupEntry, entryLine, headerLine } from './format'
@@ -47,6 +49,21 @@ const writeEntries = async (
   await inOrder(await backupGarage(), (entry) =>
     write({ type: 'garage', ...entry })
   )
+  await inOrder(await listRoutes(), async ({ id }) => {
+    const route = await getRoute(id)
+    if (route === null) return
+    await write({
+      type: 'route',
+      id,
+      name: route.name,
+      source: route.source,
+      distanceM: route.distanceM,
+      gainM: route.gainM,
+      lossM: route.lossM,
+      createdAt: route.createdAt,
+      data: routeData(route),
+    })
+  })
   await inOrder(await backupRideIds(), async (id) => {
     const ride = await getRide(id)
     if (ride === null) return

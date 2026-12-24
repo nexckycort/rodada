@@ -8,18 +8,19 @@ bun run test   # pruebas sobre trazas sintéticas de fixtures/
 
 ## API
 
-| Módulo           | Funciones                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| `geo.ts`         | `haversineM`, `simplify` (Douglas–Peucker en metros)                                      |
-| `live.ts`        | `initialAutoPause`, `stepAutoPause`, `initialLive`, `stepLive`, `liveStats`               |
-| `analyze.ts`     | `analyzeRide`, `cropSamples`                                                              |
-| `lean.ts`        | `analyzeLean`, `leanDeg`                                                                  |
-| `stillness.ts`   | `initialStillness`, `stepStillness`, `stillMs`                                            |
-| `crash.ts`       | `measureImpact`, `judgeCrash`                                                             |
-| `track-codec.ts` | `encodeSamples`, `decodeSamples`                                                          |
-| `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                                  |
-| `pico-y-placa/`  | `cityDay`, `colombianHolidays`, `PICO_Y_PLACA_RULES` ([docs](../../docs/pico-y-placa.md)) |
-| `gpx.ts`         | `toGpx`                                                                                   |
+| Módulo           | Funciones                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------- |
+| `geo.ts`         | `haversineM`, `simplify` (Douglas–Peucker en metros)                                                  |
+| `live.ts`        | `initialAutoPause`, `stepAutoPause`, `initialLive`, `stepLive`, `liveStats`                           |
+| `analyze.ts`     | `analyzeRide`, `cropSamples`                                                                          |
+| `lean.ts`        | `analyzeLean`, `leanDeg`                                                                              |
+| `stillness.ts`   | `initialStillness`, `stepStillness`, `stillMs`                                                        |
+| `crash.ts`       | `measureImpact`, `judgeCrash`                                                                         |
+| `track-codec.ts` | `encodeSamples`, `decodeSamples`                                                                      |
+| `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                                              |
+| `pico-y-placa/`  | `cityDay`, `colombianHolidays`, `PICO_Y_PLACA_RULES` ([docs](../../docs/pico-y-placa.md))             |
+| `gpx.ts`         | `toGpx`                                                                                               |
+| `route/`         | `routesFromGpx`, `routeToGpx`, `shapeRoute`, `shapeFromRide`, `routeLine`, `stepFollow`, `remainingM` |
 
 `live.ts` es incremental: cada muestra cuesta O(1) y el estado es un objeto inmutable que se puede guardar. `analyzeRide` usa exactamente la misma máquina de estados sobre todas las muestras guardadas, y además corrige hacia atrás el inicio y el fin de cada pausa, así que el resumen final es un poco más preciso que lo que se ve en vivo.
 
@@ -81,6 +82,17 @@ Cadena `r1:` seguida, por muestra, de enteros con zigzag y codificación tipo po
 ## Gasolina
 
 `litros = km / kmPerLiter`; `costo = litros × fuelPricePerLiter` (null si la moto no tiene precio). `estimateFuel` devuelve `null` sin rendimiento. Galón = galón US (3,785411784 L).
+
+## Seguir una ruta (`route/`)
+
+`shapeRoute` prepara los puntos: quita repetidos, simplifica a 4 m, mide distancia y desnivel. Si la mediana entre puntos pasa de 400 m la ruta es `loose` (una lista de lugares, no una vía): se guía hacia ella sin avisos de desvío.
+
+`stepFollow(line, state, sample)` es incremental e inmutable. Los umbrales están en `ROUTE_TUNING`.
+
+- **Avance:** la posición se proyecta solo en una ventana alrededor del último avance conocido (lo que se pudo recorrer desde entonces), y el rumbo desempata. Por eso no salta de tramo donde la ruta se cruza ni cuando vuelve por el mismo camino. Si la moto va 120 m en contra de la ruta, se busca el tramo que sí va en ese sentido (dar la vuelta antes de tiempo); si no existe, `wrongWay`.
+- **Desvío:** más de 40 m + la precisión del GPS, durante 4 posiciones, 5 s y 50 m recorridos. Volver pide 3 posiciones a menos de 25 m + precisión y en el sentido de la vía, así que cruzar la ruta no cuenta como volver. Las posiciones con precisión peor que 60 m se ignoran.
+- **Fuera de la ruta:** `back` trae el punto más cercano _hacia adelante_, con distancia y rumbo.
+- **Llegada:** quedan menos de 40 m de _ruta_, no de línea recta; un circuito no termina al empezar.
 
 ## Inclinación estimada
 

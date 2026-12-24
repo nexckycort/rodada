@@ -1,6 +1,8 @@
+import { router } from 'expo-router'
 import { FlatList, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, ButtonText } from '../components/ui/button'
+import { ListGroup, ListRow, RowChevron } from '../components/ui/list-row'
 import { CenteredMessage, ScreenTitle } from '../components/ui/screen'
 import { Skeleton } from '../components/ui/skeleton'
 import { space } from '../components/ui/tokens'
@@ -35,6 +37,16 @@ export function HistoryScreen() {
         <View style={styles.header}>
           <ScreenTitle>{strings.rides.history.title}</ScreenTitle>
           <TotalsHeader />
+          <ListGroup>
+            <ListRow
+              icon={{ ios: 'map', android: 'route', web: 'route' }}
+              title={strings.routes.title}
+              meta={strings.routes.entryHint}
+              onPress={() => router.push('/routes')}
+            >
+              <RowChevron />
+            </ListRow>
+          </ListGroup>
         </View>
       }
       ListEmptyComponent={

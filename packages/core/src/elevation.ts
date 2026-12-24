@@ -1,9 +1,9 @@
 import { median } from './geo.ts'
-import type { ElevationPoint, GpsSample } from './model.ts'
+import type { ElevationPoint } from './model.ts'
 import { RIDE_TUNING } from './tuning.ts'
 
 export const analyzeElevation = (
-  samples: readonly GpsSample[],
+  samples: readonly { readonly alt: number | null }[],
   distances: readonly number[]
 ) => {
   const raw = samples.flatMap((sample, index) =>

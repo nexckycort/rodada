@@ -1,6 +1,6 @@
 import type { LatLon } from './model.ts'
 
-const EARTH_RADIUS_M = 6_371_008.8
+export const EARTH_RADIUS_M = 6_371_008.8
 const RAD = Math.PI / 180
 
 export const haversineM = (a: LatLon, b: LatLon) => {
@@ -36,11 +36,15 @@ export const hideEnds = <Point extends LatLon>(
   return from === -1 || to < from ? [] : points.slice(from, to + 1)
 }
 
-export const simplify = (points: readonly LatLon[], toleranceM: number) => {
+export const simplify = (points: readonly LatLon[], toleranceM: number) =>
+  thin(points, toleranceM).map((point) => ({ lat: point.lat, lon: point.lon }))
+
+export const thin = <Point extends LatLon>(
+  points: readonly Point[],
+  toleranceM: number
+): readonly Point[] => {
   const first = points[0]
-  if (first === undefined || points.length < 3) {
-    return points.map((point) => ({ lat: point.lat, lon: point.lon }))
-  }
+  if (first === undefined || points.length < 3) return points
   const scaleX = EARTH_RADIUS_M * RAD * Math.cos(first.lat * RAD)
   const scaleY = EARTH_RADIUS_M * RAD
   const xs = points.map((point) => (point.lon - first.lon) * scaleX)
@@ -58,9 +62,7 @@ export const simplify = (points: readonly LatLon[], toleranceM: number) => {
       stack.push([range[0], farthest.index], [farthest.index, range[1]])
     }
   }
-  return points
-    .filter((_, index) => keep[index] === 1)
-    .map((point) => ({ lat: point.lat, lon: point.lon }))
+  return points.filter((_, index) => keep[index] === 1)
 }
 
 const farthestFromChord = (

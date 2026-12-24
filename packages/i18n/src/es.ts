@@ -15,6 +15,7 @@ import { esPicoYPlaca } from './es-pico-y-placa.ts'
 import { esRecording } from './es-recording.ts'
 import { esReplay } from './es-replay.ts'
 import { esRides } from './es-rides.ts'
+import { esRoutes } from './es-routes.ts'
 import { esSettings } from './es-settings.ts'
 import { esSos } from './es-sos.ts'
 import { esStops } from './es-stops.ts'
@@ -29,6 +30,7 @@ export const es = {
   recording: esRecording,
   rides: esRides,
   replay: esReplay,
+  routes: esRoutes,
   stops: esStops,
   backup: esBackup,
   offlineMaps: esOfflineMaps,

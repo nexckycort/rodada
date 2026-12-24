@@ -1,5 +1,7 @@
 import { EncodingType, File, FileMode } from 'expo-file-system'
+import { shapeFromData } from '../routes/route-row'
 import { hasPhoto } from '../storage/backup'
+import { restoreRoute } from '../storage/planned-routes'
 import {
   importBike,
   importGarageEntry,
@@ -13,7 +15,7 @@ const CHUNK_BYTES = 512 * 1024
 
 export type Restored = Record<BackupEntry['type'], number>
 
-const NOTHING: Restored = { bike: 0, garage: 0, ride: 0, photo: 0 }
+const NOTHING: Restored = { bike: 0, garage: 0, ride: 0, photo: 0, route: 0 }
 
 export class NotABackupError extends Error {
   constructor() {
@@ -66,6 +68,8 @@ const restoreEntry = async (entry: BackupEntry) => {
   if (entry.type === 'garage') return importGarageEntry(entry, 'backup')
   if (entry.type === 'ride')
     return importRide({ id: entry.id, ...entry.ride }, 'backup')
+  if (entry.type === 'route')
+    return restoreRoute({ ...entry, ...shapeFromData(entry.data) })
   if (await hasPhoto(entry.id)) return false
   await importPhoto(
     entry,

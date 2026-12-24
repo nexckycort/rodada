@@ -8,9 +8,11 @@ import { registerGroup } from './src/groups/group-store'
 import { hasBackend } from './src/lib/backend'
 import { registerLiveShare } from './src/live/live-share'
 import { registerRideActivity } from './src/ride-activity/register'
+import { registerFollow } from './src/routes/follow-store'
 import { registerWidget } from './src/widget/task'
 
 registerWidget()
+registerFollow()
 registerAutoRide()
 registerCrashDetection()
 registerRideActivity()

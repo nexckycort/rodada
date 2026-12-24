@@ -128,4 +128,18 @@ export const MIGRATIONS = [
 
   CREATE TABLE deleted_photos (id TEXT PRIMARY KEY NOT NULL);
   `,
+  `
+  CREATE TABLE planned_routes (
+    id TEXT PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    source TEXT NOT NULL,
+    distance_m REAL NOT NULL,
+    gain_m REAL,
+    loss_m REAL,
+    preview_json TEXT NOT NULL,
+    data_json TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ]

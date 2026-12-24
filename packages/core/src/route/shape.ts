@@ -1,0 +1,78 @@
+import { analyzeElevation } from '../elevation.ts'
+import { haversineM, median, thin } from '../geo.ts'
+import type { ElevationPoint, GpsSample } from '../model.ts'
+import { RIDE_TUNING } from '../tuning.ts'
+import { routeLine, type RoutePoint } from './line.ts'
+import { ROUTE_TUNING } from './tuning.ts'
+
+export type RouteShape = {
+  readonly points: readonly RoutePoint[]
+  readonly distanceM: number
+  readonly gainM: number | null
+  readonly lossM: number | null
+  readonly elevation: readonly ElevationPoint[]
+  readonly loose: boolean
+}
+
+export const shapeRoute = (
+  points: readonly RoutePoint[]
+): RouteShape | null => {
+  const distinct = points.filter((point, index) => {
+    const previous = points[index - 1]
+    return (
+      previous === undefined ||
+      previous.lat !== point.lat ||
+      previous.lon !== point.lon
+    )
+  })
+  const raw = routeLine(distinct, false)
+  if (raw.lengthM < ROUTE_TUNING.minLengthM) return null
+  const kept = fit(distinct, ROUTE_TUNING.simplifyM)
+  const climb = analyzeElevation(distinct, raw.alongM)
+  const measured = climb.minAltM !== null
+  return {
+    points: kept.map((point) => ({
+      lat: point.lat,
+      lon: point.lon,
+      alt: point.alt,
+    })),
+    distanceM: routeLine(kept, false).lengthM,
+    gainM: measured ? climb.gainM : null,
+    lossM: measured ? climb.lossM : null,
+    elevation: climb.profile,
+    loose:
+      median(
+        raw.alongM
+          .slice(1)
+          .map((alongM, index) => alongM - (raw.alongM[index] ?? 0))
+      ) > ROUTE_TUNING.looseSpacingM,
+  }
+}
+
+export const shapeFromRide = (
+  samples: readonly GpsSample[]
+): RouteShape | null => {
+  const shape = shapeRoute(
+    samples.reduce<GpsSample[]>((kept, sample) => {
+      const last = kept.at(-1)
+      if (
+        (sample.accuracy ?? 0) <= RIDE_TUNING.maxAccuracyM &&
+        (last === undefined ||
+          haversineM(last, sample) >= ROUTE_TUNING.recordedStepM)
+      )
+        kept.push(sample)
+      return kept
+    }, [])
+  )
+  return shape && { ...shape, loose: false }
+}
+
+const fit = (
+  points: readonly RoutePoint[],
+  toleranceM: number
+): readonly RoutePoint[] => {
+  const kept = thin(points, toleranceM)
+  return kept.length <= ROUTE_TUNING.maxPoints
+    ? kept
+    : fit(points, toleranceM * 2)
+}

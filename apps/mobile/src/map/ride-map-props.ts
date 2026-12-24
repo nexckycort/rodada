@@ -20,6 +20,7 @@ export type MapRider = {
 
 export type RideMapProps = {
   segments: readonly TrackSegment[]
+  plan?: readonly LatLon[]
   stops?: readonly MapStop[]
   riders?: readonly MapRider[]
   livePosition?: LatLon | null

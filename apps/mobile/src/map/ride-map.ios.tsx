@@ -1,4 +1,5 @@
-import type { TrackSegment } from '@rodada/core'
+import type { LatLon, TrackSegment } from '@rodada/core'
+import type { Palette } from '@rodada/theme'
 import { AppleMaps } from 'expo-maps'
 import { View } from 'react-native'
 import { APPLE_STOP_ICONS } from '../stops/stop-kind'
@@ -6,11 +7,13 @@ import { createStyles, useColors, useThemeName } from '../theme/use-theme'
 import { centerOf, zoomForBounds } from './geo'
 import type { MapRider, MapStop, RideMapProps } from './ride-map-props'
 
+const NO_PLAN: readonly LatLon[] = []
 const NO_STOPS: readonly MapStop[] = []
 const NO_RIDERS: readonly MapRider[] = []
 
 export function RideMap({
   segments,
+  plan = NO_PLAN,
   stops = NO_STOPS,
   riders = NO_RIDERS,
   livePosition = null,
@@ -44,6 +47,7 @@ export function RideMap({
         uiSettings={{ compassEnabled: false, myLocationButtonEnabled: false }}
         properties={{ isMyLocationEnabled: followUser }}
         polylines={[
+          ...planLines(plan, colors),
           ...polylines(segments, 'gap', colors.routeGap, 3),
           ...polylines(segments, 'recorded', colors.routeGlow, 14),
           ...polylines(segments, 'recorded', colors.routeCasing, 8),
@@ -87,6 +91,14 @@ export function RideMap({
       />
     </View>
   )
+}
+
+const planLines = (points: readonly LatLon[], colors: Palette) => {
+  const plan = [{ kind: 'recorded', points }] as const
+  return [
+    ...polylines(plan, 'recorded', colors.stopForeground, 10),
+    ...polylines(plan, 'recorded', colors.stop, 6),
+  ]
 }
 
 const polylines = (

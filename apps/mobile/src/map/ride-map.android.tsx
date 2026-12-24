@@ -21,11 +21,13 @@ import {
 } from './ride-map-props'
 
 const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const
+const NO_PLAN: readonly LatLon[] = []
 const NO_STOPS: readonly MapStop[] = []
 const NO_RIDERS: readonly MapRider[] = []
 
 export function RideMap({
   segments,
+  plan = NO_PLAN,
   stops = NO_STOPS,
   riders = NO_RIDERS,
   livePosition = null,
@@ -52,6 +54,7 @@ export function RideMap({
         compass={false}
       >
         <Camera {...cameraStop(livePosition, followUser, bounds)} />
+        <PlanLine points={plan} />
         <GeoJSONSource id='gaps' data={lines(segments, 'gap')}>
           <Layer
             id='gap-line'
@@ -162,6 +165,29 @@ export function RideMap({
         {strings.common.map.attribution}
       </Text>
     </View>
+  )
+}
+
+function PlanLine({ points }: { points: readonly LatLon[] }) {
+  const colors = useColors()
+  return (
+    <GeoJSONSource
+      id='plan'
+      data={lines([{ kind: 'recorded', points }], 'recorded')}
+    >
+      <Layer
+        id='plan-casing'
+        type='line'
+        layout={LINE_LAYOUT}
+        paint={{ 'line-color': colors.stopForeground, 'line-width': 10 }}
+      />
+      <Layer
+        id='plan-line'
+        type='line'
+        layout={LINE_LAYOUT}
+        paint={{ 'line-color': colors.stop, 'line-width': 6 }}
+      />
+    </GeoJSONSource>
   )
 }
 

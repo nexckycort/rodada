@@ -6,7 +6,7 @@ export const esBackup = {
   entryHint: 'Guarda todo en un archivo tuyo, sin cuenta',
   save: 'Guardar una copia',
   saveHint:
-    'Un solo archivo con tus rodadas, fotos, motos, mantenimiento, gasolina y documentos. Guárdalo en Drive, en tu correo o donde quieras.',
+    'Un solo archivo con tus rodadas, rutas, fotos, motos, mantenimiento, gasolina y documentos. Guárdalo en Drive, en tu correo o donde quieras.',
   saveButton: 'Crear archivo',
   saveError: 'No se pudo crear la copia. Revisa que haya espacio libre.',
   last: (date: string) => `Última copia: ${date}`,
@@ -36,11 +36,18 @@ export const esBackup = {
     records: number
     bikes: number
     photos: number
+    routes: number
   }) =>
-    totals.rides + totals.records + totals.bikes + totals.photos === 0
+    totals.rides +
+      totals.records +
+      totals.bikes +
+      totals.photos +
+      totals.routes ===
+    0
       ? 'Ya tenías todo lo que hay en ese archivo.'
       : `Recuperamos ${[
           count(totals.rides, 'rodada', 'rodadas'),
+          count(totals.routes, 'ruta', 'rutas'),
           count(totals.photos, 'foto', 'fotos'),
           count(totals.bikes, 'moto', 'motos'),
           count(totals.records, 'registro', 'registros'),
