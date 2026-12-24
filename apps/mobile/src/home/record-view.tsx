@@ -18,6 +18,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { SurfaceWash } from '../components/ui/surface-wash'
 import { font, radius, space } from '../components/ui/tokens'
 import { Wordmark } from '../components/ui/wordmark'
+import { GroupBanner } from '../groups/group-banner'
+import { useGroupRiders, useMeetingStops } from '../groups/use-group-riders'
 import { formatClock } from '../i18n/format'
 import { strings } from '../i18n/strings'
 import { LiveBanner } from '../live/live-banner'
@@ -82,6 +84,7 @@ export function RecordView() {
           ]}
         >
           <LiveBanner />
+          <GroupBanner />
         </View>
       ) : null}
       <View
@@ -122,6 +125,7 @@ function PortraitMetrics() {
   return (
     <>
       <LiveBanner />
+      <GroupBanner />
       <LivePanel />
     </>
   )
@@ -164,6 +168,8 @@ function RecordingMap({
   const status = useRecorder((state) => state.status)
   const track = useRecorder((state) => state.track)
   const lastSample = useRecorder((state) => state.lastSample)
+  const riders = useGroupRiders()
+  const meeting = useMeetingStops()
   const lastKnown = useQuery({
     queryKey: ['last-known-position'],
     queryFn: async () =>
@@ -183,6 +189,8 @@ function RecordingMap({
     <RideMap
       style={style}
       segments={[{ kind: 'recorded', points: track }]}
+      riders={riders}
+      stops={meeting}
       livePosition={position}
       bottomInset={bottomInset}
       followUser
@@ -220,11 +228,11 @@ const useStyles = createStyles((colors) => ({
     left: space.lg,
     right: space.lg,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  mapBanner: { position: 'absolute' },
+  mapBanner: { position: 'absolute', gap: space.sm },
   recordingStatus: {
     flexDirection: 'row',
     alignItems: 'center',

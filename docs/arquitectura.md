@@ -106,6 +106,8 @@ El esquema vive en `apps/mobile/src/storage/migrations.ts`.
 | `stop_photos`                                | id del cliente, stop_id, clave en PhotoStore, tamaño, tipo                                                    |
 | `garage_entries`                             | id del cliente, moto, tipo y datos de servicios, gasolina, gastos, documentos y planes                        |
 | `sync_changes`                               | Orden de los cambios de cada usuario; de ahí sale el cursor de `/api/sync/changes`                            |
+| `ride_groups`, `ride_group_members`          | Grupo con código, punto de encuentro y vencimiento; cada persona con solo su última posición                    |
+| `ride_group_bans`, `ride_group_attempts`     | A quién sacaron del grupo; intentos de código por cuenta y por IP (se borran a los 10 minutos)                |
 | `live_shares`                                 | Enlace en vivo: token del enlace, vencimiento y solo la última posición. Se borra al dejar de compartir       |
 
 Todas las tablas de usuario llevan `user_id` (`text`, referencia a `"user"(id)`) y todas las escrituras son **upsert por id del cliente**.
@@ -156,12 +158,9 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 - **Copia sin cuenta:** `src/backup/` escribe todo en un archivo JSONL (una entidad por línea, fotos en base64) y lo restaura sumando, sin borrar nada.
 - **GPX de otras apps:** `core/gpx-import` lee trazas con hora; se guardan como rodadas terminadas sin sumar al odómetro, y se omite la que se cruce en el tiempo con otra existente.
 
-## Ubicación en vivo
+## Funciones con documento propio
 
-- Solo durante una rodada, con cuenta y porque la persona lo pide. `src/live` escucha las muestras de la grabación y manda la última cada 15 s; la grabación no espera ni depende de ese envío.
-- Se corta al terminar o descartar la rodada, con «Dejar de compartir», al cerrar sesión o a las 12 horas. Si no hay señal al cortar, el corte queda guardado y se reintenta, también si la app se cerró.
-- El servidor sirve la página del enlace (`modules/live/page.ts`): MapLibre con OpenFreeMap, sin cuenta ni rastreadores, y consulta la posición cada 10 s.
-- La dirección del enlace sale de `BETTER_AUTH_URL`, que debe ser la dirección pública del servidor.
+- [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.
 
 ## Recordatorios
 
