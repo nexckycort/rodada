@@ -60,7 +60,9 @@ function RecordingMap({ bottomInset }: { bottomInset: number }) {
   const lastSample = useRecorder((state) => state.lastSample)
   const lastKnown = useQuery({
     queryKey: ['last-known-position'],
-    queryFn: () => Location.getLastKnownPositionAsync(),
+    queryFn: async () =>
+      (await Location.getLastKnownPositionAsync()) ??
+      Location.getCurrentPositionAsync({ mayShowUserSettingsDialog: false }),
     enabled: status === 'idle',
   })
   const position = lastSample
