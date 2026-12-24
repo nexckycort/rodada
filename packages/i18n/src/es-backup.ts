@@ -16,6 +16,19 @@ export const esBackup = {
     'Elige el archivo en este celular. Se suma a lo que ya tienes: nada se borra y se conserva siempre lo más reciente.',
   restoreButton: 'Elegir archivo',
   restoreError: 'No se pudo leer la copia completa. Intenta de nuevo.',
+  gpx: 'Traer rodadas de otra app',
+  gpxHint:
+    'Exporta tus rutas en GPX desde Strava, Relive, REVER u otra app y elígelas aquí. No cambian el kilometraje de tu moto.',
+  gpxButton: 'Elegir archivos GPX',
+  gpxDone: (rides: number) =>
+    rides === 0
+      ? 'No había rodadas nuevas'
+      : rides === 1
+        ? 'Trajimos 1 rodada'
+        : `Trajimos ${rides} rodadas`,
+  gpxSkipped:
+    'Omitimos los archivos sin hora en sus puntos y las rodadas que ya tenías.',
+  gpxError: 'No se pudieron leer los archivos. Intenta de nuevo.',
   notABackup: 'Ese archivo no es una copia de Rodada.',
   restoredTitle: 'Copia restaurada',
   restored: (totals: {

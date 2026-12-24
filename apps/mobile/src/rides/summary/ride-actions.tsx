@@ -17,7 +17,7 @@ const shareGpx = async (rideId: string) => {
   await file.write(found.gpx)
   await Sharing.shareAsync(file.uri, {
     mimeType: 'application/gpx+xml',
-    dialogTitle: strings.rides.summary.export,
+    dialogTitle: strings.rides.share.exportGpx,
   })
 }
 

@@ -3,6 +3,7 @@ import { LAST_BACKUP_KEY } from '../storage/backup'
 import { getKv } from '../storage/db'
 import { exportBackup } from './export-backup'
 import { importBackup, pickBackup } from './import-backup'
+import { importGpxFiles, pickGpxFiles } from './import-gpx'
 
 const lastBackupKey = ['backup', 'last'] as const
 
@@ -29,6 +30,17 @@ export const useImportBackup = () => {
     mutationFn: async () => {
       const file = await pickBackup()
       return file === null ? null : importBackup(file)
+    },
+    onSettled: () => queryClient.invalidateQueries(),
+  })
+}
+
+export const useImportGpx = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      const files = await pickGpxFiles()
+      return files === null ? null : importGpxFiles(files)
     },
     onSettled: () => queryClient.invalidateQueries(),
   })

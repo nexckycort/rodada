@@ -18,6 +18,9 @@ export const enRides: typeof esRides = {
     navigate: 'Navigate',
     navigateHint: 'Opens your maps app. The ride keeps recording.',
     navigateError: "We couldn't find a maps app.",
+    shareLocation: 'Share where I am',
+    shareLocationText: (url) => `I'm here: ${url}`,
+    shareLocationError: "We don't have your location yet. Wait for GPS.",
     waitingGps: 'Looking for GPS…',
     startError: "Recording couldn't start.",
     status: {
@@ -67,7 +70,7 @@ export const enRides: typeof esRides = {
     deleteTitle: 'Delete this ride?',
     deleteBody: 'The track, stops and photos will be deleted.',
     share: 'Share',
-    export: 'Export GPX',
+    export: 'GPX',
     startHere: 'Start the ride here',
     endHere: 'End here',
     resetCrop: 'Restore full route',

@@ -8,6 +8,7 @@ export {
 } from './fuel.ts'
 export { haversineM, hideEnds, simplify } from './geo.ts'
 export { toGpx } from './gpx.ts'
+export { fromGpx, type GpxTrack } from './gpx-import.ts'
 export {
   type AutoPauseState,
   initialAutoPause,

@@ -153,6 +153,7 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 - Cambio de cuenta: lo ya sincronizado sale del celular; lo que no se alcanzó a subir se queda.
 - Sin cuenta, nada sale del celular. Al crear cuenta, se sube el historial local.
 - **Copia sin cuenta:** `src/backup/` escribe todo en un archivo JSONL (una entidad por línea, fotos en base64) y lo restaura sumando, sin borrar nada.
+- **GPX de otras apps:** `core/gpx-import` lee trazas con hora; se guardan como rodadas terminadas sin sumar al odómetro, y se omite la que se cruce en el tiempo con otra existente.
 
 ## Recordatorios
 

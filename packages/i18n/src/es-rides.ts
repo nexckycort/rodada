@@ -16,6 +16,9 @@ export const esRides = {
     navigate: 'Navegar',
     navigateHint: 'Abre tu app de mapas. La rodada sigue grabando.',
     navigateError: 'No encontramos una app de mapas.',
+    shareLocation: 'Compartir dónde estoy',
+    shareLocationText: (url: string) => `Estoy aquí: ${url}`,
+    shareLocationError: 'Aún no tenemos tu ubicación. Espera la señal GPS.',
     waitingGps: 'Buscando GPS…',
     startError: 'No se pudo iniciar la grabación.',
     status: {
@@ -66,7 +69,7 @@ export const esRides = {
     deleteTitle: '¿Borrar esta rodada?',
     deleteBody: 'Se borrarán la traza, las paradas y las fotos.',
     share: 'Compartir',
-    export: 'Exportar GPX',
+    export: 'GPX',
     startHere: 'Empezar la rodada aquí',
     endHere: 'Terminar aquí',
     resetCrop: 'Restaurar recorrido completo',

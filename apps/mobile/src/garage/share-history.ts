@@ -23,43 +23,45 @@ export const shareHistory = async (bike: Bike, garage: Garage) => {
   )
   const currency = mainCurrency(costs)
   const text = strings.garage.report
-  const printed = await printToFileAsync({
-    html: historyHtml({
-      title: name,
-      subtitle: [bike.plate, bike.year, kmText(bike.odometerKm)]
+  const html = historyHtml({
+    title: name,
+    subtitle: [bike.plate, bike.year, kmText(bike.odometerKm)]
+      .filter(Boolean)
+      .join(' · '),
+    headings: {
+      date: strings.garage.fields.date,
+      service: text.service,
+      odometer: strings.garage.fields.odometer,
+      workshop: strings.garage.fields.workshop,
+      cost: strings.garage.fields.cost,
+    },
+    rows: garage.services.map(({ data }) => ({
+      date: formatDay(isoDay(new Date(data.performedAt)), locale),
+      service: [serviceLabel(data.kind, names.get(data.kind)), data.note]
         .filter(Boolean)
         .join(' · '),
-      headings: {
-        date: strings.garage.fields.date,
-        service: text.service,
-        odometer: strings.garage.fields.odometer,
-        workshop: strings.garage.fields.workshop,
-        cost: strings.garage.fields.cost,
-      },
-      rows: garage.services.map(({ data }) => ({
-        date: formatDay(isoDay(new Date(data.performedAt)), locale),
-        service: [serviceLabel(data.kind, names.get(data.kind)), data.note]
-          .filter(Boolean)
-          .join(' · '),
-        odometer: data.odometerKm === null ? '' : kmText(data.odometerKm),
-        workshop: data.workshop ?? '',
-        cost: data.cost ? formatMoney(data.cost, locale) : '',
-      })),
-      total:
-        currency === null
-          ? ''
-          : `${text.total}: ${formatMoney(
-              {
-                amount: total(
-                  costs.filter((cost) => cost.amount.currency === currency)
-                ),
-                currency,
-              },
-              locale
-            )}`,
-      footer: text.footer(formatDay(isoDay(new Date()), locale)),
-    }),
+      odometer: data.odometerKm === null ? '' : kmText(data.odometerKm),
+      workshop: data.workshop ?? '',
+      cost: data.cost ? formatMoney(data.cost, locale) : '',
+    })),
+    total:
+      currency === null
+        ? ''
+        : `${text.total}: ${formatMoney(
+            {
+              amount: total(
+                costs.filter((cost) => cost.amount.currency === currency)
+              ),
+              currency,
+            },
+            locale
+          )}`,
+    footer: text.footer(formatDay(isoDay(new Date()), locale)),
   })
+  // Android's WebView can fail its first print after a cold start.
+  const printed = await printToFileAsync({ html }).catch(() =>
+    printToFileAsync({ html })
+  )
   const file = new File(
     Paths.cache,
     `${fileName(`${text.file} ${bike.plate ?? name}`)}.pdf`

@@ -12,7 +12,12 @@ import { font } from '../components/ui/tokens'
 import { locale, strings } from '../i18n/strings'
 import { createStyles } from '../theme/use-theme'
 import { NotABackupError } from './import-backup'
-import { useExportBackup, useImportBackup, useLastBackup } from './queries'
+import {
+  useExportBackup,
+  useImportBackup,
+  useImportGpx,
+  useLastBackup,
+} from './queries'
 
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long' })
 
@@ -21,6 +26,7 @@ export function BackupScreen() {
     <ScrollScreen edges='bottom'>
       <SaveCard />
       <RestoreCard />
+      <GpxCard />
     </ScrollScreen>
   )
 }
@@ -104,6 +110,37 @@ function RestoreCard() {
       >
         {isPending ? <ButtonSpinner /> : null}
         <ButtonText>{strings.backup.restoreButton}</ButtonText>
+      </Button>
+    </Card>
+  )
+}
+
+function GpxCard() {
+  const styles = useStyles()
+  const { mutate, isPending } = useImportGpx()
+  return (
+    <Card>
+      <CardTitle>{strings.backup.gpx}</CardTitle>
+      <Text style={styles.body}>{strings.backup.gpxHint}</Text>
+      <Button
+        size='lg'
+        variant='outline'
+        disabled={isPending}
+        onPress={() =>
+          mutate(undefined, {
+            onSuccess: (result) => {
+              if (result === null) return
+              Alert.alert(
+                strings.backup.gpxDone(result.imported),
+                result.skipped > 0 ? strings.backup.gpxSkipped : undefined
+              )
+            },
+            onError: () => Alert.alert(strings.backup.gpxError),
+          })
+        }
+      >
+        {isPending ? <ButtonSpinner /> : null}
+        <ButtonText>{strings.backup.gpxButton}</ButtonText>
       </Button>
     </Card>
   )

@@ -66,7 +66,7 @@ export function RecordControls() {
       return
     }
     await queryClient.invalidateQueries({ queryKey: rideKeys.all })
-    router.push({ pathname: '/ride/[id]', params: { id: rideId } })
+    router.replace({ pathname: '/ride/[id]', params: { id: rideId } })
   }
   return (
     <View style={styles.controls}>

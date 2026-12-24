@@ -18,6 +18,19 @@ export const enBackup: typeof esBackup = {
     'Choose the file on this phone. It adds to what you have: nothing is deleted and the most recent version always stays.',
   restoreButton: 'Choose file',
   restoreError: "Couldn't read the whole copy. Try again.",
+  gpx: 'Bring rides from another app',
+  gpxHint:
+    "Export your routes as GPX from Strava, Relive, REVER or another app and choose them here. They don't change your bike's mileage.",
+  gpxButton: 'Choose GPX files',
+  gpxDone: (rides) =>
+    rides === 0
+      ? 'There were no new rides'
+      : rides === 1
+        ? 'We brought in 1 ride'
+        : `We brought in ${rides} rides`,
+  gpxSkipped:
+    'We skipped files without times on their points and rides you already had.',
+  gpxError: "Couldn't read the files. Try again.",
   notABackup: "That file isn't a Rodada copy.",
   restoredTitle: 'Copy restored',
   restored: (totals) =>
