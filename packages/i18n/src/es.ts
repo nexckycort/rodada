@@ -3,10 +3,12 @@ import { esBackup } from './es-backup.ts'
 import { esBike } from './es-bike.ts'
 import { esCommon } from './es-common.ts'
 import { esGarage } from './es-garage.ts'
+import { esGroups } from './es-groups.ts'
 import { esHome } from './es-home.ts'
 import { esLive } from './es-live.ts'
 import { esOfflineMaps } from './es-offline-maps.ts'
 import { esOnboarding } from './es-onboarding.ts'
+import { esPicoYPlaca } from './es-pico-y-placa.ts'
 import { esRecording } from './es-recording.ts'
 import { esReplay } from './es-replay.ts'
 import { esRides } from './es-rides.ts'
@@ -29,11 +31,13 @@ export const es = {
   offlineMaps: esOfflineMaps,
   sos: esSos,
   live: esLive,
+  groups: esGroups,
   bike: esBike,
   settings: esSettings,
   account: esAccount,
   onboarding: esOnboarding,
   vehicle: esVehicle,
+  picoYPlaca: esPicoYPlaca,
   widget: esWidget,
 }
 

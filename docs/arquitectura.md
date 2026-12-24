@@ -106,6 +106,8 @@ El esquema vive en `apps/mobile/src/storage/migrations.ts`.
 | `stop_photos`                                | id del cliente, stop_id, clave en PhotoStore, tamaño, tipo                                                    |
 | `garage_entries`                             | id del cliente, moto, tipo y datos de servicios, gasolina, gastos, documentos y planes                        |
 | `sync_changes`                               | Orden de los cambios de cada usuario; de ahí sale el cursor de `/api/sync/changes`                            |
+| `ride_groups`, `ride_group_members`          | Grupo con código, punto de encuentro y vencimiento; cada persona con solo su última posición                    |
+| `ride_group_bans`, `ride_group_attempts`     | A quién sacaron del grupo; intentos de código por cuenta y por IP (se borran a los 10 minutos)                |
 | `live_shares`                                 | Enlace en vivo: token del enlace, vencimiento y solo la última posición. Se borra al dejar de compartir       |
 
 Todas las tablas de usuario llevan `user_id` (`text`, referencia a `"user"(id)`) y todas las escrituras son **upsert por id del cliente**.
@@ -135,17 +137,7 @@ Los umbrales exactos se fijan con pruebas en campo y viven como constantes en `p
 
 Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos punteados, marcadores de parada). **No se usa `tile.openstreetmap.org`**: su política de uso no permite apps con mucho tráfico. En Android se puede descargar la zona alrededor de la persona (40 km, zoom 5 a 14, estilos claro y oscuro) con el `OfflineManager` de MapLibre; vive en `apps/mobile/src/offline-maps`. Apple Maps no ofrece descargas a otras apps, así que en iOS no aparece. Ver [ADR 0002](adr/0002-mapas-apple-maps-y-maplibre-openfreemap.md).
 
-La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap en las dos plataformas (ver abajo).
-
-## Recorrido animado y video
-
-- **Guion** (`packages/core/src/replay`): `buildReplay` convierte la rodada en cuadros ya calculados a 30 fps, con un máximo de 1200 puntos y 60 s dure lo que dure la rodada. Fija cámara, tiempos, pausas en las paradas y huecos de señal. El reproductor y el video leen el mismo guion.
-- **Reproductor** (`apps/mobile/src/replay`): MapLibre con la cámara inclinada 52°. En iOS también, porque `expo-maps` no deja fijar la inclinación ni el rumbo de Apple Maps; MapLibre ya venía en el binario. En iPhone esta pantalla pide el mapa a OpenFreeMap y la política de privacidad debe decirlo.
-- **Sin relieve:** la librería de MapLibre para React Native no ofrece terreno 3D. Las elevaciones gratuitas de AWS Terrain Tiles exigen citar a muchos proveedores y sumarían otro servicio que sabría la zona de la rodada.
-- **Video** (`apps/mobile/src/replay/video`): antes de dibujar se descargan imágenes planas del mapa sin nombres (una general y hasta 40 de detalle). Cada cuadro se dibuja con Skia en 720 × 1280, inclinando esas imágenes con una matriz de perspectiva; no se graba la pantalla. Solo hay unas pocas imágenes en memoria. Sin mapa, el video sale igual sobre un fondo liso.
-- **Codificador** (`apps/mobile/modules/video-encoder`): módulo local de Expo que recibe los cuadros. MediaCodec y MediaMuxer en Android, AVAssetWriter en iOS. Trabaja en su propio hilo.
-- **La grabación manda:** no se puede crear un video mientras se graba una rodada, y si empieza una, el video se detiene.
-- **Privacidad:** por defecto oculta 300 m en cada punta, con la misma lógica que la imagen y el GPX. Nada se sube.
+La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap en las dos plataformas ([detalle](recorrido-y-video.md)).
 
 ## Batería y MIUI
 
@@ -168,18 +160,18 @@ La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap e
 - **Copia sin cuenta:** `src/backup/` escribe todo en un archivo JSONL (una entidad por línea, fotos en base64) y lo restaura sumando, sin borrar nada.
 - **GPX de otras apps:** `core/gpx-import` lee trazas con hora; se guardan como rodadas terminadas sin sumar al odómetro, y se omite la que se cruce en el tiempo con otra existente.
 
-## Ubicación en vivo
+## Funciones con documento propio
 
-- Solo durante una rodada, con cuenta y porque la persona lo pide. `src/live` escucha las muestras de la grabación y manda la última cada 15 s; la grabación no espera ni depende de ese envío.
-- Se corta al terminar o descartar la rodada, con «Dejar de compartir», al cerrar sesión o a las 12 horas. Si no hay señal al cortar, el corte queda guardado y se reintenta, también si la app se cerró.
-- El servidor sirve la página del enlace (`modules/live/page.ts`): MapLibre con OpenFreeMap, sin cuenta ni rastreadores, y consulta la posición cada 10 s.
-- La dirección del enlace sale de `BETTER_AUTH_URL`, que debe ser la dirección pública del servidor.
+- [Widget de iPhone y actividad en vivo](widget-ios.md): cómo funciona, cómo probarlo y qué falta en la cuenta de Apple.
+- [Recorrido animado y video](recorrido-y-video.md): el guion, el reproductor y el codificador.
+- [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.
 
 ## Recordatorios
 
 - Notificaciones locales (`expo-notifications`), sin servidor. `src/reminders/plan.ts` calcula los avisos y `notifier.ts` los reprograma cada vez que cambian los datos.
 - Documentos: 30, 15, 7, 3 y 1 día antes, y el mismo día. Mantenimiento: por km o por fecha, lo que llegue primero; la fecha de los km se estima con lo que la persona rueda.
-- **Widget (Android):** `src/widget` lee la base local y lo dibuja con `react-native-android-widget`, al cambiar los datos y cada seis horas en segundo plano. En iOS no existe: pide otra extensión, un App Group y perfiles de firma propios.
+- **Widget:** `src/widget/content.ts` arma el contenido (moto, kilometraje y `rows.ts`) para las dos plataformas. En Android lo dibuja `react-native-android-widget`, al cambiar los datos y cada seis horas en segundo plano. En iOS, ver [Widget de iPhone y actividad en vivo](widget-ios.md).
+- **Pico y placa:** `core/pico-y-placa` guarda las reglas con fuente y vigencia, y calcula el día en hora de Colombia. `src/pico-y-placa` las muestra y agrega sus avisos (14 días, hasta 20) al mismo plan. Se actualizan desde `GET /api/pico-y-placa`; sin servidor usa la copia local. Detalle en [`pico-y-placa.md`](pico-y-placa.md).
 - **Vigía de grabación:** mientras se graba hay dos avisos programados que se posponen con cada punto. Si el sistema mata la app, nadie los pospone y suena "tu rodada dejó de grabar" a los 10 minutos; si la moto no se mueve, "¿terminaste la rodada?" a los 45.
 
 ## Seguridad
