@@ -159,6 +159,10 @@ export default function RootLayout() {
               />
               <Stack.Protected guard={hasBackend}>
                 <Stack.Screen
+                  name='plan'
+                  options={{ title: strings.plan.title }}
+                />
+                <Stack.Screen
                   name='account/index'
                   options={{ title: strings.account.title }}
                 />

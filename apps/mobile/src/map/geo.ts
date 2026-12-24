@@ -19,6 +19,21 @@ export const boundsOf = (points: readonly LatLon[]): Bounds | null => {
   }
 }
 
+export const boundsAround = (
+  points: readonly LatLon[],
+  marginDeg: number
+): Bounds | null => {
+  const bounds = boundsOf(points)
+  return (
+    bounds && {
+      minLat: bounds.minLat - marginDeg,
+      minLon: bounds.minLon - marginDeg,
+      maxLat: bounds.maxLat + marginDeg,
+      maxLon: bounds.maxLon + marginDeg,
+    }
+  )
+}
+
 export const centerOf = (bounds: Bounds): LatLon => ({
   lat: (bounds.minLat + bounds.maxLat) / 2,
   lon: (bounds.minLon + bounds.maxLon) / 2,

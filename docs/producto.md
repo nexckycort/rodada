@@ -64,7 +64,8 @@ Android primero (domina en LatAm y es donde está el problema de MIUI). La misma
 - **Hecho después del MVP — La moto al día:** mantenimiento por km y fecha, SOAT, tecnomecánica y otros documentos con avisos, gasolina con consumo real, gastos, varias motos, historial en PDF, copia de seguridad en archivo, importar GPX de otras apps, compartir dónde estoy, mapas sin conexión de la zona (Android), SOS por SMS a contactos de emergencia (sin datos ni servidor; la persona toca enviar), widget de la moto (Android), sincronización en ambos sentidos y ubicación en vivo con enlace web (las dos últimas esperan un servidor público). Sale de [las quejas de otras apps](resenas-quejas.md).
 - **Hecho después del MVP — Seguir una ruta:** importar un GPX (recorrido, ruta o lugares) o guardar una rodada propia como ruta, y seguirla al grabar: ruta en el mapa, cuánto falta, aviso al desviarse y al volver, con pantalla apagada y sin señal.
 - **Fase 3 — Social:** feed, kudos y comentarios, clubes y rodadas programadas, retos mensuales.
-- **Fase 4 — Rutas:** planificar rutas curvas, navegación básica, inclinación estimada, video del recorrido, rutas de la comunidad.
+- **Hecho después del MVP — Planear una ruta:** a un destino, ida y vuelta o circuito por distancia, con tres niveles de curvas y opción de evitar destapado, peajes y autopistas. Dice cuánto destapado queda y cuánto no se sabe. Necesita cuenta e internet y espera un servidor con el motor de rutas.
+- **Fase 4 — Rutas:** navegación básica, inclinación estimada, video del recorrido, rutas de la comunidad.
 
 ## Sostenibilidad
 

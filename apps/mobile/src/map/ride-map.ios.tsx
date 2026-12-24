@@ -17,6 +17,7 @@ export function RideMap({
   livePosition = null,
   followUser = false,
   bounds = null,
+  onPress,
   onStopPress,
   style,
 }: RideMapProps) {
@@ -54,7 +55,10 @@ export function RideMap({
         markers={stops.map((stop) => ({
           id: stop.id,
           coordinates: { latitude: stop.lat, longitude: stop.lon },
-          systemImage: APPLE_STOP_ICONS[stop.kind ?? 'untagged'],
+          systemImage:
+            stop.order === undefined
+              ? APPLE_STOP_ICONS[stop.kind ?? 'untagged']
+              : `${stop.order}.circle.fill`,
           tintColor: colors.stop,
         }))}
         circles={
@@ -74,6 +78,11 @@ export function RideMap({
               ]
             : []
         }
+        onMapClick={({ coordinates }) => {
+          const { latitude, longitude } = coordinates
+          if (latitude !== undefined && longitude !== undefined)
+            onPress?.({ lat: latitude, lon: longitude })
+        }}
         onMarkerClick={(marker) => {
           if (marker.id) onStopPress?.(marker.id)
         }}

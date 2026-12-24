@@ -13,6 +13,7 @@ import { CenteredMessage } from '../components/ui/screen'
 import { Skeleton } from '../components/ui/skeleton'
 import { font, radius, space } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
+import { hasBackend } from '../lib/backend'
 import { TrackPreview } from '../rides/track-preview'
 import { useFormat } from '../settings/use-format'
 import { createStyles, useColors } from '../theme/use-theme'
@@ -73,6 +74,7 @@ function ImportCard() {
     })
   return (
     <View style={styles.header}>
+      {hasBackend ? <PlanButton /> : null}
       <Text style={styles.hint}>{strings.routes.importHint}</Text>
       <Button variant='outline' disabled={isPending} onPress={onImport}>
         {isPending ? (
@@ -89,6 +91,16 @@ function ImportCard() {
         <ButtonText>{strings.routes.import}</ButtonText>
       </Button>
     </View>
+  )
+}
+
+function PlanButton() {
+  const { push } = useRouter()
+  return (
+    <Button size='lg' onPress={() => push('/plan')}>
+      <ButtonIcon name={{ ios: 'map', android: 'route', web: 'route' }} />
+      <ButtonText>{strings.plan.entry}</ButtonText>
+    </Button>
   )
 }
 
