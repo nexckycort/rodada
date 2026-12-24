@@ -16,6 +16,7 @@ const MISSING = [
   'GarageEntryNotFound',
   'PhotoNotFound',
   'LiveShareNotFound',
+  'RideGroupNotFound',
 ]
 
 export const classifyError = (error: unknown): ErrorKind => {

@@ -150,6 +150,18 @@ export default function RootLayout() {
               />
               <Stack.Protected guard={hasBackend}>
                 <Stack.Screen
+                  name='group/index'
+                  options={{ title: strings.groups.title }}
+                />
+                <Stack.Screen
+                  name='group/new'
+                  options={{ title: strings.groups.form.title }}
+                />
+                <Stack.Screen
+                  name='group/[code]'
+                  options={{ title: strings.groups.join.title }}
+                />
+                <Stack.Screen
                   name='account/index'
                   options={{ title: strings.account.title }}
                 />

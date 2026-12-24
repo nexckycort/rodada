@@ -2,17 +2,22 @@ import { router } from 'expo-router'
 import { Alert, Linking, Platform, View } from 'react-native'
 import { Button, ButtonIcon } from '../components/ui/button'
 import { space } from '../components/ui/tokens'
+import { GroupButton } from '../groups/group-button'
 import { strings } from '../i18n/strings'
+import { hasBackend } from '../lib/backend'
 import { ShareLocationButton } from '../live/share-location-button'
 import { createStyles } from '../theme/use-theme'
 
 export function MapActions() {
   const styles = useStyles()
   return (
-    <View style={styles.row}>
-      <SosButton />
-      <ShareLocationButton />
-      <NavigateButton />
+    <View style={styles.actions}>
+      <View style={styles.row}>
+        <SosButton />
+        <ShareLocationButton />
+        <NavigateButton />
+      </View>
+      {hasBackend ? <GroupButton /> : null}
     </View>
   )
 }
@@ -74,5 +79,6 @@ function NavigateButton() {
 }
 
 const useStyles = createStyles(() => ({
+  actions: { alignItems: 'flex-end', gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 }))
