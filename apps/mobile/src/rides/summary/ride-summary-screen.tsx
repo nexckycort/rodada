@@ -1,6 +1,7 @@
 import { analyzeLean } from '@rodada/core'
 import { useLocalSearchParams } from 'expo-router'
 import { View } from 'react-native'
+import { ContinueRideCard } from '../../auto-ride/continue-card'
 import { CenteredMessage } from '../../components/ui/screen'
 import { Skeleton } from '../../components/ui/skeleton'
 import { space } from '../../components/ui/tokens'
@@ -32,6 +33,7 @@ function RideSummary({ ride }: { ride: RideDetail }) {
       ride={ride}
       header={
         <>
+          <ContinueRideCard rideId={ride.id} />
           <RideHero ride={ride} />
           <WatchRide rideId={ride.id} />
           {ride.crop ? <CropNotice rideId={ride.id} /> : null}

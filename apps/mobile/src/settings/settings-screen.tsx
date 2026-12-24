@@ -111,6 +111,16 @@ export function SettingsScreen() {
         onPress={() => router.push('/backup')}
       />
       <LinkCard
+        icon={{
+          ios: 'play.circle',
+          android: 'motion_mode',
+          web: 'motion_mode',
+        }}
+        title={strings.autoRide.title}
+        hint={strings.autoRide.entryHint}
+        onPress={() => router.push('/auto-ride')}
+      />
+      <LinkCard
         icon={{ ios: 'sos', android: 'sos', web: 'sos' }}
         title={strings.sos.title}
         hint={strings.sos.entryHint}

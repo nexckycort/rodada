@@ -40,7 +40,7 @@ export const enRides: typeof esRides = {
     year: 'Year',
     rideCount: (count: number) => (count === 1 ? '1 ride' : `${count} rides`),
     empty: 'No rides yet',
-    emptyHint: 'Go to Record and ride. Your history will show up here.',
+    emptyHint: 'Tap Ride and go. Your history will show up here.',
     inProgress: 'In progress',
   },
   summary: {

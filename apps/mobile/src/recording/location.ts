@@ -2,6 +2,7 @@ import type { RecorderPhase } from '@rodada/core'
 import { themes } from '@rodada/theme'
 import * as Location from 'expo-location'
 import { strings } from '../i18n/strings'
+import { serviceHold } from './service-hold'
 import { stopWatching } from './watchdog'
 
 export const RECORDING_TASK = 'rodada-recording'
@@ -20,12 +21,16 @@ export const startLocationUpdates = (phase: RecorderPhase) =>
     pausesUpdatesAutomatically: false,
     activityType: Location.ActivityType.OtherNavigation,
     showsBackgroundLocationIndicator: true,
-    foregroundService: {
-      notificationTitle: strings.recording.notificationTitle,
-      notificationBody: NOTIFICATION_BODY[phase],
-      notificationColor: themes.light.primary,
-      killServiceOnDestroy: false,
-    },
+    ...(serviceHold.active
+      ? {}
+      : {
+          foregroundService: {
+            notificationTitle: strings.recording.notificationTitle,
+            notificationBody: NOTIFICATION_BODY[phase],
+            notificationColor: themes.light.primary,
+            killServiceOnDestroy: false,
+          },
+        }),
   })
 
 export const isRecordingTaskRunning = () =>

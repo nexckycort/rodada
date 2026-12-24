@@ -15,6 +15,7 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { StartFromNotice } from '../auto-ride/start-from-notice'
 import { SurfaceWash } from '../components/ui/surface-wash'
 import { font, radius, space } from '../components/ui/tokens'
 import { Wordmark } from '../components/ui/wordmark'
@@ -45,6 +46,7 @@ export function RecordView() {
     <View style={[styles.screen, landscape ? styles.landscape : null]}>
       <Stack.Screen options={{ headerShown: !landscape }} />
       <RecordingWakeLock />
+      <StartFromNotice />
       <RecordingMap
         style={underPanel ? styles.fullMap : styles.map}
         bottomInset={underPanel ? panelHeight + space.sm : 0}

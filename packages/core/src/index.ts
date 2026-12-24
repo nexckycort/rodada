@@ -34,6 +34,12 @@ export {
 } from './live.ts'
 export * from './pico-y-placa/index.ts'
 export { dropStaleStart } from './stale-start.ts'
+export {
+  initialStillness,
+  stepStillness,
+  type Stillness,
+  stillMs,
+} from './stillness.ts'
 export { decodeSamples, encodeSamples } from './track-codec.ts'
 export { LEAN_TUNING, RIDE_TUNING } from './tuning.ts'
 export {

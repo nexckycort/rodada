@@ -100,6 +100,10 @@ export default function RootLayout() {
                 name='pico-y-placa'
                 options={{ title: strings.picoYPlaca.title }}
               />
+              <Stack.Screen
+                name='auto-ride'
+                options={{ title: strings.autoRide.title }}
+              />
               <Stack.Screen name='sos' options={{ title: strings.sos.title }} />
               <Stack.Screen
                 name='offline-maps'

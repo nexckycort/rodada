@@ -37,3 +37,5 @@ export const LEAN_TUNING = {
   minMeasuredS: 30,
   bucketsDeg: [0, 10, 20, 30, 40],
 } as const
+
+export const STILLNESS_TUNING = { radiusM: 100, maxAccuracyM: 50 } as const

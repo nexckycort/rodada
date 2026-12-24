@@ -164,6 +164,7 @@ La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap e
 ## Funciones con documento propio
 
 - [Widget de iPhone y actividad en vivo](widget-ios.md): cómo funciona, cómo probarlo y qué falta en la cuenta de Apple.
+- [Inicio y final automáticos](inicio-automatico.md): detectar que salí en la moto, por plataforma.
 - [Recorrido animado y video](recorrido-y-video.md): el guion, el reproductor y el codificador.
 - [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.
 
