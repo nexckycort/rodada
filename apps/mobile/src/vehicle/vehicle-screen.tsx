@@ -2,7 +2,7 @@ import type { Bike } from '@rodada/core'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { SymbolView } from 'expo-symbols'
 import { useState } from 'react'
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BikeHeroImage } from '../bike/bike-hero-image'
 import { useSetActiveBike } from '../bike/queries'
@@ -19,10 +19,7 @@ import { useGarage } from '../garage/queries'
 import type { Garage } from '../garage/records'
 import { strings } from '../i18n/strings'
 import { createStyles, useColors } from '../theme/use-theme'
-
-type Tab = keyof typeof strings.garage.tabs
-
-const TABS: readonly Tab[] = ['overview', 'care', 'fuel', 'costs', 'documents']
+import { type Tab, TabRow, TABS } from './tab-row'
 
 const TAB_VIEWS: Record<
   Tab,
@@ -56,10 +53,8 @@ export function VehicleScreen({
   return (
     <ScrollView
       stickyHeaderIndices={[1]}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + (Platform.OS === 'ios' ? 0 : space.sm) },
-      ]}
+      style={[styles.screen, { marginTop: insets.top }]}
+      contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.top}>
@@ -147,48 +142,6 @@ function BikeSwitcher({ bike, bikes }: { bike: Bike; bikes: readonly Bike[] }) {
   )
 }
 
-function TabRow({
-  value,
-  onChange,
-}: {
-  value: Tab
-  onChange: (tab: Tab) => void
-}) {
-  const styles = useStyles()
-  return (
-    <View style={styles.tabRow}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        accessibilityRole='tablist'
-        contentContainerStyle={styles.tabs}
-      >
-        {TABS.map((candidate) => (
-          <Pressable
-            key={candidate}
-            accessibilityRole='tab'
-            accessibilityState={{ selected: candidate === value }}
-            onPress={() => onChange(candidate)}
-            style={[
-              styles.tab,
-              candidate === value ? styles.tabSelected : null,
-            ]}
-          >
-            <Text
-              style={[
-                styles.tabLabel,
-                candidate === value ? styles.tabLabelSelected : null,
-              ]}
-            >
-              {strings.garage.tabs[candidate]}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </View>
-  )
-}
-
 function GarageSkeleton() {
   return (
     <>
@@ -201,6 +154,7 @@ function GarageSkeleton() {
 }
 
 const useStyles = createStyles((colors) => ({
+  screen: { flex: 1 },
   content: { paddingBottom: space.xxl },
   top: { gap: space.md, paddingHorizontal: space.lg },
   heroImage: { height: 200, marginHorizontal: -space.lg },
@@ -228,17 +182,5 @@ const useStyles = createStyles((colors) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tabRow: { backgroundColor: colors.background, paddingVertical: space.sm },
-  tabs: { gap: space.sm, paddingHorizontal: space.lg },
-  tab: {
-    minHeight: MIN_TOUCH - space.xs,
-    justifyContent: 'center',
-    paddingHorizontal: space.lg,
-    borderRadius: radius.full,
-    backgroundColor: colors.muted,
-  },
-  tabSelected: { backgroundColor: colors.foreground },
-  tabLabel: { ...font.label, fontSize: 14, color: colors.foreground },
-  tabLabelSelected: { color: colors.background },
   tabContent: { gap: space.lg, paddingHorizontal: space.lg },
 }))

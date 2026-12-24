@@ -1,3 +1,4 @@
+import { RIDE_TUNING, type RecorderPhase } from '@rodada/core'
 import { SymbolView, type SymbolViewProps } from 'expo-symbols'
 import { useEffect } from 'react'
 import { Text, View } from 'react-native'
@@ -10,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { font, radius, space } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
-import { useRecorder } from '../recording/recorder'
+import { type RecorderStatus, useRecorder } from '../recording/recorder'
 import { createStyles, useColors } from '../theme/use-theme'
 
 type BadgeKind = keyof typeof strings.rides.record.status
@@ -21,20 +22,17 @@ export function StatusBadge() {
   const status = useRecorder((state) => state.status)
   const phase = useRecorder((state) => state.phase)
   const gpsLost = useRecorder((state) => state.gpsLost)
-  const kind: BadgeKind =
-    status === 'idle'
-      ? 'idle'
-      : status === 'finishing'
-        ? 'finishing'
-        : gpsLost
-          ? 'noGps'
-          : phase
+  const weak = useRecorder(
+    (state) => (state.lastSample?.accuracy ?? 0) > RIDE_TUNING.maxAccuracyM
+  )
+  const kind = badgeKind({ status, phase, gpsLost, weak })
   const tone = {
     idle: colors.mutedForeground,
     moving: colors.success,
     autoPaused: colors.warning,
     paused: colors.warning,
     noGps: colors.destructive,
+    weakGps: colors.warning,
     finishing: colors.mutedForeground,
   }[kind]
   const pulse = useSharedValue(1)
@@ -61,6 +59,17 @@ export function StatusBadge() {
   )
 }
 
+const badgeKind = (state: {
+  readonly status: RecorderStatus
+  readonly phase: RecorderPhase
+  readonly gpsLost: boolean
+  readonly weak: boolean
+}): BadgeKind => {
+  if (state.status !== 'recording') return state.status
+  if (state.gpsLost) return 'noGps'
+  return state.phase === 'moving' && state.weak ? 'weakGps' : state.phase
+}
+
 const ICONS: Record<BadgeKind, SymbolViewProps['name']> = {
   idle: { ios: 'location.circle', android: 'location_on', web: 'location_on' },
   moving: {
@@ -77,6 +86,11 @@ const ICONS: Record<BadgeKind, SymbolViewProps['name']> = {
     ios: 'pause.circle.fill',
     android: 'pause_circle',
     web: 'pause_circle',
+  },
+  weakGps: {
+    ios: 'location.circle',
+    android: 'gps_not_fixed',
+    web: 'gps_not_fixed',
   },
   noGps: { ios: 'location.slash.fill', android: 'gps_off', web: 'gps_off' },
   finishing: {

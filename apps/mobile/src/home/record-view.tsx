@@ -3,11 +3,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useKeepAwake } from 'expo-keep-awake'
 import * as Location from 'expo-location'
 import { useState } from 'react'
-import { Platform, StyleSheet, Text, View } from 'react-native'
+import { Alert, Linking, Platform, StyleSheet, Text, View } from 'react-native'
+import { Button, ButtonIcon, ButtonText } from '../components/ui/button'
 import { SurfaceWash } from '../components/ui/surface-wash'
 import { font, radius, space } from '../components/ui/tokens'
 import { Wordmark } from '../components/ui/wordmark'
 import { formatClock } from '../i18n/format'
+import { strings } from '../i18n/strings'
 import { RideMap } from '../map/ride-map'
 import { useRecorder } from '../recording/recorder'
 import { useKeepScreenOn } from '../settings/keep-awake-queries'
@@ -28,6 +30,7 @@ export function RecordView() {
         <View style={styles.brandPlate}>
           <Wordmark />
         </View>
+        <NavigateButton />
       </View>
       <View
         onLayout={(event) => setPanelHeight(event.nativeEvent.layout.height)}
@@ -42,6 +45,30 @@ export function RecordView() {
         <RecordControls />
       </View>
     </View>
+  )
+}
+
+function NavigateButton() {
+  return (
+    <Button
+      size='sm'
+      variant='secondary'
+      accessibilityHint={strings.rides.record.navigateHint}
+      onPress={() =>
+        void Linking.openURL(
+          Platform.OS === 'ios' ? 'maps://' : 'geo:0,0'
+        ).catch(() => Alert.alert(strings.rides.record.navigateError))
+      }
+    >
+      <ButtonIcon
+        name={{
+          ios: 'arrow.triangle.turn.up.right.diamond',
+          android: 'directions',
+          web: 'directions',
+        }}
+      />
+      <ButtonText>{strings.rides.record.navigate}</ButtonText>
+    </Button>
   )
 }
 

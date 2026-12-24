@@ -6,7 +6,7 @@ export {
   LITERS_PER_US_GALLON,
   toLiters,
 } from './fuel.ts'
-export { haversineM, simplify } from './geo.ts'
+export { haversineM, hideEnds, simplify } from './geo.ts'
 export { toGpx } from './gpx.ts'
 export {
   type AutoPauseState,

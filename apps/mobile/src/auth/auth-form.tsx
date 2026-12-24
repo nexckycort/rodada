@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
-import { router } from 'expo-router'
-import { type ReactNode } from 'react'
+import { type Href, router } from 'expo-router'
+import type { ReactNode } from 'react'
 import { Text } from 'react-native'
 import { Button, ButtonSpinner, ButtonText } from '../components/ui/button'
 import { Card } from '../components/ui/card'
@@ -10,17 +10,22 @@ import { strings } from '../i18n/strings'
 import { createStyles } from '../theme/use-theme'
 import { AuthError } from './session'
 
+export const authErrorText = (error: Error | null) =>
+  strings.account.errors[error instanceof AuthError ? error.key : 'unknown']
+
 export function AuthForm({
   submitLabel,
+  title = submitLabel,
+  submitVariant = 'default',
   submit,
-  switchLabel,
-  switchTo,
+  footer,
   children,
 }: {
   submitLabel: string
+  title?: string
+  submitVariant?: 'default' | 'destructive'
   submit: () => Promise<void>
-  switchLabel: string
-  switchTo: '/account/sign-in' | '/account/sign-up'
+  footer?: ReactNode
   children: ReactNode
 }) {
   const styles = useStyles()
@@ -28,26 +33,36 @@ export function AuthForm({
     mutationFn: submit,
     onSuccess: () => router.back(),
   })
-  const message = error instanceof AuthError ? error.key : 'unknown'
   return (
     <ScrollScreen edges='bottom'>
-      <ScreenTitle>{submitLabel}</ScreenTitle>
+      <ScreenTitle>{title}</ScreenTitle>
       <Card>
         {children}
         {isError ? (
           <Text accessibilityRole='alert' style={styles.error}>
-            {strings.account.errors[message]}
+            {authErrorText(error)}
           </Text>
         ) : null}
       </Card>
-      <Button size='lg' disabled={isPending} onPress={() => mutate()}>
+      <Button
+        size='lg'
+        variant={submitVariant}
+        disabled={isPending}
+        onPress={() => mutate()}
+      >
         {isPending ? <ButtonSpinner /> : null}
         <ButtonText>{submitLabel}</ButtonText>
       </Button>
-      <Button variant='ghost' onPress={() => router.replace(switchTo)}>
-        <ButtonText>{switchLabel}</ButtonText>
-      </Button>
+      {footer}
     </ScrollScreen>
+  )
+}
+
+export function AuthLink({ label, to }: { label: string; to: Href }) {
+  return (
+    <Button variant='ghost' onPress={() => router.replace(to)}>
+      <ButtonText>{label}</ButtonText>
+    </Button>
   )
 }
 

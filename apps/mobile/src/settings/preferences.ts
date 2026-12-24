@@ -67,11 +67,17 @@ export const usePreferences = create(() => ({
   onboarded: readChoice('onboarded', SWITCH, 'off') === 'on',
   reminders: readReminders(),
   picoYPlaca: readPicoYPlaca(),
+  hideEnds: readChoice('hide-ends', SWITCH, 'on') === 'on',
 }))
 
 export const setUnits = async (units: UnitSystem) => {
   usePreferences.setState({ units })
   await preferenceFile('units').write(units)
+}
+
+export const setHideEnds = async (hideEnds: boolean) => {
+  usePreferences.setState({ hideEnds })
+  await preferenceFile('hide-ends').write(hideEnds ? 'on' : 'off')
 }
 
 export const completeOnboarding = async () => {

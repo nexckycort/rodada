@@ -2,6 +2,7 @@ import type { RecorderPhase } from '@rodada/core'
 import { themes } from '@rodada/theme'
 import * as Location from 'expo-location'
 import { strings } from '../i18n/strings'
+import { stopWatching } from './watchdog'
 
 export const RECORDING_TASK = 'rodada-recording'
 
@@ -33,6 +34,7 @@ export const isRecordingTaskRunning = () =>
 export const stopLocationUpdates = async () => {
   if (await isRecordingTaskRunning())
     await Location.stopLocationUpdatesAsync(RECORDING_TASK)
+  await stopWatching().catch(() => undefined)
 }
 
 export const canTrackLocation = async () =>

@@ -1,7 +1,13 @@
 import type { Bike } from '@rodada/core'
+import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
-import { Text } from 'react-native'
-import { Button, ButtonIcon, ButtonText } from '../components/ui/button'
+import { Alert, Text } from 'react-native'
+import {
+  Button,
+  ButtonIcon,
+  ButtonSpinner,
+  ButtonText,
+} from '../components/ui/button'
 import { ListGroup, ListRow, RowValue } from '../components/ui/list-row'
 import { Section, SectionAction, SectionHeader } from '../components/ui/section'
 import { font } from '../components/ui/tokens'
@@ -17,6 +23,7 @@ import { intervalText, kmText } from './due-text'
 import { serviceIcon } from './icons'
 import { serviceLabel } from './labels'
 import type { Garage, Service } from './records'
+import { shareHistory } from './share-history'
 import { useShowMore } from './show-more'
 
 export function CareTab({ bike, garage }: { bike: Bike; garage: Garage }) {
@@ -54,6 +61,9 @@ export function CareTab({ bike, garage }: { bike: Bike; garage: Garage }) {
         garage={garage}
         services={garage.services}
       />
+      {garage.services.length === 0 ? null : (
+        <ShareHistoryButton bike={bike} garage={garage} />
+      )}
       {paused.length === 0 ? null : (
         <Section>
           <SectionHeader title={strings.garage.care.paused} />
@@ -127,6 +137,29 @@ function ServiceHistory({
       )}
       {more}
     </Section>
+  )
+}
+
+function ShareHistoryButton({ bike, garage }: { bike: Bike; garage: Garage }) {
+  const { mutate, isPending } = useMutation({
+    mutationFn: () => shareHistory(bike, garage),
+    onError: () => Alert.alert(strings.garage.report.error),
+  })
+  return (
+    <Button variant='outline' disabled={isPending} onPress={() => mutate()}>
+      {isPending ? (
+        <ButtonSpinner />
+      ) : (
+        <ButtonIcon
+          name={{
+            ios: 'square.and.arrow.up',
+            android: 'picture_as_pdf',
+            web: 'picture_as_pdf',
+          }}
+        />
+      )}
+      <ButtonText>{strings.garage.report.share}</ButtonText>
+    </Button>
   )
 }
 

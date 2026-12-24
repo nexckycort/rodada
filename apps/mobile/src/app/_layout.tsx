@@ -87,6 +87,10 @@ export default function RootLayout() {
                 options={{ title: strings.home.actions.ride }}
               />
               <Stack.Screen
+                name='backup'
+                options={{ title: strings.backup.title }}
+              />
+              <Stack.Screen
                 name='garage/service'
                 options={{ title: strings.garage.care.addService }}
               />
@@ -147,6 +151,14 @@ export default function RootLayout() {
                 <Stack.Screen
                   name='account/sign-up'
                   options={{ title: strings.account.signUp }}
+                />
+                <Stack.Screen
+                  name='account/forgot'
+                  options={{ title: strings.account.forgotPassword }}
+                />
+                <Stack.Screen
+                  name='account/delete'
+                  options={{ title: strings.account.deleteAccount }}
                 />
               </Stack.Protected>
             </Stack>

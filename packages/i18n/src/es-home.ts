@@ -8,6 +8,7 @@ export const esHome = {
     service: 'Servicio',
     expense: 'Gasto',
   },
+  healthUnknown: 'Faltan datos',
   healthOk: 'Al día',
   healthWarning: 'Pendiente',
   healthExpired: 'Vencido',

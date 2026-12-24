@@ -1,4 +1,5 @@
 import { esAccount } from './es-account.ts'
+import { esBackup } from './es-backup.ts'
 import { esBike } from './es-bike.ts'
 import { esCommon } from './es-common.ts'
 import { esGarage } from './es-garage.ts'
@@ -18,6 +19,7 @@ export const es = {
   recording: esRecording,
   rides: esRides,
   stops: esStops,
+  backup: esBackup,
   bike: esBike,
   settings: esSettings,
   account: esAccount,

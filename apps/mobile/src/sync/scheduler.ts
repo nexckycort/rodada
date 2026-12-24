@@ -48,7 +48,9 @@ const drain = async (userId: string) => {
   const result = await runSync(userId).catch((): SyncResult => 'failed')
   runner.running = false
   await settle(result)
-  void queryClient.invalidateQueries({ queryKey: pendingKey })
+  ;[pendingKey, ['bikes'], ['garage'], ['rides']].forEach(
+    (queryKey) => void queryClient.invalidateQueries({ queryKey })
+  )
   if (!runner.again) return
   runner.again = false
   requestSync()

@@ -20,8 +20,10 @@ const refresh = () =>
     .catch(() => undefined)
     .then(() => queryClient.invalidateQueries({ queryKey: reminderKeys.all }))
 
-const openBike = async (response: NotificationResponse) => {
-  const bikeId = response.notification.request.content.data?.bikeId
+const openNotice = async (response: NotificationResponse) => {
+  const data = response.notification.request.content.data
+  if (data?.open === 'record') return router.navigate('/record')
+  const bikeId = data?.bikeId
   if (typeof bikeId !== 'string') return
   await setActiveBike(bikeId)
   await queryClient.invalidateQueries({ queryKey: ['bikes'] })
@@ -32,9 +34,9 @@ export function ReminderBridge() {
   useEffect(() => {
     refresh()
     const opened = getLastNotificationResponse()
-    if (opened) void openBike(opened)
+    if (opened) void openNotice(opened)
     const responses = addNotificationResponseReceivedListener(
-      (response) => void openBike(response)
+      (response) => void openNotice(response)
     )
     const appState = AppState.addEventListener('change', (next) => {
       if (next === 'active') refresh()

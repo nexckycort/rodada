@@ -1,6 +1,7 @@
 import {
   AndroidImportance,
-  cancelAllScheduledNotificationsAsync,
+  cancelScheduledNotificationAsync,
+  getAllScheduledNotificationsAsync,
   getPermissionsAsync,
   requestPermissionsAsync,
   SchedulableTriggerInputTypes,
@@ -10,6 +11,7 @@ import {
 } from 'expo-notifications'
 import { Platform } from 'react-native'
 import { strings } from '../i18n/strings'
+import { RECORDING_NOTICES } from '../recording/watchdog'
 import { usePreferences } from '../settings/preferences'
 import { loadReminderSubjects } from '../storage/reminders'
 import { createSerialQueue } from '../storage/serial-queue'
@@ -49,7 +51,7 @@ export const refreshReminders = () =>
         name: strings.garage.reminders.channel,
         importance: AndroidImportance.HIGH,
       })
-    await cancelAllScheduledNotificationsAsync()
+    await cancelReminders()
     await Promise.all(
       notices.map((notice) =>
         scheduleNotificationAsync({
@@ -69,6 +71,15 @@ export const refreshReminders = () =>
     )
     scheduled.plan = plan
   })
+
+const cancelReminders = async () => {
+  const pending = await getAllScheduledNotificationsAsync()
+  await Promise.all(
+    pending
+      .filter((request) => !RECORDING_NOTICES.includes(request.identifier))
+      .map((request) => cancelScheduledNotificationAsync(request.identifier))
+  )
+}
 
 export type NotificationAccess = 'granted' | 'askable' | 'blocked'
 

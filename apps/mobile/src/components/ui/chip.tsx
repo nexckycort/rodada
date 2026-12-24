@@ -58,5 +58,5 @@ const useStyles = createStyles((colors) => ({
     backgroundColor: colors.primarySubtle,
     borderColor: colors.primary,
   },
-  label: { ...font.label, fontSize: 15 },
+  label: { ...font.label, fontSize: 15, lineHeight: 22 },
 }))

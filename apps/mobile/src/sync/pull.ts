@@ -40,7 +40,10 @@ export const pullChanges = async (): Promise<void> => {
       throw error
     })
   await page.data.reduce(
-    (previous, change) => previous.then(() => applyChange(change)),
+    (previous, change) =>
+      previous.then(async () => {
+        await applyChange(change)
+      }),
     Promise.resolve()
   )
   if (page.cursor !== null) await setKv(SYNC_CURSOR_KEY, page.cursor)
@@ -85,7 +88,14 @@ const pullRide = async (id: string, version: RideVersion) => {
         const bytes = await skipMissing(
           api.photos.get.request({ params: { photoId: photo.id } })
         )
-        if (bytes !== null) await importPhoto(photo, bytes, photoPath(photo.id))
+        if (bytes !== null)
+          await importPhoto(
+            photo,
+            async (file) => {
+              await file.write(bytes)
+            },
+            photoPath(photo.id)
+          )
       }),
     Promise.resolve()
   )

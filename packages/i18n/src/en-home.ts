@@ -8,6 +8,7 @@ export const enHome = {
     service: 'Service',
     expense: 'Expense',
   },
+  healthUnknown: 'Missing data',
   healthOk: 'All good',
   healthWarning: 'Pending',
   healthExpired: 'Overdue',

@@ -1,5 +1,6 @@
 export const esCommon = {
   save: 'Guardar',
+  pickDate: 'Elige la fecha',
   cancel: 'Cancelar',
   delete: 'Borrar',
   edit: 'Editar',

@@ -3,7 +3,7 @@ import DateTimePicker, {
 } from '@react-native-community/datetimepicker'
 import { SymbolView } from 'expo-symbols'
 import { Platform, Pressable, Text, View } from 'react-native'
-import { locale } from '../../i18n/strings'
+import { locale, strings } from '../../i18n/strings'
 import { createStyles, useColors } from '../../theme/use-theme'
 import { font, MIN_TOUCH, radius, space } from './tokens'
 
@@ -22,7 +22,7 @@ export function DateField({
   maximumDate,
 }: {
   label: string
-  value: Date
+  value: Date | null
   onChange: (date: Date) => void
   minimumDate?: Date
   maximumDate?: Date
@@ -33,7 +33,8 @@ export function DateField({
     ...(minimumDate ? { minimumDate } : {}),
     ...(maximumDate ? { maximumDate } : {}),
   }
-  if (Platform.OS === 'ios')
+  const text = value ? dateFormat.format(value) : strings.common.pickDate
+  if (Platform.OS === 'ios' && value)
     return (
       <View style={styles.inline}>
         <Text style={styles.label}>{label}</Text>
@@ -53,19 +54,21 @@ export function DateField({
       <Text style={styles.label}>{label}</Text>
       <Pressable
         accessibilityRole='button'
-        accessibilityLabel={`${label}: ${dateFormat.format(value)}`}
+        accessibilityLabel={`${label}: ${text}`}
         android_ripple={{ color: colors.pressed }}
-        onPress={() =>
+        onPress={() => {
+          const initial = value ?? new Date()
+          if (Platform.OS === 'ios') return onChange(initial)
           DateTimePickerAndroid.open({
             mode: 'date',
-            value,
+            value: initial,
             onValueChange: (_, date) => onChange(date),
             ...limits,
           })
-        }
+        }}
         style={styles.box}
       >
-        <Text style={styles.value}>{dateFormat.format(value)}</Text>
+        <Text style={value ? styles.value : styles.placeholder}>{text}</Text>
         <SymbolView
           name={{ ios: 'calendar', android: 'event', web: 'event' }}
           size={20}
@@ -99,4 +102,5 @@ const useStyles = createStyles((colors) => ({
     overflow: 'hidden',
   },
   value: { ...font.body, color: colors.foreground },
+  placeholder: { ...font.body, color: colors.mutedForeground },
 }))

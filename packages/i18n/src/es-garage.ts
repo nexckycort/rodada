@@ -147,9 +147,10 @@ export const esGarage = {
     expired: 'Venció',
     addDate: 'Agrega la fecha y te avisamos antes de que venza',
     hint: 'Las fechas las escribes tú y se guardan en tu celular. Confírmalas en el documento.',
-    renew: 'Ya lo renové',
+    renew: 'Toca cuando lo renueves',
     history: 'Anteriores',
     needsName: 'Ponle un nombre al documento.',
+    needsDate: 'Elige la fecha de vencimiento que aparece en el documento.',
     official: 'Consultas oficiales',
     officialHint:
       'Abre la página oficial para confirmar tus fechas y comparendos.',
@@ -164,8 +165,18 @@ export const esGarage = {
       other: 'Otro documento',
     },
   },
+  report: {
+    share: 'Compartir historial en PDF',
+    error: 'No se pudo crear el PDF. Intenta de nuevo.',
+    file: 'Historial',
+    service: 'Servicio',
+    total: 'Total en mantenimiento',
+    footer: (date: string) =>
+      `Registros guardados en Rodada. Generado el ${date}.`,
+  },
   reminders: {
     title: 'Recordatorios',
+    entryHint: 'SOAT, tecnomecánica, aceite, llantas y más',
     channel: 'Mantenimiento y documentos',
     permissionTitle: 'Activa los avisos',
     permissionBody:

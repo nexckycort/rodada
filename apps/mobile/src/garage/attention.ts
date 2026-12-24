@@ -11,7 +11,7 @@ export type AttentionItem =
 
 export type Attention = {
   readonly items: readonly AttentionItem[]
-  readonly tone: 'ok' | 'warning' | 'expired'
+  readonly tone: 'unknown' | 'ok' | 'warning' | 'expired'
 }
 
 export const bikeAttention = (
@@ -41,8 +41,23 @@ export const bikeAttention = (
     .map((kind) => ({ type: 'missing' as const, kind }))
   return {
     items: [...urgent, ...soon, ...missing],
-    tone: urgent.length > 0 ? 'expired' : soon.length > 0 ? 'warning' : 'ok',
+    tone: toneOf({
+      urgent: urgent.length > 0,
+      soon: soon.length > 0,
+      unknown:
+        missing.length > 0 || care.every((item) => item.status === 'unknown'),
+    }),
   }
+}
+
+const toneOf = (found: {
+  readonly urgent: boolean
+  readonly soon: boolean
+  readonly unknown: boolean
+}) => {
+  if (found.urgent) return 'expired'
+  if (found.soon) return 'warning'
+  return found.unknown ? 'unknown' : 'ok'
 }
 
 export const nextCare = (

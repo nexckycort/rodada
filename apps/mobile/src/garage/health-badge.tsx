@@ -6,6 +6,7 @@ import type { Garage } from './records'
 import { StatusBadge } from './status-badge'
 
 const LABELS = {
+  unknown: strings.home.healthUnknown,
   ok: strings.home.healthOk,
   warning: strings.home.healthWarning,
   expired: strings.home.healthExpired,

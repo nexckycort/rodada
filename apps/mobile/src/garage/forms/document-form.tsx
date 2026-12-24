@@ -8,7 +8,7 @@ import { TextField } from '../../components/ui/text-field'
 import { font } from '../../components/ui/tokens'
 import { strings } from '../../i18n/strings'
 import { createStyles } from '../../theme/use-theme'
-import { addMonths, dayAt, isoDay } from '../days'
+import { dayAt, isoDay } from '../days'
 import { DOCUMENT_KINDS, type DocumentKind, documentKind } from '../documents'
 import { documentIcon } from '../icons'
 import { documentLabel } from '../labels'
@@ -32,7 +32,7 @@ export function DocumentForm({ bike, garage, entryId, kind }: FormTarget) {
   )
   const [name, setName] = useState(saved?.name ?? '')
   const [expiresOn, setExpiresOn] = useState(() =>
-    saved ? dayAt(saved.expiresOn, 12) : addMonths(new Date(), 12)
+    saved ? dayAt(saved.expiresOn, 12) : null
   )
   const [cost, setCost] = useState(() => editable(saved?.cost?.amount))
   const [note, setNote] = useState(saved?.note ?? '')
@@ -41,6 +41,10 @@ export function DocumentForm({ bike, garage, entryId, kind }: FormTarget) {
   const build = () => {
     if (chosen === 'other' && name.trim() === '') {
       Alert.alert(strings.garage.documents.needsName)
+      return null
+    }
+    if (expiresOn === null) {
+      Alert.alert(strings.garage.documents.needsDate)
       return null
     }
     return {

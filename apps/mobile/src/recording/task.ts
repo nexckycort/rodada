@@ -6,6 +6,7 @@ import { emitSamples } from './bus'
 import { RECORDING_TASK, stopLocationUpdates } from './location'
 import { mergePending, RETRY_DELAYS_MS, withRetry } from './retry'
 import { toSamples } from './samples'
+import { watchRecording } from './watchdog'
 
 const unsaved: { samples: readonly GpsSample[] } = { samples: [] }
 
@@ -31,6 +32,7 @@ const persist = async (samples: readonly GpsSample[]) => {
     return
   }
   emitSamples(rideId, batch)
+  await watchRecording(batch).catch(() => undefined)
 }
 
 if (!TaskManager.isTaskDefined(RECORDING_TASK))

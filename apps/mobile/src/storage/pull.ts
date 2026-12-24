@@ -1,4 +1,4 @@
-import type { Bike, GarageData, Ride, RideVersion } from '@rodada/contracts'
+import type { Bike, Ride, RideVersion, Stop } from '@rodada/contracts'
 import { decodeSamples } from '@rodada/core'
 import { File } from 'expo-file-system'
 import type { SQLiteDatabase } from 'expo-sqlite'
@@ -7,6 +7,7 @@ import { upsertBike } from './bikes'
 import { getDb, withWriteTxn } from './db'
 import { deletePhoto, photosDir } from './files'
 import { insertSamples } from './queries'
+import type { GarageRecord } from './rows'
 
 type Table = 'bikes' | 'rides' | 'garage_entries'
 
@@ -16,21 +17,52 @@ const hasLocalEdits = async (db: SQLiteDatabase, table: Table, id: string) =>
     id
   )) !== null
 
-export const importBike = (bike: Bike) =>
+const hasNewer = async (
+  db: SQLiteDatabase,
+  table: Table,
+  id: string,
+  editedAt: number
+) =>
+  (await db.getFirstAsync(
+    `SELECT 1 FROM ${table} WHERE id = ? AND deleted_at IS NULL AND updated_at >= ?`,
+    id,
+    editedAt
+  )) !== null
+
+export type Origin = 'server' | 'backup'
+
+const keepsLocal = (
+  db: SQLiteDatabase,
+  table: Table,
+  id: string,
+  editedAt: number,
+  origin: Origin
+) =>
+  origin === 'server'
+    ? hasLocalEdits(db, table, id)
+    : hasNewer(db, table, id, editedAt)
+
+export const importBike = (
+  bike: Bike,
+  editedAt = Date.now(),
+  origin: Origin = 'server'
+) =>
   withWriteTxn(async (txn) => {
-    if (await hasLocalEdits(txn, 'bikes', bike.id)) return
+    if (await keepsLocal(txn, 'bikes', bike.id, editedAt, origin)) return false
     const now = Date.now()
-    await upsertBike(txn, bike, now, now)
+    await upsertBike(txn, bike, now, origin === 'server' ? now : null)
+    return true
   })
 
-export const importGarageEntry = (entry: {
-  readonly id: string
-  readonly bikeId: string
-  readonly editedAt: number
-  readonly data: GarageData
-}) =>
+export const importGarageEntry = (
+  entry: GarageRecord,
+  origin: Origin = 'server'
+) =>
   withWriteTxn(async (txn) => {
-    if (await hasLocalEdits(txn, 'garage_entries', entry.id)) return
+    if (
+      await keepsLocal(txn, 'garage_entries', entry.id, entry.editedAt, origin)
+    )
+      return false
     await txn.runAsync(
       `INSERT OR REPLACE INTO garage_entries (id, bike_id, data_json, updated_at, synced_at)
        VALUES (?, ?, ?, ?, ?)`,
@@ -38,8 +70,9 @@ export const importGarageEntry = (entry: {
       entry.bikeId,
       JSON.stringify(entry.data),
       entry.editedAt,
-      entry.editedAt
+      origin === 'server' ? entry.editedAt : null
     )
+    return true
   })
 
 export const forgetRemote = async (
@@ -93,9 +126,14 @@ export const rideState = async (
   return row.updated_at === version.editedAt ? 'current' : 'outdated'
 }
 
-export const importRide = (ride: Ride) =>
+export type RestoredRide = Omit<Ride, 'updatedAt' | 'stops'> & {
+  readonly stops: readonly Omit<Stop, 'photos'>[]
+}
+
+export const importRide = (ride: RestoredRide, origin: Origin = 'server') =>
   withWriteTxn(async (txn) => {
-    if (await hasLocalEdits(txn, 'rides', ride.id)) return
+    if (await keepsLocal(txn, 'rides', ride.id, ride.editedAt, origin))
+      return false
     const samples = decodeSamples(ride.track)
     await clearRide(txn, ride.id)
     await txn.runAsync(
@@ -113,7 +151,7 @@ export const importRide = (ride: Ride) =>
       JSON.stringify(previewTrack(samples, ride.crop)),
       ride.stats.distanceM / 1000,
       ride.editedAt,
-      ride.editedAt
+      origin === 'server' ? ride.editedAt : null
     )
     await insertSamples(txn, ride.id, samples)
     await ride.pauses.reduce(
@@ -154,6 +192,7 @@ export const importRide = (ride: Ride) =>
         }),
       Promise.resolve()
     )
+    return true
   })
 
 export const photoChanges = async (rideId: string, version: RideVersion) => {
@@ -177,18 +216,19 @@ export const photoChanges = async (rideId: string, version: RideVersion) => {
 
 export const importPhoto = async (
   photo: { readonly id: string; readonly stopId: string },
-  bytes: Uint8Array,
-  remoteUrl: string
+  write: (file: File) => Promise<void>,
+  remoteUrl: string | null
 ) => {
   const file = new File(photosDir(), `${photo.id}.jpg`)
-  await file.write(bytes)
+  await write(file)
   await withWriteTxn((txn) =>
     txn.runAsync(
-      'INSERT OR REPLACE INTO stop_photos (id, stop_id, uri, remote_url, synced, created_at) VALUES (?, ?, ?, ?, 1, ?)',
+      'INSERT OR REPLACE INTO stop_photos (id, stop_id, uri, remote_url, synced, created_at) VALUES (?, ?, ?, ?, ?, ?)',
       photo.id,
       photo.stopId,
       file.uri,
       remoteUrl,
+      remoteUrl === null ? 0 : 1,
       Date.now()
     )
   )

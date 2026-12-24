@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import { setKv } from '../storage/db'
+import { SYNC_USER_KEY } from '../storage/sync'
 import { authClient } from './auth-client'
 import { type AuthErrorKey, type AuthFailure, authErrorKey } from './errors'
 
@@ -30,6 +32,24 @@ export const signUp = (input: {
   password: string
   name: string
 }) => settle(authClient.signUp.email(input))
+
+export const requestPasswordCode = (email: string) =>
+  settle(authClient.emailOtp.requestPasswordReset({ email }))
+
+export const resetPassword = async (input: {
+  email: string
+  otp: string
+  password: string
+}) => {
+  await settle(authClient.emailOtp.resetPassword(input))
+  await signIn({ email: input.email, password: input.password })
+}
+
+export const deleteAccount = async (password: string) => {
+  await settle(authClient.deleteUser({ password }))
+  await setKv(SYNC_USER_KEY, null)
+  await expireSession()
+}
 
 export const signOut = async () => {
   await authClient.signOut().catch(() => null)

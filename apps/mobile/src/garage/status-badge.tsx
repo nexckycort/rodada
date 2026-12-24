@@ -3,9 +3,14 @@ import { Text, View } from 'react-native'
 import { font, radius, space } from '../components/ui/tokens'
 import { createStyles, useColors } from '../theme/use-theme'
 
-export type BadgeTone = 'ok' | 'warning' | 'expired'
+export type BadgeTone = 'unknown' | 'ok' | 'warning' | 'expired'
 
 const ICONS: Record<BadgeTone, SymbolViewProps['name']> = {
+  unknown: {
+    ios: 'questionmark',
+    android: 'question_mark',
+    web: 'question_mark',
+  },
   ok: { ios: 'checkmark', android: 'check', web: 'check' },
   warning: { ios: 'clock', android: 'schedule', web: 'schedule' },
   expired: {
@@ -35,6 +40,7 @@ export function StatusBadge({
 export const useToneColor = (tone: BadgeTone) => {
   const colors = useColors()
   return {
+    unknown: colors.mutedForeground,
     ok: colors.success,
     warning: colors.warning,
     expired: colors.destructive,

@@ -12,6 +12,18 @@ export const haversineM = (a: LatLon, b: LatLon) => {
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
+export const hideEnds = <Point extends LatLon>(
+  points: readonly Point[],
+  radiusM: number
+): readonly Point[] => {
+  const start = points[0]
+  const end = points.at(-1)
+  if (start === undefined || end === undefined) return []
+  const from = points.findIndex((point) => haversineM(start, point) > radiusM)
+  const to = points.findLastIndex((point) => haversineM(end, point) > radiusM)
+  return from === -1 || to < from ? [] : points.slice(from, to + 1)
+}
+
 export const simplify = (points: readonly LatLon[], toleranceM: number) => {
   const first = points[0]
   if (first === undefined || points.length < 3) {

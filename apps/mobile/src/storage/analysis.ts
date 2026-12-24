@@ -1,5 +1,6 @@
 import {
   analyzeRide,
+  cropSamples,
   dropStaleStart,
   type GpsSample,
   type PauseInterval,
@@ -148,12 +149,15 @@ export const buildGpx = async (
     loadStoredStops(db, rideId),
   ])
   const name = ride.title ?? 'Rodada'
+  const crop = cropFromRow(ride)
   return {
     name,
     gpx: toGpx({
       name,
-      samples: dropStaleStart(samples),
-      stops: rows.map((row) => stopFromRow(row, [])),
+      samples: dropStaleStart(crop ? cropSamples(samples, crop) : samples),
+      stops: rows
+        .map((row) => stopFromRow(row, []))
+        .filter((stop) => insideCrop(stop, crop)),
     }),
   }
 }
