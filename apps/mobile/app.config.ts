@@ -71,6 +71,14 @@ const config: ExpoConfig = {
     ],
     'expo-sqlite',
     'expo-secure-store',
+    '@react-native-community/datetimepicker',
+    [
+      'expo-notifications',
+      {
+        icon: './assets/adaptive-icon-monochrome.png',
+        color: themes.light.primary,
+      },
+    ],
     '@maplibre/maplibre-react-native',
     'expo-maps',
     [

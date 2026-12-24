@@ -2,10 +2,9 @@ import { BikeScreen } from '../../bike/bike-screen'
 import { useBikes } from '../../bike/queries'
 import { VehicleScreen } from '../../vehicle/vehicle-screen'
 
-function VehicleTab() {
+export default function VehicleTab() {
   const { data } = useBikes()
-  if (data === undefined || data.length === 0) return <BikeScreen />
-  return <VehicleScreen bikes={data} />
+  const bike = data?.[0]
+  if (data === undefined || bike === undefined) return <BikeScreen />
+  return <VehicleScreen bike={bike} bikes={data} />
 }
-
-export default VehicleTab

@@ -1,5 +1,6 @@
 import type { GpsSample } from '@rodada/core'
 import type { SQLiteDatabase } from 'expo-sqlite'
+import { photoFile } from './files'
 import {
   type PauseRow,
   type PhotoRow,
@@ -68,7 +69,11 @@ export const loadStops = async (db: SQLiteDatabase, rideId: string) => {
   return stops.map((row) =>
     stopFromRow(
       row,
-      photos.filter((photo) => photo.stop_id === row.id).map(photoFromRow)
+      photos
+        .filter((photo) => photo.stop_id === row.id)
+        .map((photo) =>
+          photoFromRow({ ...photo, uri: photoFile(photo.uri).uri })
+        )
     )
   )
 }

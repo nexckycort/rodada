@@ -1,9 +1,9 @@
 import type { Stop } from '@rodada/core'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
-import { SymbolView } from 'expo-symbols'
 import { Alert, FlatList, Pressable, View } from 'react-native'
 import { Button, ButtonIcon, ButtonText } from '../components/ui/button'
+import { Icon } from '../components/ui/icon'
 import { radius, space } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { createStyles, useColors } from '../theme/use-theme'
@@ -65,7 +65,7 @@ export function PhotoStrip({ stop }: { stop: Stop }) {
                 onPress={() => removePhoto.mutate(item.id)}
                 style={styles.remove}
               >
-                <SymbolView
+                <Icon
                   name={{ ios: 'xmark', android: 'close', web: 'close' }}
                   size={14}
                   tintColor={colors.foreground}

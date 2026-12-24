@@ -15,5 +15,10 @@ export const PhotosHandlers = HttpApiBuilder.group(Api, 'photos', (handlers) =>
       .handle('get', ({ params }) =>
         CurrentUser.use((current) => photos.get(current.userId, params.photoId))
       )
+      .handle('remove', ({ params }) =>
+        CurrentUser.use((current) =>
+          photos.remove(current.userId, params.photoId)
+        )
+      )
   })
 )

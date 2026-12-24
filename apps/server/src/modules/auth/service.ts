@@ -1,12 +1,16 @@
 import { expo } from '@better-auth/expo'
 import { Unauthorized } from '@rodada/contracts'
 import { betterAuth } from 'better-auth'
-import { bearer } from 'better-auth/plugins'
+import { bearer, emailOTP } from 'better-auth/plugins'
 import { Context, Data, Duration, Effect, Layer, Redacted } from 'effect'
 import { Pool } from 'pg'
 import { env } from '../../config/env.ts'
+import { PhotoStore } from '../photos/store.ts'
+import { Mailer } from './mailer.ts'
 
 const SESSION_TTL = Duration.days(180)
+
+const CODE_TTL = Duration.minutes(10)
 
 export const APP_SCHEME = 'rodada://'
 
@@ -18,6 +22,8 @@ export class Auth extends Context.Service<Auth>()(
   '@rodada/server/modules/auth/Auth',
   {
     make: Effect.gen(function* () {
+      const photos = yield* PhotoStore
+      const mailer = yield* Mailer
       const pool = yield* Effect.acquireRelease(
         Effect.map(
           env.databaseUrl,
@@ -38,11 +44,35 @@ export class Auth extends Context.Service<Auth>()(
             verify: ({ hash, password }) => Bun.password.verify(password, hash),
           },
         },
+        user: {
+          deleteUser: {
+            enabled: true,
+            beforeDelete: async (user) => {
+              const stored = await pool.query<{ id: string }>(
+                'SELECT id FROM stop_photos WHERE user_id = $1',
+                [user.id]
+              )
+              await Effect.runPromise(
+                photos.remove(stored.rows.map((photo) => photo.id))
+              )
+            },
+          },
+        },
         session: {
           expiresIn: Duration.toSeconds(SESSION_TTL),
           updateAge: Duration.toSeconds(Duration.days(1)),
         },
-        plugins: [bearer(), expo()],
+        plugins: [
+          bearer(),
+          expo(),
+          emailOTP({
+            expiresIn: Duration.toSeconds(CODE_TTL),
+            allowedAttempts: 5,
+            storeOTP: 'hashed',
+            sendVerificationOTP: ({ email, otp }) =>
+              Effect.runPromise(mailer.sendCode(email, otp)),
+          }),
+        ],
       })
 
       return {

@@ -77,6 +77,9 @@ describe('PUT /api/rides/:id', () => {
           kmPerLiter: null,
           fuelPricePerLiter: null,
           fuelUnit: 'gallon',
+          plate: null,
+          year: null,
+          tankLiters: null,
         },
         rider.token
       )

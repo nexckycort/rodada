@@ -1,8 +1,15 @@
 import type { Bike } from '@rodada/core'
-import type { UnsyncedBike, UnsyncedPhoto, UnsyncedRide } from '../storage/sync'
+import type { GarageRecord } from '../storage/rows'
+import type {
+  UnsyncedBike,
+  UnsyncedEntry,
+  UnsyncedPhoto,
+  UnsyncedRide,
+} from '../storage/sync'
 import type { ErrorKind } from './errors'
 
 export type SyncTask =
+  | { readonly kind: 'pull' }
   | {
       readonly kind: 'putBike'
       readonly bike: Bike
@@ -33,12 +40,21 @@ export type SyncTask =
       readonly id: string
       readonly updatedAt: number
     }
+  | { readonly kind: 'putEntry'; readonly entry: GarageRecord }
+  | {
+      readonly kind: 'deleteEntry'
+      readonly id: string
+      readonly updatedAt: number
+    }
+  | { readonly kind: 'deletePhoto'; readonly id: string }
   | { readonly kind: 'uploadPhoto'; readonly photo: UnsyncedPhoto }
 
 export type SyncBacklog = {
   readonly bikes: readonly UnsyncedBike[]
   readonly rides: readonly UnsyncedRide[]
   readonly photos: readonly UnsyncedPhoto[]
+  readonly garage: readonly UnsyncedEntry[]
+  readonly deletedPhotos: readonly string[]
 }
 
 export const planSync = (backlog: SyncBacklog): SyncTask[] => {
@@ -49,7 +65,12 @@ export const planSync = (backlog: SyncBacklog): SyncTask[] => {
   )
   return [
     ...backlog.bikes.map(bikeTask),
+    ...backlog.garage.map(entryTask),
     ...backlog.rides.map(rideTask),
+    ...backlog.deletedPhotos.map((id) => ({
+      kind: 'deletePhoto' as const,
+      id,
+    })),
     ...backlog.photos
       .filter((photo) => !deletedRides.has(photo.rideId))
       .map((photo) => ({ kind: 'uploadPhoto' as const, photo })),
@@ -59,7 +80,8 @@ export const planSync = (backlog: SyncBacklog): SyncTask[] => {
 export const pendingCounts = (backlog: SyncBacklog) => ({
   bikes: backlog.bikes.length,
   rides: backlog.rides.length,
-  photos: backlog.photos.length,
+  photos: backlog.photos.length + backlog.deletedPhotos.length,
+  garage: backlog.garage.length,
 })
 
 export type SyncResult = 'done' | 'offline' | 'unauthorized' | 'failed'
@@ -103,8 +125,15 @@ export const foldOutcome = (
 export const runResult = (state: RunState): SyncResult =>
   state.stopped ?? (state.failures > 0 ? 'failed' : 'done')
 
+const BELONGS_ELSEWHERE = new Set<SyncTask['kind']>([
+  'uploadPhoto',
+  'putBike',
+  'putRide',
+  'putEntry',
+])
+
 const isHarmless = (task: SyncTask, outcome: ErrorKind) =>
-  outcome === 'missing' && task.kind === 'uploadPhoto'
+  outcome === 'missing' && BELONGS_ELSEWHERE.has(task.kind)
 
 const bikeTask = (entry: UnsyncedBike): SyncTask => {
   if (entry.deletedAt === null)
@@ -115,6 +144,11 @@ const bikeTask = (entry: UnsyncedBike): SyncTask => {
     updatedAt: entry.updatedAt,
   }
 }
+
+const entryTask = ({ entry, deletedAt }: UnsyncedEntry): SyncTask =>
+  deletedAt === null
+    ? { kind: 'putEntry', entry }
+    : { kind: 'deleteEntry', id: entry.id, updatedAt: entry.editedAt }
 
 const rideTask = (ride: UnsyncedRide): SyncTask => {
   if (ride.deletedAt === null)

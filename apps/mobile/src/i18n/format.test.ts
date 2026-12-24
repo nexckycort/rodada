@@ -7,6 +7,7 @@ import {
   formatDuration,
   formatMoney,
   formatSpeed,
+  parseAmount,
   parseDecimal,
 } from './format'
 
@@ -89,5 +90,22 @@ describe('defaultFuelUnit', () => {
     expect(defaultFuelUnit('CO')).toBe('gallon')
     expect(defaultFuelUnit('MX')).toBe('liter')
     expect(defaultFuelUnit(null)).toBe('liter')
+  })
+})
+
+describe('parseAmount', () => {
+  test('reads thousands the way people type them', () => {
+    expect(parseAmount('80.000')).toBe(80_000)
+    expect(parseAmount('1.250.000')).toBe(1_250_000)
+    expect(parseAmount('80,000')).toBe(80_000)
+    expect(parseAmount('$ 80000')).toBe(80_000)
+  })
+  test('keeps decimals', () => {
+    expect(parseAmount('12,5')).toBe(12.5)
+    expect(parseAmount('1.234,56')).toBe(1234.56)
+    expect(parseAmount('1,234.56')).toBe(1234.56)
+  })
+  test('has no value for empty text', () => {
+    expect(parseAmount('')).toBeNull()
   })
 })

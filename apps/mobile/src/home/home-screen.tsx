@@ -1,53 +1,48 @@
+import type { Bike } from '@rodada/core'
 import { useRouter } from 'expo-router'
-import { SymbolView, type SymbolViewProps } from 'expo-symbols'
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native'
+import type { SymbolViewProps } from 'expo-symbols'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSession } from '../auth/session'
 import { BikeHeroImage } from '../bike/bike-hero-image'
-import { useActiveBike, useBikes } from '../bike/queries'
+import { useActiveBike } from '../bike/queries'
 import { Button, ButtonText } from '../components/ui/button'
+import { Icon } from '../components/ui/icon'
+import { Section, SectionHeader } from '../components/ui/section'
 import { Skeleton } from '../components/ui/skeleton'
 import { font, MIN_TOUCH, radius, space } from '../components/ui/tokens'
 import { Wordmark } from '../components/ui/wordmark'
-import { formatNumber } from '../i18n/format'
-import { locale, strings } from '../i18n/strings'
+import { AttentionList } from '../garage/attention-list'
+import { kmText } from '../garage/due-text'
+import { HealthBadge } from '../garage/health-badge'
+import { COST_ICON, FUEL_ICON, serviceIcon } from '../garage/icons'
+import { useGarage } from '../garage/queries'
+import { strings } from '../i18n/strings'
 import { hasBackend } from '../lib/backend'
-import { HealthChip } from '../papers/health-chip'
-import { daysUntil } from '../papers/legal-status'
-import { useBikeDocuments, useBikeFinesSummary } from '../papers/queries'
-import { useToday } from '../papers/use-today'
 import { createStyles, useColors } from '../theme/use-theme'
 
 export function HomeScreen() {
   const styles = useStyles()
-  const { isPending } = useBikes()
   const active = useActiveBike()
   const insets = useSafeAreaInsets()
   return (
     <ScrollView
       style={styles.screen}
-      contentInsetAdjustmentBehavior='automatic'
       contentContainerStyle={[
         styles.scroll,
-        { paddingTop: (Platform.OS === 'android' ? insets.top : 0) + space.sm },
+        { paddingTop: insets.top + space.sm },
       ]}
       showsVerticalScrollIndicator={false}
     >
       <Greeting />
-      {isPending ? (
+      {active.isPending ? (
         <View style={styles.content}>
           <Skeleton height={220} rounded='lg' />
           <Skeleton height={72} rounded='lg' />
           <Skeleton height={160} rounded='lg' />
         </View>
       ) : active.data ? (
-        <BikeHero
-          bikeId={active.data.id}
-          name={
-            [active.data.brand, active.data.model].filter(Boolean).join(' ') ||
-            active.data.name
-          }
-        />
+        <BikeSummary bike={active.data} />
       ) : (
         <AddBikePrompt />
       )}
@@ -67,11 +62,11 @@ function Greeting() {
         <View style={styles.headerActions}>
           <Pressable
             accessibilityRole='button'
-            accessibilityLabel={strings.vehicle.reminders.title}
+            accessibilityLabel={strings.garage.reminders.title}
             onPress={() => push('/reminders')}
             style={styles.headerButton}
           >
-            <SymbolView
+            <Icon
               name={{
                 ios: 'bell',
                 android: 'notifications_none',
@@ -107,76 +102,71 @@ function Greeting() {
   )
 }
 
-function BikeHero({ bikeId, name }: { bikeId: string; name: string }) {
+function BikeSummary({ bike }: { bike: Bike }) {
   const styles = useStyles()
+  const { push } = useRouter()
+  const garage = useGarage(bike.id)
   return (
     <View style={styles.content}>
-      <View style={styles.hero}>
+      <Pressable
+        accessibilityRole='button'
+        accessibilityLabel={bike.name}
+        onPress={() => push('/(tabs)/bike')}
+        style={styles.hero}
+      >
         <BikeHeroImage style={styles.heroImage} />
         <View style={styles.heroFooter}>
           <View style={styles.heroIdentity}>
-            <Text style={styles.bikeName}>{name}</Text>
-            {hasBackend ? <BikePlate bikeId={bikeId} /> : null}
+            <Text numberOfLines={1} style={styles.bikeName}>
+              {[bike.brand, bike.model].filter(Boolean).join(' ') || bike.name}
+            </Text>
+            <Text style={styles.bikeMeta}>
+              {[bike.plate, kmText(bike.odometerKm)]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
           </View>
-          {hasBackend ? <HealthChip bikeId={bikeId} /> : null}
+          {garage.data ? (
+            <HealthBadge bike={bike} garage={garage.data} />
+          ) : null}
         </View>
-      </View>
-      <QuickActions />
-      {hasBackend ? <VehicleState bikeId={bikeId} /> : null}
+      </Pressable>
+      <QuickActions bikeId={bike.id} />
+      <Section>
+        <SectionHeader title={strings.garage.next} />
+        {garage.data ? (
+          <AttentionList bike={bike} garage={garage.data} limit={3} />
+        ) : (
+          <Skeleton height={160} rounded='lg' />
+        )}
+      </Section>
     </View>
   )
 }
 
-function BikePlate({ bikeId }: { bikeId: string }) {
+function QuickActions({ bikeId }: { bikeId: string }) {
   const styles = useStyles()
-  const documents = useBikeDocuments(bikeId)
-  if (documents.isPending)
-    return <Skeleton height={20} width={72} rounded='md' />
-  return documents.data?.plate ? (
-    <Text style={styles.plate}>{documents.data.plate}</Text>
-  ) : null
-}
-
-function QuickActions() {
-  const styles = useStyles()
-  const colors = useColors()
   const { push } = useRouter()
   return (
     <View style={styles.actions}>
-      <Pressable
-        accessibilityRole='button'
-        accessibilityLabel={strings.home.actions.ride}
-        android_ripple={{ color: colors.pressed }}
-        onPress={() => push('/record')}
-        style={[styles.action, styles.actionPrimary]}
-      >
-        <SymbolView
-          name={{ ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' }}
-          size={22}
-          tintColor={colors.primaryForeground}
-        />
-        <Text style={[styles.actionLabel, styles.actionLabelPrimary]}>
-          {strings.home.actions.ride}
-        </Text>
-      </Pressable>
       <ActionButton
-        icon={{ ios: 'map', android: 'map', web: 'map' }}
-        label={strings.home.actions.routes}
-        onPress={() => push('/(tabs)/history')}
+        icon={FUEL_ICON}
+        label={strings.home.actions.fuel}
+        onPress={() => push({ pathname: '/garage/fuel', params: { bikeId } })}
       />
       <ActionButton
-        icon={{
-          ios: 'clock.arrow.circlepath',
-          android: 'history',
-          web: 'history',
-        }}
-        label={strings.home.actions.history}
-        onPress={() => push('/(tabs)/history')}
+        icon={serviceIcon('general-inspection')}
+        label={strings.home.actions.service}
+        onPress={() =>
+          push({ pathname: '/garage/service', params: { bikeId } })
+        }
       />
       <ActionButton
-        icon={{ ios: 'wrench.and.screwdriver', android: 'build', web: 'build' }}
-        label={strings.home.actions.maintenance}
-        onPress={() => push('/maintenance')}
+        icon={COST_ICON}
+        label={strings.home.actions.expense}
+        onPress={() =>
+          push({ pathname: '/garage/expense', params: { bikeId } })
+        }
       />
     </View>
   )
@@ -201,125 +191,9 @@ function ActionButton({
       onPress={onPress}
       style={styles.action}
     >
-      <SymbolView name={icon} size={22} tintColor={colors.foreground} />
+      <Icon name={icon} size={22} tintColor={colors.foreground} />
       <Text style={styles.actionLabel}>{label}</Text>
     </Pressable>
-  )
-}
-
-function VehicleState({ bikeId }: { bikeId: string }) {
-  const styles = useStyles()
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{strings.home.vehicleState}</Text>
-      <View style={styles.card}>
-        <DocumentStateRow bikeId={bikeId} document='soat' />
-        <DocumentStateRow bikeId={bikeId} document='inspection' />
-        <FinesStateRow bikeId={bikeId} />
-      </View>
-    </View>
-  )
-}
-
-function DocumentStateRow({
-  bikeId,
-  document,
-}: {
-  bikeId: string
-  document: 'soat' | 'inspection'
-}) {
-  const today = useToday()
-  const documents = useBikeDocuments(bikeId)
-  if (documents.isPending) return <Skeleton height={46} rounded='md' />
-  const expiresOn =
-    document === 'soat'
-      ? documents.data?.soatExpiresOn
-      : documents.data?.inspectionExpiresOn
-  const days = expiresOn ? daysUntil(expiresOn, today) : null
-  return (
-    <StateRow
-      icon={
-        document === 'soat'
-          ? {
-              ios: 'checkmark.shield',
-              android: 'verified_user',
-              web: 'verified_user',
-            }
-          : { ios: 'wrench.and.screwdriver', android: 'build', web: 'build' }
-      }
-      label={
-        document === 'soat' ? strings.papers.soat : strings.papers.inspection
-      }
-      detail={
-        days === null
-          ? strings.papers.statusNone
-          : days < 0
-            ? strings.papers.expired
-            : `${strings.papers.validIn} ${formatNumber(days, locale)} ${strings.papers.days}`
-      }
-      ok={days !== null && days >= 0}
-    />
-  )
-}
-
-function FinesStateRow({ bikeId }: { bikeId: string }) {
-  const fines = useBikeFinesSummary(bikeId)
-  if (fines.isPending) return <Skeleton height={46} rounded='md' />
-  const overdue = fines.data?.overdueCount ?? 0
-  return (
-    <StateRow
-      icon={{
-        ios: 'ticket',
-        android: 'confirmation_number',
-        web: 'confirmation_number',
-      }}
-      label={strings.papers.finesTitle}
-      detail={
-        fines.data?.checkedAt
-          ? overdue > 0
-            ? strings.home.finesOverdue
-            : strings.home.finesClean
-          : strings.papers.statusNone
-      }
-      ok={fines.data?.checkedAt != null && overdue === 0}
-    />
-  )
-}
-
-function StateRow({
-  icon,
-  label,
-  detail,
-  ok,
-}: {
-  icon: SymbolViewProps['name']
-  label: string
-  detail: string | null
-  ok: boolean
-}) {
-  const styles = useStyles()
-  const colors = useColors()
-  return (
-    <View style={styles.row}>
-      <View style={styles.rowIcon}>
-        <SymbolView name={icon} size={22} tintColor={colors.foreground} />
-      </View>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <View style={styles.rowEnd}>
-        {detail ? <Text style={styles.rowDetail}>{detail}</Text> : null}
-        {ok ? (
-          <SymbolView
-            name={{
-              ios: 'checkmark.circle.fill',
-              android: 'check_circle',
-              web: 'check_circle',
-            }}
-            size={20}
-            tintColor={colors.success}
-          />
-        ) : null}
-      </View>
-    </View>
   )
 }
 
@@ -331,7 +205,7 @@ function AddBikePrompt() {
     <View style={styles.content}>
       <BikeHeroImage style={styles.promptImage} />
       <View style={styles.empty}>
-        <SymbolView
+        <Icon
           name={{
             ios: 'motorcycle',
             android: 'two_wheeler',
@@ -342,7 +216,11 @@ function AddBikePrompt() {
         />
         <Text style={styles.emptyTitle}>{strings.home.noBikeTitle}</Text>
         <Text style={styles.emptyHint}>{strings.home.noBikeHint}</Text>
-        <Button onPress={() => push('/(tabs)/bike')}>
+        <Button
+          onPress={() =>
+            push({ pathname: '/bike/[id]', params: { id: 'new' } })
+          }
+        >
           <ButtonText>{strings.home.addBike}</ButtonText>
         </Button>
       </View>
@@ -409,16 +287,8 @@ const useStyles = createStyles((colors) => ({
     boxShadow: `0 2px 5px ${colors.shadow}`,
   },
   heroIdentity: { flex: 1, alignItems: 'flex-start', gap: space.xs },
+  bikeMeta: { ...font.label, color: colors.mutedForeground },
   bikeName: { ...font.heading, color: colors.foreground },
-  plate: {
-    ...font.label,
-    color: colors.foreground,
-    backgroundColor: colors.muted,
-    paddingHorizontal: space.sm,
-    paddingVertical: 2,
-    borderRadius: radius.sm,
-    overflow: 'hidden',
-  },
   actions: { flexDirection: 'row', gap: space.sm },
   action: {
     flex: 1,
@@ -432,50 +302,7 @@ const useStyles = createStyles((colors) => ({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  actionPrimary: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
   actionLabel: { ...font.label, fontSize: 11, color: colors.foreground },
-  actionLabelPrimary: { color: colors.primaryForeground, fontWeight: '700' },
-  section: { gap: space.md },
-  sectionTitle: { ...font.heading, color: colors.foreground },
-  card: { gap: space.xs },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    minHeight: MIN_TOUCH,
-    paddingHorizontal: space.sm,
-    paddingVertical: space.xs,
-    backgroundColor: colors.card,
-    borderRadius: radius.md,
-    borderCurve: 'continuous',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  rowIcon: {
-    width: 32,
-    height: 32,
-    backgroundColor: colors.muted,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowLabel: { ...font.label, color: colors.foreground, flexShrink: 1 },
-  rowEnd: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    flexShrink: 1,
-    marginLeft: 'auto',
-  },
-  rowDetail: {
-    ...font.label,
-    fontWeight: '400',
-    fontSize: 11,
-    color: colors.mutedForeground,
-  },
   empty: {
     alignItems: 'center',
     gap: space.md,

@@ -5,25 +5,19 @@ import { Alert, View } from 'react-native'
 import { Button, ButtonIcon, ButtonText } from '../../components/ui/button'
 import { space } from '../../components/ui/tokens'
 import { strings } from '../../i18n/strings'
+import { fileName } from '../../share/file-name'
 import { buildGpx } from '../../storage/analysis'
 import { createStyles } from '../../theme/use-theme'
 import { useDeleteRide } from '../queries'
 
-const fileNameOf = (title: string) =>
-  title
-    .replace(/[^\w\s.-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .toLowerCase() || 'rodada'
-
 const shareGpx = async (rideId: string) => {
   const found = await buildGpx(rideId)
   if (found === null) return
-  const file = new File(Paths.cache, `${fileNameOf(found.name)}.gpx`)
+  const file = new File(Paths.cache, `${fileName(found.name)}.gpx`)
   await file.write(found.gpx)
   await Sharing.shareAsync(file.uri, {
     mimeType: 'application/gpx+xml',
-    dialogTitle: strings.rides.summary.export,
+    dialogTitle: strings.rides.share.exportGpx,
   })
 }
 

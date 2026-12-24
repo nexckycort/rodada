@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { TextField } from '../components/ui/text-field'
 import { strings } from '../i18n/strings'
-import { AuthForm } from './auth-form'
+import { AuthForm, AuthLink } from './auth-form'
 import { signUp } from './session'
 
 export function SignUpScreen() {
@@ -14,8 +14,9 @@ export function SignUpScreen() {
       submit={() =>
         signUp({ name: name.trim(), email: email.trim(), password })
       }
-      switchLabel={strings.account.haveAccount}
-      switchTo='/account/sign-in'
+      footer={
+        <AuthLink label={strings.account.haveAccount} to='/account/sign-in' />
+      }
     >
       <TextField
         label={strings.account.displayName}

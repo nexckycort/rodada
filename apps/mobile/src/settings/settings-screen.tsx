@@ -1,10 +1,11 @@
 import Constants from 'expo-constants'
-import { router } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
+import { type Href, router } from 'expo-router'
+import type { SymbolViewProps } from 'expo-symbols'
 import { type ReactNode, useState } from 'react'
 import { Linking, Platform, Pressable, Switch, Text, View } from 'react-native'
 import { useSession } from '../auth/session'
 import { Card, CardTitle } from '../components/ui/card'
+import { Icon } from '../components/ui/icon'
 import { ScrollScreen } from '../components/ui/screen'
 import { Segmented } from '../components/ui/segmented'
 import { SymbolTile } from '../components/ui/symbol-tile'
@@ -59,7 +60,7 @@ export function SettingsScreen() {
               {user?.email ?? strings.account.settingsEntry}
             </Text>
           </View>
-          <SymbolView
+          <Icon
             name={{
               ios: 'chevron.right',
               android: 'chevron_right',
@@ -70,35 +71,32 @@ export function SettingsScreen() {
           />
         </Pressable>
       ) : null}
-      <Pressable
-        accessibilityRole='button'
-        accessibilityLabel={strings.vehicle.vehicles.title}
-        onPress={() => router.push('/(tabs)/bike')}
-        style={styles.account}
-      >
-        <SymbolTile
-          name={{
-            ios: 'motorcycle',
-            android: 'two_wheeler',
-            web: 'two_wheeler',
-          }}
-        />
-        <View style={styles.accountText}>
-          <Text style={styles.accountTitle}>
-            {strings.vehicle.vehicles.title}
-          </Text>
-          <Text style={styles.hint}>{strings.vehicle.vehicles.hint}</Text>
-        </View>
-        <SymbolView
-          name={{
-            ios: 'chevron.right',
-            android: 'chevron_right',
-            web: 'chevron_right',
-          }}
-          size={18}
-          tintColor={colors.mutedForeground}
-        />
-      </Pressable>
+      <LinkCard
+        icon={{ ios: 'motorcycle', android: 'two_wheeler', web: 'two_wheeler' }}
+        title={strings.vehicle.vehicles.title}
+        hint={strings.vehicle.vehicles.hint}
+        to='/(tabs)/bike'
+      />
+      <LinkCard
+        icon={{
+          ios: 'bell.badge',
+          android: 'notifications',
+          web: 'notifications',
+        }}
+        title={strings.garage.reminders.title}
+        hint={strings.garage.reminders.entryHint}
+        to='/reminders'
+      />
+      <LinkCard
+        icon={{
+          ios: 'externaldrive',
+          android: 'save',
+          web: 'save',
+        }}
+        title={strings.backup.title}
+        hint={strings.backup.entryHint}
+        to='/backup'
+      />
       <Card>
         <Setting label={strings.settings.units}>
           <Segmented
@@ -137,12 +135,12 @@ export function SettingsScreen() {
         </View>
         <Pressable
           accessibilityRole='button'
-          accessibilityLabel={strings.vehicle.reminders.title}
+          accessibilityLabel={strings.garage.reminders.title}
           onPress={() => router.push('/reminders')}
           style={styles.switchRow}
         >
-          <Text style={styles.label}>{strings.vehicle.reminders.title}</Text>
-          <SymbolView
+          <Text style={styles.label}>{strings.garage.reminders.title}</Text>
+          <Icon
             name={{
               ios: 'chevron.right',
               android: 'chevron_right',
@@ -185,7 +183,7 @@ export function SettingsScreen() {
           style={styles.switchRow}
         >
           <Text style={styles.label}>{strings.settings.privacy}</Text>
-          <SymbolView
+          <Icon
             name={{
               ios: 'arrow.up.right',
               android: 'open_in_new',
@@ -197,6 +195,45 @@ export function SettingsScreen() {
         </Pressable>
       </Card>
     </ScrollScreen>
+  )
+}
+
+function LinkCard({
+  icon,
+  title,
+  hint,
+  to,
+}: {
+  icon: SymbolViewProps['name']
+  title: string
+  hint: string
+  to: Href
+}) {
+  const styles = useStyles()
+  const colors = useColors()
+  return (
+    <Pressable
+      accessibilityRole='button'
+      accessibilityLabel={title}
+      onPress={() => router.push(to)}
+      android_ripple={{ color: colors.pressed }}
+      style={styles.account}
+    >
+      <SymbolTile name={icon} />
+      <View style={styles.accountText}>
+        <Text style={styles.accountTitle}>{title}</Text>
+        <Text style={styles.hint}>{hint}</Text>
+      </View>
+      <Icon
+        name={{
+          ios: 'chevron.right',
+          android: 'chevron_right',
+          web: 'chevron_right',
+        }}
+        size={18}
+        tintColor={colors.mutedForeground}
+      />
+    </Pressable>
   )
 }
 

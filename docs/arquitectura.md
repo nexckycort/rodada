@@ -80,15 +80,19 @@ sequenceDiagram
 
 ### Local (SQLite)
 
-| Tabla          | Contenido                                                                                                                                                         |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ride`         | id (UUID del cliente), estado (`recording` / `finished`), inicio/fin, recorte de inicio/fin, nombre, bike_id, estadísticas calculadas, `sync_state`, `updated_at` |
-| `ride_point`   | ride_id, seq, t, lat, lon, alt, precisión, velocidad, rumbo. Solo inserción                                                                                       |
-| `ride_segment` | ride_id, tipo (`moving` / `paused` / `gap`), seq inicial y final                                                                                                  |
-| `stop`         | id (UUID), ride_id, inicio, fin, lat/lon, lugar, tipo, gasto, moneda, nota; si es gasolina: cantidad, unidad (L/gal), total                                       |
-| `stop_photo`   | id (UUID), stop_id, ruta local, estado de subida                                                                                                                  |
-| `bike`         | id (UUID), marca, modelo, cc, odómetro, rendimiento, precio de gasolina                                                                                           |
-| `outbox`       | entidad, id, operación, intentos, último error                                                                                                                    |
+El esquema vive en `apps/mobile/src/storage/migrations.ts`.
+
+| Tabla            | Contenido                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rides`          | id (UUID del cliente), estado (`recording` / `finished`), inicio/fin, recorte, nombre, moto, estadísticas y vista previa ya calculadas     |
+| `ride_samples`   | Puntos GPS crudos. Solo inserción                                                                                                          |
+| `ride_pauses`    | Pausas manuales                                                                                                                            |
+| `ride_stops`     | Paradas con lugar, tipo, gasto, nota y gasolina                                                                                            |
+| `stop_photos`    | Fotos de las paradas y si ya se subieron                                                                                                   |
+| `bikes`          | Motos: placa, año, cilindraje, odómetro, tanque, rendimiento, precio de la gasolina                                                        |
+| `garage_entries` | Todo lo demás de la moto, como JSON validado con el contrato `GarageData`: servicios, gasolina, gastos, documentos y planes de recordatorio |
+| `deleted_photos` | Fotos borradas que el servidor aún tiene                                                                                                   |
+| `app_kv`         | Rodada activa, cursor de sincronización, última copia                                                                                      |
 
 ### Servidor (PostgreSQL + PostGIS)
 
@@ -100,6 +104,8 @@ sequenceDiagram
 | `ride_tracks`                                | Traza completa comprimida (para recalcular y exportar GPX)                                                    |
 | `ride_stops`                                 | id del cliente, ride_id, `geography(Point)`, tipo, lugar, gasto, datos de tanqueo                             |
 | `stop_photos`                                | id del cliente, stop_id, clave en PhotoStore, tamaño, tipo                                                    |
+| `garage_entries`                             | id del cliente, moto, tipo y datos de servicios, gasolina, gastos, documentos y planes                        |
+| `sync_changes`                               | Orden de los cambios de cada usuario; de ahí sale el cursor de `/api/sync/changes`                            |
 
 Todas las tablas de usuario llevan `user_id` (`text`, referencia a `"user"(id)`) y todas las escrituras son **upsert por id del cliente**.
 
@@ -140,10 +146,20 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 ## Sincronización offline-first
 
 - El cliente genera los ids (UUID v7). Toda escritura al servidor es un **upsert idempotente**: reintentar o sincronizar dos veces no duplica.
-- Cola `outbox` en SQLite; se vacía cuando hay red, con reintentos y backoff. La grabación nunca espera a la red.
-- Orden: moto → rodada (resumen + traza) → paradas → fotos. Las fotos se suben al final por ser lo más pesado (solo con Wi-Fi opcional).
-- Conflictos: último `updated_at` gana por entidad (una rodada la edita casi siempre un solo dispositivo).
+- No hay cola aparte: una fila está pendiente cuando `synced_at` es nulo o anterior a `updated_at`. La grabación nunca espera a la red.
+- **Subida:** motos → registros de la moto → rodadas → fotos borradas → fotos nuevas.
+- **Bajada:** `GET /api/sync/changes` con cursor. Un celular nuevo empieza sin cursor y recupera todo, trazas y fotos incluidas.
+- Conflictos: gana la edición más reciente (`editedAt`). Lo que el celular aún no ha subido nunca se pisa con lo que baja.
+- Cambio de cuenta: lo ya sincronizado sale del celular; lo que no se alcanzó a subir se queda.
 - Sin cuenta, nada sale del celular. Al crear cuenta, se sube el historial local.
+- **Copia sin cuenta:** `src/backup/` escribe todo en un archivo JSONL (una entidad por línea, fotos en base64) y lo restaura sumando, sin borrar nada.
+- **GPX de otras apps:** `core/gpx-import` lee trazas con hora; se guardan como rodadas terminadas sin sumar al odómetro, y se omite la que se cruce en el tiempo con otra existente.
+
+## Recordatorios
+
+- Notificaciones locales (`expo-notifications`), sin servidor. `src/reminders/plan.ts` calcula los avisos y `notifier.ts` los reprograma cada vez que cambian los datos.
+- Documentos: 30, 15, 7, 3 y 1 día antes, y el mismo día. Mantenimiento: por km o por fecha, lo que llegue primero; la fecha de los km se estima con lo que la persona rueda.
+- **Vigía de grabación:** mientras se graba hay dos avisos programados que se posponen con cada punto. Si el sistema mata la app, nadie los pospone y suena "tu rodada dejó de grabar" a los 10 minutos; si la moto no se mueve, "¿terminaste la rodada?" a los 45.
 
 ## Seguridad
 
@@ -152,7 +168,7 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 - **Aislamiento por usuario:** cada repo filtra por el `user_id` de la sesión; nunca se confía en un `user_id` enviado por el cliente. Un upsert con un id que pertenece a otro usuario se rechaza.
 - Fotos detrás de `PhotoStore`: claves no adivinables, acceso solo vía el servidor (o URLs firmadas cuando se pase a S3); se eliminan metadatos EXIF de ubicación al compartir.
 - Validación con Effect Schema en las fronteras (contratos); límites de tamaño en trazas y fotos.
-- La ubicación es dato sensible: privado por defecto; zonas de privacidad (ocultar inicio/fin cerca de casa) planeadas para cuando exista la parte social.
+- La ubicación es dato sensible: privado por defecto; al compartir imagen o GPX se quitan 300 m en cada punta (se puede desactivar).
 
 ## Pruebas
 

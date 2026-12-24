@@ -39,6 +39,9 @@ const bikeOf = (app: Parameters<typeof signUp>[0], token: string) => {
         kmPerLiter: 38,
         fuelPricePerLiter: null,
         fuelUnit: 'liter',
+        plate: null,
+        year: null,
+        tankLiters: null,
       },
       token
     )

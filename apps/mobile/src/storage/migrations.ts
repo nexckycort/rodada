@@ -105,4 +105,27 @@ export const MIGRATIONS = [
   );
   CREATE INDEX bike_maintenance_bike ON bike_maintenance (bike_id, performed_at);
   `,
+  `
+  ALTER TABLE bikes ADD COLUMN plate TEXT;
+  ALTER TABLE bikes ADD COLUMN year INTEGER;
+  ALTER TABLE bikes ADD COLUMN tank_liters REAL;
+
+  CREATE TABLE garage_entries (
+    id TEXT PRIMARY KEY NOT NULL,
+    bike_id TEXT NOT NULL,
+    data_json TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    synced_at INTEGER,
+    deleted_at INTEGER
+  );
+  CREATE INDEX garage_entries_bike ON garage_entries (bike_id);
+  INSERT INTO garage_entries (id, bike_id, data_json, updated_at)
+    SELECT id, bike_id, json_object(
+      'type', 'service', 'kind', kind, 'performedAt', performed_at, 'odometerKm', odometer_km,
+      'cost', NULL, 'workshop', NULL, 'note', note
+    ), created_at FROM bike_maintenance;
+  DROP TABLE bike_maintenance;
+
+  CREATE TABLE deleted_photos (id TEXT PRIMARY KEY NOT NULL);
+  `,
 ]

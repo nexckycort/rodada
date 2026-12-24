@@ -8,7 +8,7 @@ import {
   setActiveBike,
 } from '../storage/bikes'
 
-const bikeKeys = {
+export const bikeKeys = {
   all: ['bikes'] as const,
   list: ['bikes', 'list'] as const,
   active: ['bikes', 'active'] as const,

@@ -2,6 +2,7 @@ import type { esCommon } from './es-common.ts'
 
 export const enCommon: typeof esCommon = {
   save: 'Save',
+  pickDate: 'Pick the date',
   cancel: 'Cancel',
   delete: 'Delete',
   edit: 'Edit',

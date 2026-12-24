@@ -3,7 +3,9 @@ import { Effect } from 'effect'
 import { makeTestApp } from '../../../testkit/app.ts'
 import { testDatabase } from '../../../testkit/database.ts'
 import { testEffect } from '../../../testkit/effect.ts'
-import { PASSWORD, signUp } from '../../../testkit/fixtures.ts'
+import { PASSWORD, rideInput, signUp } from '../../../testkit/fixtures.ts'
+import { createBike } from '../../../testkit/garage.ts'
+import { mailbox } from '../../../testkit/mailbox.ts'
 
 const databaseUrl = testDatabase()
 
@@ -87,6 +89,65 @@ describe('auth', () => {
 
       expect(signOut.status).toBe(200)
       expect((yield* app.get('/api/me', rider.token)).status).toBe(401)
+    })
+  )
+
+  testEffect('changes a forgotten password with the emailed code', () =>
+    Effect.gen(function* () {
+      const mail = mailbox()
+      const app = yield* makeTestApp({ databaseUrl, mailer: mail.layer })
+      const address = email()
+      yield* signUp(app, address)
+
+      yield* app.post('/api/auth/email-otp/request-password-reset', {
+        email: address,
+      })
+      const reset = yield* app.post('/api/auth/email-otp/reset-password', {
+        email: address,
+        otp: mail.sent[0]?.code ?? '',
+        password: 'otra-clave-456',
+      })
+      const signIn = yield* app.post('/api/auth/sign-in/email', {
+        email: address,
+        password: 'otra-clave-456',
+      })
+
+      expect(mail.sent).toEqual([{ email: address, code: expect.any(String) }])
+      expect(reset.status).toBe(200)
+      expect(signIn.status).toBe(200)
+    })
+  )
+
+  testEffect('deletes the account with everything it saved', () =>
+    Effect.gen(function* () {
+      const app = yield* makeTestApp({ databaseUrl })
+      const address = email()
+      const { token } = yield* signUp(app, address)
+      const bikeId = yield* createBike(app, token)
+      yield* app.put(
+        `/api/rides/${crypto.randomUUID()}`,
+        rideInput({ bikeId }),
+        token
+      )
+
+      const wrong = yield* app.post(
+        '/api/auth/delete-user',
+        { password: 'no-es-esta' },
+        token
+      )
+      const deleted = yield* app.post(
+        '/api/auth/delete-user',
+        { password: PASSWORD },
+        token
+      )
+      const back = yield* signUp(app, address)
+
+      expect(wrong.status).toBe(400)
+      expect(deleted.status).toBe(200)
+      expect((yield* app.get('/api/me', token)).status).toBe(401)
+      expect((yield* app.get('/api/bikes', back.token)).body).toEqual({
+        data: [],
+      })
     })
   )
 })

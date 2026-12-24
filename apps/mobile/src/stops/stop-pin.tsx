@@ -1,6 +1,6 @@
 import type { StopKind } from '@rodada/core'
-import { SymbolView } from 'expo-symbols'
 import { View } from 'react-native'
+import { Icon } from '../components/ui/icon'
 import { createStyles, useColors } from '../theme/use-theme'
 import { stopIcon } from './stop-kind'
 
@@ -9,11 +9,7 @@ export function StopPin({ kind }: { kind: StopKind | null }) {
   const colors = useColors()
   return (
     <View style={styles.pin}>
-      <SymbolView
-        name={stopIcon(kind)}
-        size={18}
-        tintColor={colors.stopForeground}
-      />
+      <Icon name={stopIcon(kind)} size={18} tintColor={colors.stopForeground} />
     </View>
   )
 }

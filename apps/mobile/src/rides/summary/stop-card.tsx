@@ -1,9 +1,9 @@
 import type { Stop } from '@rodada/core'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
 import { Pressable, Text, View } from 'react-native'
 import { Button, ButtonText } from '../../components/ui/button'
+import { Icon } from '../../components/ui/icon'
 import { font, radius, space } from '../../components/ui/tokens'
 import { formatDuration } from '../../i18n/format'
 import { locale, strings } from '../../i18n/strings'
@@ -47,7 +47,7 @@ export function StopCard({
         style={styles.main}
       >
         <View style={styles.icon}>
-          <SymbolView
+          <Icon
             name={stopIcon(stop.kind)}
             size={22}
             tintColor={colors.stopForeground}
@@ -77,7 +77,7 @@ export function StopCard({
             transition={150}
           />
         ) : (
-          <SymbolView
+          <Icon
             name={{
               ios: 'chevron.right',
               android: 'chevron_right',

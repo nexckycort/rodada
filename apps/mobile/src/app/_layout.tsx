@@ -11,6 +11,7 @@ import { font } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { hasBackend } from '../lib/backend'
 import { recoverActiveRide } from '../recording/recorder'
+import { ReminderBridge } from '../reminders/reminder-bridge'
 import { SyncTrigger } from '../sync/sync-trigger'
 import { applyThemePreference, savedThemePreference } from '../theme/preference'
 import { ThemeScope } from '../theme/theme-scope'
@@ -63,6 +64,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <QueryClientProvider client={queryClient}>
+        <ReminderBridge />
         {hasBackend ? <SessionBridge /> : null}
         {hasBackend ? <SyncTrigger /> : null}
         <ThemeScope name={name}>
@@ -85,12 +87,36 @@ export default function RootLayout() {
                 options={{ title: strings.home.actions.ride }}
               />
               <Stack.Screen
-                name='maintenance'
-                options={{ title: strings.vehicle.maintenance.title }}
+                name='backup'
+                options={{ title: strings.backup.title }}
+              />
+              <Stack.Screen
+                name='garage/service'
+                options={{ title: strings.garage.care.addService }}
+              />
+              <Stack.Screen
+                name='garage/fuel'
+                options={{ title: strings.garage.fuel.add }}
+              />
+              <Stack.Screen
+                name='garage/expense'
+                options={{ title: strings.garage.costs.add }}
+              />
+              <Stack.Screen
+                name='garage/document'
+                options={{ title: strings.garage.documents.add }}
+              />
+              <Stack.Screen
+                name='garage/plan'
+                options={{ title: strings.garage.care.planTitle }}
+              />
+              <Stack.Screen
+                name='garage/odometer'
+                options={{ title: strings.garage.odometerTitle }}
               />
               <Stack.Screen
                 name='reminders'
-                options={{ title: strings.vehicle.reminders.title }}
+                options={{ title: strings.garage.reminders.title }}
               />
               <Stack.Screen
                 name='ride/[id]/index'
@@ -125,6 +151,14 @@ export default function RootLayout() {
                 <Stack.Screen
                   name='account/sign-up'
                   options={{ title: strings.account.signUp }}
+                />
+                <Stack.Screen
+                  name='account/forgot'
+                  options={{ title: strings.account.forgotPassword }}
+                />
+                <Stack.Screen
+                  name='account/delete'
+                  options={{ title: strings.account.deleteAccount }}
                 />
               </Stack.Protected>
             </Stack>

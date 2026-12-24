@@ -8,6 +8,9 @@ export const esBike = {
   brand: 'Marca',
   model: 'Modelo',
   cc: 'Cilindraje (cc)',
+  plate: 'Placa',
+  year: 'Año',
+  tank: 'Tanque',
   odometer: 'Odómetro (km)',
   efficiency: 'Rendimiento',
   fuelPrice: 'Precio del combustible',
@@ -21,7 +24,8 @@ export const esBike = {
   setActive: 'Usar esta moto',
   delete: 'Borrar moto',
   deleteTitle: '¿Borrar esta moto?',
-  deleteBody: 'Tus rodadas no se borran.',
+  deleteBody:
+    'Se borra su historial de mantenimiento, gastos y documentos. Tus rodadas se quedan.',
   empty: 'Aún no agregas tu moto',
   emptyHint:
     'Con su rendimiento y el precio del combustible estimamos cuánto gastas en cada rodada.',

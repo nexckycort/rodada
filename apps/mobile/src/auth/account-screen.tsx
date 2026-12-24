@@ -62,8 +62,11 @@ function Profile({ user }: { user: SessionUser }) {
         <Text style={styles.muted}>{user.email}</Text>
       </Card>
       <SyncCard />
-      <Button variant='destructive' onPress={confirmSignOut}>
+      <Button variant='outline' onPress={confirmSignOut}>
         <ButtonText>{strings.account.signOut}</ButtonText>
+      </Button>
+      <Button variant='ghost' onPress={() => router.push('/account/delete')}>
+        <ButtonText>{strings.account.deleteAccount}</ButtonText>
       </Button>
     </ScrollScreen>
   )

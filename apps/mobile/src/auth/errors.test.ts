@@ -16,6 +16,12 @@ describe('authErrorKey', () => {
     expect(authErrorKey({ status: 400, code: 'PASSWORD_TOO_SHORT' })).toBe(
       'invalidInput'
     )
+    expect(authErrorKey({ status: 400, code: 'INVALID_OTP' })).toBe(
+      'invalidCode'
+    )
+    expect(authErrorKey({ status: 400, code: 'INVALID_PASSWORD' })).toBe(
+      'invalidCredentials'
+    )
     expect(authErrorKey({ status: 500 })).toBe('unknown')
   })
 })

@@ -16,6 +16,9 @@ const bike = {
   kmPerLiter: 38,
   fuelPricePerLiter: { amount: 4200, currency: 'COP' },
   fuelUnit: 'gallon',
+  plate: null,
+  year: null,
+  tankLiters: null,
 }
 
 describe('bikes', () => {

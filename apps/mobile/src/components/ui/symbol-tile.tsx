@@ -1,6 +1,7 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols'
+import type { SymbolViewProps } from 'expo-symbols'
 import { View } from 'react-native'
 import { createStyles, useColors } from '../../theme/use-theme'
+import { Icon } from './icon'
 import { radius } from './tokens'
 
 export function SymbolTile({ name }: { name: SymbolViewProps['name'] }) {
@@ -8,7 +9,7 @@ export function SymbolTile({ name }: { name: SymbolViewProps['name'] }) {
   const styles = useStyles()
   return (
     <View style={styles.tile} accessibilityElementsHidden>
-      <SymbolView
+      <Icon
         name={name}
         tintColor={colors.primary}
         size={26}

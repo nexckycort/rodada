@@ -1,9 +1,9 @@
 import * as Device from 'expo-device'
-import { SymbolView } from 'expo-symbols'
 import { useEffect, useState } from 'react'
 import { AppState, Linking, Text, View } from 'react-native'
 import { Button, ButtonText } from '../components/ui/button'
 import { Card, CardTitle } from '../components/ui/card'
+import { Icon } from '../components/ui/icon'
 import { SymbolTile } from '../components/ui/symbol-tile'
 import { font, radius, space } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
@@ -54,7 +54,7 @@ function BatteryStatus({ optimized }: { optimized: boolean | null }) {
   if (optimized === null) return null
   return (
     <View style={styles.status}>
-      <SymbolView
+      <Icon
         name={
           optimized
             ? { ios: 'exclamationmark.triangle.fill', android: 'warning' }

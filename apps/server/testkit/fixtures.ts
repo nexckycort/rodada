@@ -37,7 +37,12 @@ const sample = (t: number, lat: number, lon: number) => ({
 })
 
 export const rideInput = (
-  changes: { startedAt?: number; bikeId?: string | null; stops?: object[] } = {}
+  changes: {
+    startedAt?: number
+    editedAt?: number
+    bikeId?: string | null
+    stops?: object[]
+  } = {}
 ) => {
   const startedAt = changes.startedAt ?? Date.UTC(2026, 10, 20, 13)
   return {
@@ -45,6 +50,7 @@ export const rideInput = (
     bikeId: changes.bikeId ?? null,
     startedAt,
     endedAt: startedAt + HOUR,
+    editedAt: changes.editedAt ?? startedAt + HOUR,
     stats: {
       distanceM: 42_000,
       elapsedS: 3600,

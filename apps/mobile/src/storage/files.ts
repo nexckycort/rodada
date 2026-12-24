@@ -6,7 +6,11 @@ export const photosDir = () => {
   return dir
 }
 
-export const deleteFile = (uri: string) => {
-  const file = new File(uri)
+// iOS moves the app's folder on updates, so the saved path goes stale.
+export const photoFile = (savedUri: string) =>
+  new File(photosDir(), savedUri.slice(savedUri.lastIndexOf('/') + 1))
+
+export const deletePhoto = (savedUri: string) => {
+  const file = photoFile(savedUri)
   if (file.exists) file.delete()
 }

@@ -10,6 +10,9 @@ export const enBike: typeof esBike = {
   brand: 'Brand',
   model: 'Model',
   cc: 'Displacement (cc)',
+  plate: 'Plate',
+  year: 'Year',
+  tank: 'Tank',
   odometer: 'Odometer (km)',
   efficiency: 'Fuel economy',
   fuelPrice: 'Fuel price',
@@ -23,7 +26,8 @@ export const enBike: typeof esBike = {
   setActive: 'Use this bike',
   delete: 'Delete bike',
   deleteTitle: 'Delete this bike?',
-  deleteBody: "Your rides won't be deleted.",
+  deleteBody:
+    'Its maintenance, expenses and documents are deleted. Your rides stay.',
   empty: "You haven't added your bike yet",
   emptyHint:
     'With its fuel economy and the fuel price we estimate what each ride costs.',

@@ -34,6 +34,16 @@ export class Photos extends Context.Service<Photos>()(
           if (Option.isNone(bytes)) return yield* new PhotoNotFound()
           return bytes.value
         }),
+
+        remove: Effect.fn('Photos.remove')(function* (
+          userId: string,
+          photoId: string
+        ) {
+          if (!(yield* repo.remove(userId, photoId))) {
+            return yield* new PhotoNotFound()
+          }
+          return yield* store.remove([photoId])
+        }),
       }
     }),
   }

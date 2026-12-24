@@ -14,15 +14,16 @@ The contract is the only thing the server and the apps share. Old app versions s
 
 `Api` (`src/api.ts`) groups the endpoints by feature, one `src/modules/<feature>/contract.ts` each:
 
-| Group    | Endpoints                                                                                                                                              |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `auth`   | `POST /api/auth/sign-up`, `POST /api/auth/sign-in`, `POST /api/auth/sign-out`, `GET /api/me`                                                           |
-| `bikes`  | `GET /api/bikes`, `PUT /api/bikes/:id`, `DELETE /api/bikes/:id`                                                                                        |
-| `rides`  | `GET /api/rides`, `GET /api/rides/totals?range=week\|month\|year\|all&timeZone=…`, `GET /api/rides/:id`, `PUT /api/rides/:id`, `DELETE /api/rides/:id` |
-| `photos` | `PUT /api/rides/:rideId/stops/:stopId/photos/:photoId` (raw `image/jpeg`, 8 MB max), `GET /api/photos/:photoId`                                        |
-| `documents` | `GET /api/bikes/:id/documents`, `POST /api/bikes/:id/documents/refresh` — SOAT y tecnomecánica desde el RUNT                                        |
-| `fines`  | `GET /api/bikes/:id/fines/summary`, `GET /api/bikes/:id/fines`, `POST /api/bikes/:id/fines/refresh` — multas de tránsito desde SIMIT                   |
-| `maintenance` | `PUT /api/bikes/:bikeId/maintenance/:id`, `GET /api/bikes/:bikeId/maintenance`, `DELETE /api/bikes/:bikeId/maintenance/:id` — registros de mantenimiento |
+| Group       | Endpoints                                                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth`      | `POST /api/auth/sign-up`, `POST /api/auth/sign-in`, `POST /api/auth/sign-out`, `GET /api/me`                                                                              |
+| `bikes`     | `GET /api/bikes`, `PUT /api/bikes/:id`, `DELETE /api/bikes/:id`                                                                                                           |
+| `rides`     | `GET /api/rides`, `GET /api/rides/totals?range=week\|month\|year\|all&timeZone=…`, `GET /api/rides/:id`, `PUT /api/rides/:id`, `DELETE /api/rides/:id`                    |
+| `photos`    | `PUT /api/rides/:rideId/stops/:stopId/photos/:photoId` (raw `image/jpeg`, 8 MB max), `GET /api/photos/:photoId`, `DELETE /api/photos/:photoId`                                                           |
+| `documents` | `GET /api/bikes/:id/documents`, `POST /api/bikes/:id/documents/refresh` — SOAT y tecnomecánica desde el RUNT                                                              |
+| `fines`     | `GET /api/bikes/:id/fines/summary`, `GET /api/bikes/:id/fines`, `POST /api/bikes/:id/fines/refresh` — multas de tránsito desde SIMIT                                      |
+| `garage`    | `GET /api/bikes/:bikeId/garage`, `PUT /api/garage/:id`, `DELETE /api/garage/:id` — services, fill-ups, expenses, documents and service plans, one tagged `data` per entry |
+| `sync`      | `GET /api/sync/changes?cursor=…` — what changed since the cursor, deletions included                                                                                      |
 
 `api.test.ts` pins every route and status. `GET /health` and the docs (`/docs`, `/openapi.json`) live outside the contract.
 
@@ -38,12 +39,23 @@ The app records offline and syncs later, so **the client generates every id** (U
 - A ride's `bikeId` is kept only if that bike already belongs to the user; otherwise it's stored as `null`. Sync bikes before rides, and re-send the ride if its bike arrived later.
 - Timestamps are epoch milliseconds (`EpochMillis`), like in `@rodada/core`.
 
+## Pulling changes
+
+`GET /api/sync/changes` is how a phone catches up, and how a new phone recovers everything:
+
+- Triggers on `bikes`, `rides` and `garage_entries` keep one row per entity in `sync_changes` with an increasing revision, so no repo has to remember to announce a write.
+- The answer always carries a `cursor` to store and send next time, even when there is nothing new; `hasMore` says whether to ask again right away.
+- Bikes and garage entries come whole. A ride comes as its version (`editedAt`, the phone's clock, and its photo ids), so the app downloads the track with `GET /api/rides/:id` only when it doesn't already have that version.
+- An app that has unsent edits of an entity keeps its own version and sends it. A garage `PUT` older than what the server has (`editedAt`) is ignored and answers the newer version.
+
 ## Authentication
 
 Accounts and sessions are [Better Auth](https://better-auth.com), mounted by the server at `/api/auth/*`. Those routes are **not** in the contract (the app talks to them with the Better Auth client, `@better-auth/expo`):
 
 - `POST /api/auth/sign-up/email` `{ email, password, name }` and `POST /api/auth/sign-in/email` `{ email, password }`: answer `{ token, user }` plus the `set-auth-token` header (bearer plugin).
 - `POST /api/auth/sign-out`, `GET /api/auth/get-session`.
+- `POST /api/auth/email-otp/request-password-reset` `{ email }` and `POST /api/auth/email-otp/reset-password` `{ email, otp, password }`: a forgotten password, with a code sent by email.
+- `POST /api/auth/delete-user` `{ password }`: deletes the account with its bikes, garage, rides and photos.
 
 Every other request sends `Authorization: Bearer <set-auth-token>`. Sessions last 180 days. The `Authentication` middleware (all contract groups) validates the session with Better Auth, answers `401 Unauthorized` and provides `CurrentUser` (`userId`, `sessionId`, `user`) to the handlers. User ids are Better Auth's strings, not UUIDs.
 

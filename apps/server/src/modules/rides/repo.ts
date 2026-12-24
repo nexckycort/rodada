@@ -21,6 +21,7 @@ const RIDE_COLUMNS = [
   'title',
   'startedAt',
   'endedAt',
+  'editedAt',
   ...STAT_COLUMNS,
   'trackEncoded',
   'pauses',
@@ -70,6 +71,7 @@ export class RidesRepo extends Context.Service<RidesRepo>()(
         id, title, bike_id,
         epoch_ms(started_at) AS started_at,
         epoch_ms(ended_at) AS ended_at,
+        epoch_ms(edited_at) AS edited_at,
         epoch_ms(updated_at) AS updated_at,
         json_build_object(${STAT_COLUMNS.map((c) => `'${c}', ${String.camelToSnake(c)}`).join(', ')}) AS stats
       `)
@@ -179,6 +181,7 @@ export class RidesRepo extends Context.Service<RidesRepo>()(
                   title: input.title,
                   startedAt: new Date(input.startedAt),
                   endedAt: new Date(input.endedAt),
+                  editedAt: new Date(input.editedAt),
                   ...input.stats,
                   trackEncoded: input.track,
                   pauses: JSON.stringify(input.pauses),

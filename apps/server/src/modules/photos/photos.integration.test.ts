@@ -106,6 +106,26 @@ describe('stop photos', () => {
     })
   )
 
+  testEffect('only the owner can delete a photo', () =>
+    Effect.gen(function* () {
+      const app = yield* makeTestApp({ databaseUrl })
+      const owner = yield* signUp(app)
+      const stranger = yield* signUp(app)
+      const target = {
+        ...(yield* rideWithStop(app, owner.token)),
+        photoId: crypto.randomUUID(),
+      }
+      const path = `/api/photos/${target.photoId}`
+      yield* upload(app, owner.token, target)
+
+      expect((yield* app.delete(path, stranger.token)).status).toBe(404)
+      expect((yield* app.delete(path, owner.token)).status).toBe(204)
+      expect((yield* download(app, owner.token, target.photoId)).status).toBe(
+        404
+      )
+    })
+  )
+
   testEffect('rejects a photo for a stop the ride does not have', () =>
     Effect.gen(function* () {
       const app = yield* makeTestApp({ databaseUrl })

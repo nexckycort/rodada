@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { Bike } from '@rodada/core'
+import type { GarageRecord } from '../storage/rows'
 import {
   foldOutcome,
   initialRunState,
@@ -21,6 +22,9 @@ const bike = (id: string): Bike => ({
   kmPerLiter: null,
   fuelPricePerLiter: null,
   fuelUnit: 'liter',
+  plate: null,
+  year: null,
+  tankLiters: null,
 })
 
 const photo = (id: string, rideId: string) => ({
@@ -28,6 +32,19 @@ const photo = (id: string, rideId: string) => ({
   rideId,
   stopId: `stop-${rideId}`,
   uri: `file:///${id}.jpg`,
+})
+
+const expense = (id: string): GarageRecord => ({
+  id,
+  bikeId: 'bike-new',
+  editedAt: 1,
+  data: {
+    type: 'expense',
+    category: 'gear',
+    spentAt: 1,
+    amount: { amount: 90_000, currency: 'COP' },
+    note: null,
+  },
 })
 
 const backlog: SyncBacklog = {
@@ -42,17 +59,25 @@ const backlog: SyncBacklog = {
     { id: 'ride-never', updatedAt: 12, deletedAt: 12, syncedAt: null },
   ],
   photos: [photo('photo-1', 'ride-edited'), photo('photo-2', 'ride-gone')],
+  garage: [
+    { entry: expense('entry-new'), deletedAt: null },
+    { entry: expense('entry-gone'), deletedAt: 2 },
+  ],
+  deletedPhotos: ['photo-3'],
 }
 
 describe('planSync', () => {
-  test('sends bikes, then rides, then photos', () => {
+  test('sends bikes, then their garage, then rides, then photos', () => {
     expect(planSync(backlog).map((task) => task.kind)).toEqual([
       'putBike',
       'deleteBike',
       'forgetBike',
+      'putEntry',
+      'deleteEntry',
       'putRide',
       'deleteRide',
       'forgetRide',
+      'deletePhoto',
       'uploadPhoto',
     ])
   })
@@ -66,7 +91,12 @@ describe('planSync', () => {
   })
 
   test('counts what is waiting', () => {
-    expect(pendingCounts(backlog)).toEqual({ bikes: 3, rides: 3, photos: 2 })
+    expect(pendingCounts(backlog)).toEqual({
+      bikes: 3,
+      rides: 3,
+      photos: 3,
+      garage: 2,
+    })
   })
 })
 

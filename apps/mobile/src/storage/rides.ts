@@ -8,7 +8,7 @@ import type {
 } from '@rodada/core'
 import { analyze, reanalyzeInTxn } from './analysis'
 import { getDb, withWriteTxn } from './db'
-import { deleteFile } from './files'
+import { deletePhoto } from './files'
 import { findRide, loadPauses, loadSamples, loadStops } from './queries'
 import {
   cropFromRow,
@@ -41,6 +41,8 @@ export type RideDetail = {
   readonly pauses: readonly PauseInterval[]
   readonly analysis: RideAnalysis
   readonly stops: readonly Stop[]
+  readonly allStops: readonly Stop[]
+  readonly updatedAt: number
 }
 
 export const listRides = async (): Promise<RideSummary[]> =>
@@ -87,6 +89,8 @@ export const getRide = async (id: string): Promise<RideDetail | null> => {
       stats: { ...analysis.stats, stopCount: visibleStops.length },
     },
     stops: visibleStops,
+    allStops: stops,
+    updatedAt: row.updated_at,
   }
 }
 
@@ -137,7 +141,7 @@ export const deleteRide = async (id: string) => {
       id
     )
   })
-  photos.forEach((photo) => deleteFile(photo.uri))
+  photos.forEach((photo) => deletePhoto(photo.uri))
 }
 
 export const getTotals = async (range: TotalsRange) => {

@@ -6,6 +6,7 @@ import { Skeleton } from '../components/ui/skeleton'
 import { font, space } from '../components/ui/tokens'
 import { locale, strings } from '../i18n/strings'
 import { createStyles } from '../theme/use-theme'
+import type { pendingCounts } from './plan'
 import { usePendingSync } from './queries'
 import { requestSync } from './scheduler'
 import { useSyncStatus } from './status'
@@ -16,6 +17,13 @@ const dateTimeFormat = new Intl.DateTimeFormat(locale, {
   hour: 'numeric',
   minute: '2-digit',
 })
+
+const ITEMS = ['rides', 'photos', 'garage', 'bikes'] as const
+
+const pendingText = (pending: ReturnType<typeof pendingCounts>) =>
+  ITEMS.filter((item) => pending[item] > 0)
+    .map((item) => strings.account.sync.items[item](pending[item]))
+    .join(' · ') || strings.account.sync.nothingPending
 
 export function SyncCard() {
   const styles = useStyles()
@@ -29,13 +37,7 @@ export function SyncCard() {
       <Text style={styles.status}>{strings.account.sync.status[phase]}</Text>
       <Row label={strings.account.sync.pending}>
         {pending.data ? (
-          <Text style={styles.value}>
-            {[
-              `${pending.data.rides} ${strings.account.sync.items.rides}`,
-              `${pending.data.photos} ${strings.account.sync.items.photos}`,
-              `${pending.data.bikes} ${strings.account.sync.items.bikes}`,
-            ].join(' · ')}
-          </Text>
+          <Text style={styles.value}>{pendingText(pending.data)}</Text>
         ) : (
           <Skeleton width={120} height={18} />
         )}

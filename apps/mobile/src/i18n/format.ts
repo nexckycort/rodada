@@ -83,6 +83,22 @@ export const parseDecimal = (text: string) => {
   return Number.isFinite(value) ? value : null
 }
 
+export const parseAmount = (text: string) => {
+  const compact = text.replace(/[^\d.,-]/g, '')
+  const separators = compact.match(/[.,]/g) ?? []
+  const last = separators.at(-1)
+  if (last === undefined) return parseDecimal(compact)
+  const decimals = compact.length - compact.lastIndexOf(last) - 1
+  const grouped =
+    separators.every((separator) => separator === last) &&
+    (separators.length > 1 || decimals === 3)
+  if (grouped) return parseDecimal(compact.replaceAll(last, ''))
+  const whole = compact.slice(0, compact.lastIndexOf(last))
+  return parseDecimal(
+    `${whole.replace(/[.,]/g, '')}.${compact.slice(compact.lastIndexOf(last) + 1)}`
+  )
+}
+
 const ZERO_DECIMAL_CURRENCIES = new Set(['COP', 'CLP', 'PYG', 'CRC'])
 
 const currencyFormats = new Map<string, Intl.NumberFormat>()

@@ -13,6 +13,7 @@ import { useRecorder } from '../recording/recorder'
 import { useKeepScreenOn } from '../settings/keep-awake-queries'
 import { createStyles } from '../theme/use-theme'
 import { LivePanel } from './live-panel'
+import { MapActions } from './map-actions'
 import { RecordControls } from './record-controls'
 import { StatusBadge } from './status-badge'
 
@@ -28,6 +29,7 @@ export function RecordView() {
         <View style={styles.brandPlate}>
           <Wordmark />
         </View>
+        <MapActions />
       </View>
       <View
         onLayout={(event) => setPanelHeight(event.nativeEvent.layout.height)}

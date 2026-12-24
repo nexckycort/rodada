@@ -18,7 +18,12 @@ import { SurfaceWash } from '../components/ui/surface-wash'
 import { SymbolTile } from '../components/ui/symbol-tile'
 import { FieldRow, TextField } from '../components/ui/text-field'
 import { fieldGrow, font, space } from '../components/ui/tokens'
-import { defaultCurrency, formatDuration, parseDecimal } from '../i18n/format'
+import {
+  defaultCurrency,
+  formatDuration,
+  parseAmount,
+  parseDecimal,
+} from '../i18n/format'
 import { region, strings } from '../i18n/strings'
 import { createStyles } from '../theme/use-theme'
 import { CurrencyPicker } from './currency-picker'
@@ -86,7 +91,7 @@ export function StopForm({
   )
 
   const save = () => {
-    const money = parseDecimal(amount)
+    const money = parseAmount(amount)
     const expense = money === null ? null : { amount: money, currency }
     const fuelVolume = parseDecimal(volume)
     update.mutate(

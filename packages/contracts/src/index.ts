@@ -48,12 +48,25 @@ export {
   PlateRequired,
 } from './modules/fines/contract.ts'
 export {
-  MaintenanceApi,
-  MaintenanceInput,
-  MaintenanceKind,
-  MaintenanceList,
-  MaintenanceRecord,
-} from './modules/maintenance/contract.ts'
+  DocumentEntry,
+  ExpenseEntry,
+  FuelEntry,
+  GarageApi,
+  GarageData,
+  GarageEntry,
+  GarageEntryNotFound,
+  GarageInput,
+  IsoDay,
+  PlanEntry,
+  ServiceEntry,
+} from './modules/garage/contract.ts'
+export {
+  SyncApi,
+  RideVersion,
+  SyncChange,
+  SyncChanges,
+  SyncEntity,
+} from './modules/sync/contract.ts'
 export {
   FuelFill,
   Interval,
