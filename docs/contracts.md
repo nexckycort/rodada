@@ -25,6 +25,7 @@ The contract is the only thing the server and the apps share. Old app versions s
 | `garage`    | `GET /api/bikes/:bikeId/garage`, `PUT /api/garage/:id`, `DELETE /api/garage/:id` — services, fill-ups, expenses, documents and service plans, one tagged `data` per entry |
 | `sync`      | `GET /api/sync/changes?cursor=…` — what changed since the cursor, deletions included                                                                                      |
 | `live`      | `PUT /api/live/:id`, `PUT /api/live/:id/position`, `DELETE /api/live/:id` — share where I am during a ride |
+| `emergency` | `PUT /api/emergency/:id`, `PUT /api/emergency/:id/all-clear` — email the rider's emergency contacts when nobody answers the crash alarm |
 
 `api.test.ts` pins every route and status. `GET /health`, the docs (`/docs`, `/openapi.json`) and the page of a live share (`GET /live/:token`, `GET /live/:token/position`) live outside the contract.
 
@@ -55,6 +56,14 @@ The app records offline and syncs later, so **the client generates every id** (U
 - `PUT /api/live/:id/position` never creates a share, so a position that arrives after `DELETE` answers `404` instead of bringing it back. An older position than the stored one is ignored.
 - Only the last position is stored, and stopping erases it.
 - The link carries a random token that is not the share's id. Whoever has it sees the rider's name and last position, without an account.
+
+## Emergency alert
+
+- `PUT /api/emergency/:id` emails up to 5 addresses with the last position. Repeating it only writes to whoever has not received it, so the app retries until `failed` is 0. `limited` counts the addresses the server refused to write to.
+- Limits, because sign-up does not verify the email: 5 alerts a day per rider, 5 a day per address whoever sends them, fixed texts, and the rider's name loses anything that could become a link. An alert older than 6 hours answers `422`.
+- `PUT /api/emergency/:id/all-clear` writes only to the addresses that got the alert, once.
+- The server never stores the addresses (only an HMAC, to count) nor the position, and forgets everything after 7 days.
+- `503` means no email went out: retry. Without `RESEND_API_KEY` it is always `503`.
 
 ## Authentication
 

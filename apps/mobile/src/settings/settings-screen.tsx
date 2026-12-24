@@ -117,6 +117,16 @@ export function SettingsScreen() {
         onPress={() => router.push('/auto-ride')}
       />
       <LinkCard
+        icon={{
+          ios: 'exclamationmark.triangle',
+          android: 'personal_injury',
+          web: 'personal_injury',
+        }}
+        title={`${strings.crash.title} (${strings.crash.beta})`}
+        hint={strings.crash.entryHint}
+        onPress={() => router.push('/crash-detection')}
+      />
+      <LinkCard
         icon={{ ios: 'sos', android: 'sos', web: 'sos' }}
         title={strings.sos.title}
         hint={strings.sos.entryHint}

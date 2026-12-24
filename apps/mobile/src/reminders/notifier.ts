@@ -10,6 +10,7 @@ import {
   setNotificationHandler,
 } from 'expo-notifications'
 import { Platform } from 'react-native'
+import { CRASH_NOTICE_IDS } from '../crash/notice-ids'
 import { strings } from '../i18n/strings'
 import { RECORDING_NOTICES } from '../recording/watchdog'
 import { usePreferences } from '../settings/preferences'
@@ -28,6 +29,8 @@ setNotificationHandler({
     shouldSetBadge: false,
   }),
 })
+
+const KEPT_NOTICES = new Set([...RECORDING_NOTICES, ...CRASH_NOTICE_IDS])
 
 const queue = createSerialQueue()
 
@@ -76,7 +79,7 @@ const cancelReminders = async () => {
   const pending = await getAllScheduledNotificationsAsync()
   await Promise.all(
     pending
-      .filter((request) => !RECORDING_NOTICES.includes(request.identifier))
+      .filter((request) => !KEPT_NOTICES.has(request.identifier))
       .map((request) => cancelScheduledNotificationAsync(request.identifier))
   )
 }

@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SessionBridge } from '../auth/session-bridge'
 import { queryClient } from '../components/query-client'
 import { font } from '../components/ui/tokens'
+import { CrashBridge } from '../crash/crash-bridge'
 import { strings } from '../i18n/strings'
 import { hasBackend } from '../lib/backend'
 import { recoverActiveRide } from '../recording/recorder'
@@ -98,6 +99,11 @@ export default function RootLayout() {
                 name='auto-ride'
                 options={{ title: strings.autoRide.title }}
               />
+              <Stack.Screen
+                name='crash-detection'
+                options={{ title: strings.crash.title }}
+              />
+              <Stack.Screen name='crash' options={ALARM_SCREEN} />
               <Stack.Screen name='sos' options={{ title: strings.sos.title }} />
               <Stack.Screen
                 name='offline-maps'
@@ -177,10 +183,18 @@ export default function RootLayout() {
             </Stack>
           </ThemeProvider>
         </ThemeScope>
+        <CrashBridge />
       </QueryClientProvider>
     </GestureHandlerRootView>
   )
 }
+
+const ALARM_SCREEN = {
+  headerShown: false,
+  gestureEnabled: false,
+  orientation: 'default',
+  presentation: 'fullScreenModal',
+} as const
 
 const HEADER_TITLE = {
   fontFamily: font.heading.fontFamily,
