@@ -16,6 +16,14 @@ export const env = {
   webOrigins: Config.Array(Schema.String, 'WEB_ORIGINS').pipe(
     Config.withDefault([])
   ),
+  graphhopperUrl: Config.option(Config.String('GRAPHHOPPER_URL')),
+  photonUrl: Config.option(Config.String('PHOTON_URL')),
+  routingPlansPerHour: Config.Int('ROUTING_PLANS_PER_HOUR').pipe(
+    Config.withDefault(60)
+  ),
+  routingSearchesPerHour: Config.Int('ROUTING_SEARCHES_PER_HOUR').pipe(
+    Config.withDefault(300)
+  ),
   isDev: Config.String('NODE_ENV').pipe(
     Config.withDefault('production'),
     Config.map((nodeEnv) => nodeEnv !== 'production')

@@ -25,6 +25,7 @@ The contract is the only thing the server and the apps share. Old app versions s
 | `garage`    | `GET /api/bikes/:bikeId/garage`, `PUT /api/garage/:id`, `DELETE /api/garage/:id` — services, fill-ups, expenses, documents and service plans, one tagged `data` per entry |
 | `sync`      | `GET /api/sync/changes?cursor=…` — what changed since the cursor, deletions included                                                                                      |
 | `live`      | `PUT /api/live/:id`, `PUT /api/live/:id/position`, `DELETE /api/live/:id` — share where I am during a ride |
+| `routing`   | `POST /api/routes/plan`, `GET /api/places?q=…` — plan a route with curves and search a place |
 
 `api.test.ts` pins every route and status. `GET /health`, the docs (`/docs`, `/openapi.json`) and the page of a live share (`GET /live/:token`, `GET /live/:token/position`) live outside the contract.
 
@@ -55,6 +56,13 @@ The app records offline and syncs later, so **the client generates every id** (U
 - `PUT /api/live/:id/position` never creates a share, so a position that arrives after `DELETE` answers `404` instead of bringing it back. An older position than the stored one is ignored.
 - Only the last position is stored, and stopping erases it.
 - The link carries a random token that is not the share's id. Whoever has it sees the rider's name and last position, without an account.
+
+## Planning routes
+
+- `POST /api/routes/plan` stores nothing: the answer is the route and the phone keeps it. `trip` is `oneWay`, `roundTrip` or `loop`; another `variant` of a loop is another road.
+- What the rider asked to avoid is a preference. The answer says how much is left (`surface.unpavedM`, `tollM`, `highwayM`) and how much of the surface is unknown (`surface.unknownM`).
+- `422 RouteNotFound` says why (`noRoadNearby`, `outsideArea`, `notConnected`), `429 RoutingLimitReached` says when to try again and `503 RoutingUnavailable` means the engine is down or not configured.
+- `GET /api/places` answers at most 8 places, so it is not paginated.
 
 ## Authentication
 

@@ -44,6 +44,8 @@ describe('Api contract', () => {
       'PUT /api/live/{id} → 200 400 401 404 500',
       'DELETE /api/live/{id} → 204 400 401 404 500',
       'PUT /api/live/{id}/position → 204 400 401 404 500',
+      'POST /api/routes/plan → 200 400 401 422 429 500 503',
+      'GET /api/places → 200 400 401 429 500 503',
     ])
   })
 })

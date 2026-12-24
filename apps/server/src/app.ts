@@ -41,6 +41,12 @@ import { PhotoStore } from './modules/photos/store.ts'
 import { RidesHandlers } from './modules/rides/http.ts'
 import { RidesRepo } from './modules/rides/repo.ts'
 import { Rides } from './modules/rides/service.ts'
+import { GraphHopperEngine } from './modules/routing/graphhopper.ts'
+import { RoutingHandlers } from './modules/routing/http.ts'
+import { PlaceSearch } from './modules/routing/photon.ts'
+import { RoutingRepo } from './modules/routing/repo.ts'
+import { RoutingHttp } from './modules/routing/routing-http.ts'
+import { Routing } from './modules/routing/service.ts'
 import { SyncHandlers } from './modules/sync/http.ts'
 import { SyncRepo } from './modules/sync/repo.ts'
 import { Sync } from './modules/sync/service.ts'
@@ -53,7 +59,8 @@ const Repositories = Layer.mergeAll(
   FinesRepo.layer,
   GarageRepo.layer,
   SyncRepo.layer,
-  LiveRepo.layer
+  LiveRepo.layer,
+  RoutingRepo.layer
 ).pipe(Layer.provide(DatabaseLive))
 
 const Services = Layer.mergeAll(
@@ -64,9 +71,17 @@ const Services = Layer.mergeAll(
   Fines.layer,
   Garage.layer,
   Sync.layer,
-  Live.layer
+  Live.layer,
+  Routing.layer
 ).pipe(
-  Layer.provide([Repositories, PhotoStore.layerDisk, Runt.layer, Simit.layer])
+  Layer.provide([
+    Repositories,
+    PhotoStore.layerDisk,
+    Runt.layer,
+    Simit.layer,
+    GraphHopperEngine,
+    PlaceSearch.layerPhoton,
+  ])
 )
 
 const ApiRoutes = HttpApiBuilder.layer(Api, {
@@ -82,6 +97,7 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
     GarageHandlers,
     SyncHandlers,
     LiveHandlers,
+    RoutingHandlers,
   ]),
   Layer.provide([RequestValidationLive, ErrorBoundaryLive, AuthenticationLive])
 )
@@ -105,6 +121,7 @@ export const AppRoutes = AppRoutesWithoutClients.pipe(
     RuntHttp.layer,
     CaptchaSolver.layer,
     SimitHttp.layer,
+    RoutingHttp.layer,
     Mailer.layer,
     DatabaseLive,
   ])

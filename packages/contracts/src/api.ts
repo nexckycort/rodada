@@ -8,6 +8,7 @@ import { GarageApi } from './modules/garage/contract.ts'
 import { LiveApi } from './modules/live/contract.ts'
 import { PhotosApi } from './modules/photos/contract.ts'
 import { RidesApi } from './modules/rides/contract.ts'
+import { RoutingApi } from './modules/routing/contract.ts'
 import { SyncApi } from './modules/sync/contract.ts'
 
 export const Api = HttpApi.make('RodadaApi')
@@ -20,5 +21,6 @@ export const Api = HttpApi.make('RodadaApi')
   .add(GarageApi)
   .add(SyncApi)
   .add(LiveApi)
+  .add(RoutingApi)
   .middleware(RequestValidation)
   .middleware(ErrorBoundary)

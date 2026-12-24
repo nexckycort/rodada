@@ -67,6 +67,22 @@ export {
   LiveShareNotFound,
 } from './modules/live/contract.ts'
 export {
+  Coordinate,
+  CurveLevel,
+  LOOP_MAX_M,
+  LOOP_MIN_M,
+  Place,
+  PlaceList,
+  PlaceQuery,
+  PlannedRoute,
+  PlanRouteInput,
+  RouteNotFound,
+  RouteTrip,
+  RoutingApi,
+  RoutingLimitReached,
+  RoutingUnavailable,
+} from './modules/routing/contract.ts'
+export {
   SyncApi,
   RideVersion,
   SyncChange,
