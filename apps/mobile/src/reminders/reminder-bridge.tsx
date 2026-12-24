@@ -25,7 +25,16 @@ const refresh = () => {
 
 const openNotice = async (response: NotificationResponse) => {
   const data = response.notification.request.content.data
-  if (data?.open === 'record') return router.navigate('/record')
+  if (data?.open === 'record')
+    return router.navigate({
+      pathname: '/record',
+      params: typeof data.start === 'string' ? { start: data.start } : {},
+    })
+  if (data?.open === 'ride' && typeof data.rideId === 'string')
+    return router.navigate({
+      pathname: '/ride/[id]',
+      params: { id: data.rideId },
+    })
   const bikeId = data?.bikeId
   if (typeof bikeId !== 'string') return
   await setActiveBike(bikeId)

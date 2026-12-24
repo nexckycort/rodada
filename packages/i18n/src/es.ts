@@ -1,4 +1,5 @@
 import { esAccount } from './es-account.ts'
+import { esAutoRide } from './es-auto-ride.ts'
 import { esBackup } from './es-backup.ts'
 import { esBike } from './es-bike.ts'
 import { esCommon } from './es-common.ts'
@@ -29,6 +30,7 @@ export const es = {
   sos: esSos,
   lean: esLean,
   live: esLive,
+  autoRide: esAutoRide,
   bike: esBike,
   settings: esSettings,
   account: esAccount,

@@ -94,6 +94,10 @@ export default function RootLayout() {
                 name='backup'
                 options={{ title: strings.backup.title }}
               />
+              <Stack.Screen
+                name='auto-ride'
+                options={{ title: strings.autoRide.title }}
+              />
               <Stack.Screen name='sos' options={{ title: strings.sos.title }} />
               <Stack.Screen
                 name='offline-maps'

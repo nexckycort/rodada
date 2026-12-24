@@ -1,4 +1,5 @@
 import { enAccount } from './en-account.ts'
+import { enAutoRide } from './en-auto-ride.ts'
 import { enBackup } from './en-backup.ts'
 import { enBike } from './en-bike.ts'
 import { enCommon } from './en-common.ts'
@@ -30,6 +31,7 @@ export const en: Strings = {
   sos: enSos,
   lean: enLean,
   live: enLive,
+  autoRide: enAutoRide,
   bike: enBike,
   settings: enSettings,
   account: enAccount,
