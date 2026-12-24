@@ -5,7 +5,7 @@ import {
   RoutingLimitReached,
   RoutingUnavailable,
 } from '@rodada/contracts'
-import { thinBetween } from '@rodada/core'
+import { routeLine, thinBetween } from '@rodada/core'
 import { Context, Effect, Layer } from 'effect'
 import { env } from '../../config/env.ts'
 import { type EngineDown, RoutingEngine } from './engine.ts'
@@ -88,7 +88,7 @@ const toPlannedRoute = (route: PlanCandidate): PlannedRoute => {
           point.alt === null ? null : Math.round(point.alt),
         ] as const
     ),
-    distanceM: Math.round(route.distanceM),
+    distanceM: Math.round(routeLine(line.points, false).lengthM),
     durationS: Math.round(route.durationS),
     curves: route.curves,
     surface: {
