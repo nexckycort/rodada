@@ -8,16 +8,17 @@ bun run test   # pruebas sobre trazas sintéticas de fixtures/
 
 ## API
 
-| Módulo           | Funciones                                                                   |
-| ---------------- | --------------------------------------------------------------------------- |
-| `geo.ts`         | `haversineM`, `simplify` (Douglas–Peucker en metros)                        |
-| `live.ts`        | `initialAutoPause`, `stepAutoPause`, `initialLive`, `stepLive`, `liveStats` |
-| `analyze.ts`     | `analyzeRide`, `cropSamples`                                                |
-| `lean.ts`        | `analyzeLean`, `leanDeg`                                                    |
-| `stillness.ts`   | `initialStillness`, `stepStillness`, `stillMs`                              |
-| `track-codec.ts` | `encodeSamples`, `decodeSamples`                                            |
-| `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                    |
-| `gpx.ts`         | `toGpx`                                                                     |
+| Módulo           | Funciones                                                                                 |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| `geo.ts`         | `haversineM`, `simplify` (Douglas–Peucker en metros)                                      |
+| `live.ts`        | `initialAutoPause`, `stepAutoPause`, `initialLive`, `stepLive`, `liveStats`               |
+| `analyze.ts`     | `analyzeRide`, `cropSamples`                                                              |
+| `lean.ts`        | `analyzeLean`, `leanDeg`                                                                  |
+| `stillness.ts`   | `initialStillness`, `stepStillness`, `stillMs`                                            |
+| `track-codec.ts` | `encodeSamples`, `decodeSamples`                                                          |
+| `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                                  |
+| `pico-y-placa/`  | `cityDay`, `colombianHolidays`, `PICO_Y_PLACA_RULES` ([docs](../../docs/pico-y-placa.md)) |
+| `gpx.ts`         | `toGpx`                                                                                   |
 
 `live.ts` es incremental: cada muestra cuesta O(1) y el estado es un objeto inmutable que se puede guardar. `analyzeRide` usa exactamente la misma máquina de estados sobre todas las muestras guardadas, y además corrige hacia atrás el inicio y el fin de cada pausa, así que el resumen final es un poco más preciso que lo que se ve en vivo.
 

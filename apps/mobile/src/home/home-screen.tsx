@@ -19,6 +19,7 @@ import { COST_ICON, FUEL_ICON, serviceIcon } from '../garage/icons'
 import { useGarage } from '../garage/queries'
 import { strings } from '../i18n/strings'
 import { hasBackend } from '../lib/backend'
+import { PicoYPlacaCard } from '../pico-y-placa/pico-y-placa-card'
 import { createStyles, useColors } from '../theme/use-theme'
 
 export function HomeScreen() {
@@ -131,6 +132,7 @@ function BikeSummary({ bike }: { bike: Bike }) {
           ) : null}
         </View>
       </Pressable>
+      <PicoYPlacaCard plate={bike.plate} />
       <QuickActions bikeId={bike.id} />
       <Section>
         <SectionHeader title={strings.garage.next} />

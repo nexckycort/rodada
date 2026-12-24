@@ -21,6 +21,22 @@ const shareGpx = async (rideId: string) => {
   })
 }
 
+export function WatchRide({ rideId }: { rideId: string }) {
+  return (
+    <Button
+      size='lg'
+      onPress={() =>
+        router.push({ pathname: '/ride/[id]/replay', params: { id: rideId } })
+      }
+    >
+      <ButtonIcon
+        name={{ ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' }}
+      />
+      <ButtonText>{strings.replay.watch}</ButtonText>
+    </Button>
+  )
+}
+
 export function RideActions({ rideId }: { rideId: string }) {
   const styles = useStyles()
   return (

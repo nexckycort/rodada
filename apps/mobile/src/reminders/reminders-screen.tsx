@@ -17,6 +17,9 @@ import { serviceLabel } from '../garage/labels'
 import { useGarage } from '../garage/queries'
 import { locale, strings } from '../i18n/strings'
 import { formatDay } from '../papers/legal-status'
+import { PICO_Y_PLACA_ICON } from '../pico-y-placa/icon'
+import { ReminderSwitches } from '../pico-y-placa/reminder-switches'
+import { useCitiesChosen } from '../pico-y-placa/settings'
 import { setReminder, usePreferences } from '../settings/preferences'
 import { createStyles } from '../theme/use-theme'
 import { noticeText } from './notice-text'
@@ -44,6 +47,7 @@ const UPCOMING = 8
 export function RemindersScreen() {
   const reminders = usePreferences((state) => state.reminders)
   const bike = useActiveBike()
+  const citiesChosen = useCitiesChosen()
   return (
     <ScrollScreen edges='bottom'>
       <PermissionCard />
@@ -58,6 +62,7 @@ export function RemindersScreen() {
           />
         ))}
       </Card>
+      {citiesChosen ? <ReminderSwitches /> : null}
       <UpcomingNotices />
       {bike.data ? <Intervals bikeId={bike.data.id} /> : null}
     </ScrollScreen>
@@ -84,6 +89,7 @@ export function PermissionCard() {
 
 const iconOf = (item: NoticeItem | undefined) => {
   if (item?.type === 'document') return documentIcon(item.kind)
+  if (item?.type.startsWith('pico-y-placa')) return PICO_Y_PLACA_ICON
   return serviceIcon(item?.type === 'service' ? item.kind : 'tire-pressure')
 }
 

@@ -4,12 +4,15 @@ import { enBackup } from './en-backup.ts'
 import { enBike } from './en-bike.ts'
 import { enCommon } from './en-common.ts'
 import { enGarage } from './en-garage.ts'
+import { enGroups } from './en-groups.ts'
 import { enHome } from './en-home.ts'
 import { enLean } from './en-lean.ts'
 import { enLive } from './en-live.ts'
 import { enOfflineMaps } from './en-offline-maps.ts'
 import { enOnboarding } from './en-onboarding.ts'
+import { enPicoYPlaca } from './en-pico-y-placa.ts'
 import { enRecording } from './en-recording.ts'
+import { enReplay } from './en-replay.ts'
 import { enRides } from './en-rides.ts'
 import { enSettings } from './en-settings.ts'
 import { enSos } from './en-sos.ts'
@@ -25,17 +28,20 @@ export const en: Strings = {
   home: enHome,
   recording: enRecording,
   rides: enRides,
+  replay: enReplay,
   stops: enStops,
   backup: enBackup,
   offlineMaps: enOfflineMaps,
   sos: enSos,
   lean: enLean,
   live: enLive,
+  groups: enGroups,
   autoRide: enAutoRide,
   bike: enBike,
   settings: enSettings,
   account: enAccount,
   onboarding: enOnboarding,
   vehicle: enVehicle,
+  picoYPlaca: enPicoYPlaca,
   widget: enWidget,
 }

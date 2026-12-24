@@ -1,0 +1,118 @@
+import type { esGroups } from './es-groups.ts'
+
+export const enGroups: typeof esGroups = {
+  title: 'Group ride',
+  button: 'Group',
+  open: (name: string) => `Open the group ${name}`,
+  intro:
+    'See on the map who is riding with you and get a notice if someone stops or falls behind.',
+  privacy:
+    'The group sees your name and last location only while you record. You can stop at any time. Everything is erased when you leave, when the group ends or after 12 hours.',
+  create: 'Create a group',
+  joinTitle: 'I have a code',
+  code: 'Code',
+  codePlaceholder: 'ABCD-EFGH',
+  next: 'Continue',
+  accountTitle: 'Riding in a group needs an account',
+  accountBody:
+    'Locations travel over the internet between you. Create your account or sign in and you come back here to continue.',
+  form: {
+    title: 'New group',
+    name: 'Group name',
+    namePlaceholder: 'Sunday ride to La Calera',
+    meeting: 'Meeting point (optional)',
+    meetingPlaceholder: 'Gas station at the north exit',
+    here: 'The point is where I am now',
+    hereHint: 'So the group can ask for directions',
+    submit: 'Create group',
+    noPosition:
+      "We couldn't tell where you are. Try outdoors or create the group without marking the point.",
+  },
+  join: {
+    title: 'Join the group',
+    invited: 'You are invited to a group ride',
+    submit: 'Join the group',
+    replaces: (name: string) => `If you join, you leave the group ${name}.`,
+  },
+  errors: {
+    notFound:
+      "That code doesn't work. It may be mistyped or the group already ended. Ask for a new one.",
+    full: 'The group already has 30 people and has no room left.',
+    attempts: 'Too many attempts. Wait 10 minutes and try again.',
+    offline: 'No connection to the server. Try when you have signal.',
+    unknown: 'Something went wrong. Try again.',
+  },
+  until: (time: string) => `Active until ${time}`,
+  meetingPoint: 'Meeting point',
+  directions: 'Directions',
+  directionsError: "We couldn't find a maps app.",
+  invite: 'Invite',
+  inviteHint: 'Share the link, read the code out or show the QR.',
+  showQr: 'Show QR',
+  hideQr: 'Hide QR',
+  qrLabel: 'QR code to join the group. Scan it with the phone camera.',
+  codeLabel: (letters: string) => `Group code: ${letters}`,
+  message: (name: string, url: string, code: string) =>
+    `Let's ride together in “${name}”. Join from Rodada: ${url}\nCode: ${code}`,
+  share: 'Share my location',
+  shareState: {
+    on: 'The group sees you on the map',
+    waiting: 'No signal. We keep trying; the ride records anyway.',
+    off: "The group doesn't see you. You still see those who share.",
+    idle: 'The group will see you when you start recording',
+    stopping: 'Removing your location. It completes when there is signal.',
+  },
+  record: 'Go record',
+  banner: {
+    on: 'The group sees you',
+    waiting: 'Group: waiting for signal',
+    off: "The group doesn't see you",
+    idle: 'Visible to the group once you record',
+    stopping: 'Removing your location…',
+    leaving: 'Leaving the group…',
+    stop: 'Stop',
+    resume: 'Share',
+  },
+  riders: (count: number) => (count === 1 ? '1 person' : `${count} people`),
+  you: 'You',
+  organizer: 'Organizer',
+  alone: 'Nobody else yet. Invite your group.',
+  status: {
+    hidden: 'Not sharing location',
+    riding: 'Riding',
+    seen: (time: string) => `Seen ${time} ago`,
+    stopped: (time: string) => `Stopped ${time} ago`,
+    lost: (time: string) => `No signal for ${time}`,
+  },
+  away: (distance: string) => `${distance} away`,
+  updateWaiting: 'Offline: there may be changes we cannot see.',
+  remove: (name: string) => `Remove ${name}`,
+  removeTitle: (name: string) => `Remove ${name}?`,
+  removeBody: "They stop seeing the group and can't join again with the code.",
+  removeConfirm: 'Remove',
+  removeError: "We couldn't remove that person. Check your connection.",
+  leave: 'Leave the group',
+  leaveTitle: 'Leave the group?',
+  leaveBody:
+    'Your location is erased from the group. The ride keeps recording and you can come back with the code.',
+  end: 'End the group',
+  endTitle: 'End the group for everyone?',
+  endBody:
+    "Nobody will see each other and locations are erased. Everyone's ride keeps recording.",
+  leavingTitle: 'Leaving the group',
+  leavingBody:
+    'You no longer share your location. We tell the server as soon as there is signal, even if you close the app.',
+  gone: (name: string) => `You are no longer in the group “${name}”`,
+  goneBody:
+    'The group ended, expired or you were removed. Nobody there sees you.',
+  alerts: {
+    channel: 'Group rides',
+    stopped: (name: string, time: string) => `${name} stopped ${time} ago`,
+    behind: (name: string, distance: string) => `${name} is ${distance} behind`,
+    body: 'Tap to see the group.',
+    permissionTitle: 'Turn on notices',
+    permissionBody:
+      "Without notification permission we can't tell you if someone stops or falls behind.",
+    permissionButton: 'Turn on notices',
+  },
+}

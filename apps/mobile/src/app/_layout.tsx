@@ -10,6 +10,7 @@ import { queryClient } from '../components/query-client'
 import { font } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { hasBackend } from '../lib/backend'
+import { RulesBridge } from '../pico-y-placa/rules-bridge'
 import { recoverActiveRide } from '../recording/recorder'
 import { ReminderBridge } from '../reminders/reminder-bridge'
 import { SyncTrigger } from '../sync/sync-trigger'
@@ -67,6 +68,7 @@ export default function RootLayout() {
         <ReminderBridge />
         {hasBackend ? <SessionBridge /> : null}
         {hasBackend ? <SyncTrigger /> : null}
+        {hasBackend ? <RulesBridge /> : null}
         <ThemeScope name={name}>
           <ThemeProvider value={navigationThemes[name]}>
             <StatusBar
@@ -93,6 +95,10 @@ export default function RootLayout() {
               <Stack.Screen
                 name='backup'
                 options={{ title: strings.backup.title }}
+              />
+              <Stack.Screen
+                name='pico-y-placa'
+                options={{ title: strings.picoYPlaca.title }}
               />
               <Stack.Screen
                 name='auto-ride'
@@ -145,6 +151,10 @@ export default function RootLayout() {
                 options={{ title: strings.stops.photos }}
               />
               <Stack.Screen
+                name='ride/[id]/replay'
+                options={{ title: strings.replay.title }}
+              />
+              <Stack.Screen
                 name='ride/[id]/share'
                 options={{ title: strings.rides.share.title }}
               />
@@ -153,6 +163,18 @@ export default function RootLayout() {
                 options={{ title: strings.bike.edit }}
               />
               <Stack.Protected guard={hasBackend}>
+                <Stack.Screen
+                  name='group/index'
+                  options={{ title: strings.groups.title }}
+                />
+                <Stack.Screen
+                  name='group/new'
+                  options={{ title: strings.groups.form.title }}
+                />
+                <Stack.Screen
+                  name='group/[code]'
+                  options={{ title: strings.groups.join.title }}
+                />
                 <Stack.Screen
                   name='account/index'
                   options={{ title: strings.account.title }}
