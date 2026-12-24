@@ -10,15 +10,18 @@ import { queryClient } from '../components/query-client'
 import { useRecorder } from '../recording/recorder'
 import { usePreferences } from '../settings/preferences'
 import { setActiveBike } from '../storage/bikes'
+import { refreshWidget } from '../widget/refresh'
 import { refreshReminders } from './notifier'
 import { reminderKeys } from './queries'
 
 const LOCAL_DATA = new Set<unknown>(['bikes', 'garage', 'rides'])
 
-const refresh = () =>
+const refresh = () => {
+  void refreshWidget().catch(() => undefined)
   void refreshReminders()
     .catch(() => undefined)
     .then(() => queryClient.invalidateQueries({ queryKey: reminderKeys.all }))
+}
 
 const openNotice = async (response: NotificationResponse) => {
   const data = response.notification.request.content.data

@@ -12,6 +12,7 @@ import { enSettings } from './en-settings.ts'
 import { enSos } from './en-sos.ts'
 import { enStops } from './en-stops.ts'
 import { enVehicle } from './en-vehicle.ts'
+import { enWidget } from './en-widget.ts'
 import type { Strings } from './es.ts'
 
 export const en: Strings = {
@@ -30,4 +31,5 @@ export const en: Strings = {
   account: enAccount,
   onboarding: enOnboarding,
   vehicle: enVehicle,
+  widget: enWidget,
 }
