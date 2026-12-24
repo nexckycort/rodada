@@ -12,6 +12,7 @@ import { esSettings } from './es-settings.ts'
 import { esSos } from './es-sos.ts'
 import { esStops } from './es-stops.ts'
 import { esVehicle } from './es-vehicle.ts'
+import { esWidget } from './es-widget.ts'
 
 export const es = {
   appName: 'Rodada',
@@ -29,6 +30,7 @@ export const es = {
   account: esAccount,
   onboarding: esOnboarding,
   vehicle: esVehicle,
+  widget: esWidget,
 }
 
 export type Strings = typeof es

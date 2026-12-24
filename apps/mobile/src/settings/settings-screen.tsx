@@ -1,8 +1,16 @@
 import Constants from 'expo-constants'
-import { type Href, router } from 'expo-router'
+import { router } from 'expo-router'
 import type { SymbolViewProps } from 'expo-symbols'
 import { type ReactNode, useState } from 'react'
-import { Linking, Platform, Pressable, Switch, Text, View } from 'react-native'
+import {
+  Alert,
+  Linking,
+  Platform,
+  Pressable,
+  Switch,
+  Text,
+  View,
+} from 'react-native'
 import { useSession } from '../auth/session'
 import { Card, CardTitle } from '../components/ui/card'
 import { Icon } from '../components/ui/icon'
@@ -22,6 +30,7 @@ import {
   type ThemePreference,
 } from '../theme/preference'
 import { createStyles, useColors } from '../theme/use-theme'
+import { pinWidget } from '../widget/pin'
 import { useKeepScreenOn, useSaveKeepScreenOn } from './keep-awake-queries'
 import { setUnits, usePreferences } from './preferences'
 
@@ -75,7 +84,7 @@ export function SettingsScreen() {
         icon={{ ios: 'motorcycle', android: 'two_wheeler', web: 'two_wheeler' }}
         title={strings.vehicle.vehicles.title}
         hint={strings.vehicle.vehicles.hint}
-        to='/(tabs)/bike'
+        onPress={() => router.push('/(tabs)/bike')}
       />
       <LinkCard
         icon={{
@@ -85,7 +94,7 @@ export function SettingsScreen() {
         }}
         title={strings.garage.reminders.title}
         hint={strings.garage.reminders.entryHint}
-        to='/reminders'
+        onPress={() => router.push('/reminders')}
       />
       <LinkCard
         icon={{
@@ -95,20 +104,28 @@ export function SettingsScreen() {
         }}
         title={strings.backup.title}
         hint={strings.backup.entryHint}
-        to='/backup'
+        onPress={() => router.push('/backup')}
       />
       <LinkCard
         icon={{ ios: 'sos', android: 'sos', web: 'sos' }}
         title={strings.sos.title}
         hint={strings.sos.entryHint}
-        to='/sos'
+        onPress={() => router.push('/sos')}
       />
       {Platform.OS === 'android' ? (
         <LinkCard
           icon={{ ios: 'map', android: 'map', web: 'map' }}
           title={strings.offlineMaps.title}
           hint={strings.offlineMaps.entryHint}
-          to='/offline-maps'
+          onPress={() => router.push('/offline-maps')}
+        />
+      ) : null}
+      {Platform.OS === 'android' ? (
+        <LinkCard
+          icon={{ ios: 'square.grid.2x2', android: 'widgets', web: 'widgets' }}
+          title={strings.widget.title}
+          hint={strings.widget.entryHint}
+          onPress={() => void addWidget()}
         />
       ) : null}
       <Card>
@@ -212,16 +229,20 @@ export function SettingsScreen() {
   )
 }
 
+const addWidget = async () => {
+  if (!(await pinWidget())) Alert.alert(strings.widget.addByHand)
+}
+
 function LinkCard({
   icon,
   title,
   hint,
-  to,
+  onPress,
 }: {
   icon: SymbolViewProps['name']
   title: string
   hint: string
-  to: Href
+  onPress: () => void
 }) {
   const styles = useStyles()
   const colors = useColors()
@@ -229,7 +250,7 @@ function LinkCard({
     <Pressable
       accessibilityRole='button'
       accessibilityLabel={title}
-      onPress={() => router.push(to)}
+      onPress={onPress}
       android_ripple={{ color: colors.pressed }}
       style={styles.account}
     >

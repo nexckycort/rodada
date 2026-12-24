@@ -6,6 +6,8 @@ const EAS_PROJECT_ID = 'fd7058b0-e568-471a-80cb-fdd927167e6e'
 const LOCATION_PERMISSION =
   'Rodada usa tu ubicación para grabar el recorrido de tu rodada, también con la pantalla apagada.'
 
+const WIDGET_REFRESH_MS = 6 * 60 * 60 * 1000
+
 const MANROPE = [
   { path: './assets/fonts/Manrope-Regular.ttf', weight: 400 },
   { path: './assets/fonts/Manrope-Medium.ttf', weight: 500 },
@@ -77,6 +79,29 @@ const config: ExpoConfig = {
       {
         icon: './assets/adaptive-icon-monochrome.png',
         color: themes.light.primary,
+      },
+    ],
+    [
+      'react-native-android-widget',
+      {
+        fonts: [
+          './assets/fonts/Manrope-SemiBold.ttf',
+          './assets/fonts/Manrope-Bold.ttf',
+        ],
+        widgets: [
+          {
+            name: 'Moto',
+            label: 'Mi moto',
+            description: 'Lo que le toca a tu moto y un botón para rodar',
+            previewImage: './assets/widget-preview.png',
+            minWidth: '250dp',
+            minHeight: '110dp',
+            targetCellWidth: 4,
+            targetCellHeight: 2,
+            resizeMode: 'horizontal|vertical',
+            updatePeriodMillis: WIDGET_REFRESH_MS,
+          },
+        ],
       },
     ],
     '@maplibre/maplibre-react-native',

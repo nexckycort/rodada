@@ -2,3 +2,6 @@
 import './src/recording/task'
 // oxlint-disable-next-line import/no-unassigned-import -- expo-router entry point
 import 'expo-router/entry'
+import { registerWidget } from './src/widget/task'
+
+registerWidget()

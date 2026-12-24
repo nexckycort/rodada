@@ -61,7 +61,7 @@ Android primero (domina en LatAm y es donde está el problema de MIUI). La misma
 ## Fases siguientes
 
 - **Fase 2 — Seguridad y grupo:** detección de caídas con cuenta regresiva de 60 s, compartir viaje en vivo con enlace web, **rodadas en grupo en vivo** (código o QR, alertas "X se detuvo hace 3 min" / "X va más de 2 km atrás", punto de encuentro), publicación en iOS.
-- **Hecho después del MVP — La moto al día:** mantenimiento por km y fecha, SOAT, tecnomecánica y otros documentos con avisos, gasolina con consumo real, gastos, varias motos, historial en PDF, copia de seguridad en archivo, importar GPX de otras apps, compartir dónde estoy, mapas sin conexión de la zona (Android), SOS por SMS a contactos de emergencia (sin datos ni servidor; la persona toca enviar) y sincronización en ambos sentidos. Sale de [las quejas de otras apps](resenas-quejas.md).
+- **Hecho después del MVP — La moto al día:** mantenimiento por km y fecha, SOAT, tecnomecánica y otros documentos con avisos, gasolina con consumo real, gastos, varias motos, historial en PDF, copia de seguridad en archivo, importar GPX de otras apps, compartir dónde estoy, mapas sin conexión de la zona (Android), SOS por SMS a contactos de emergencia (sin datos ni servidor; la persona toca enviar), widget de la moto (Android) y sincronización en ambos sentidos. Sale de [las quejas de otras apps](resenas-quejas.md).
 - **Fase 3 — Social:** feed, kudos y comentarios, clubes y rodadas programadas, retos mensuales.
 - **Fase 4 — Rutas:** planificar rutas curvas, navegación básica, inclinación estimada, video del recorrido, rutas de la comunidad.
 
