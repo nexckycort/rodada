@@ -15,14 +15,17 @@ export const usePlayback = () => {
 export const usePlaybackState = <T>(select: (state: PlaybackState) => T) =>
   useStore(usePlayback().store, select)
 
-export const useFrame = (timesPerSecond: number): ReplayFrame => {
+export const useFrame = (timesPerSecond: number, leadS = 0): ReplayFrame => {
   const { replay } = usePlayback()
   const step = usePlaybackState((state) =>
     state.timeS >= replay.durationS
       ? Infinity
       : Math.floor(state.timeS * timesPerSecond)
   )
-  return replayAt(replay, Math.min(replay.durationS, step / timesPerSecond))
+  return replayAt(
+    replay,
+    Math.min(replay.durationS, step / timesPerSecond + leadS)
+  )
 }
 
 export const useAutoplay = (ready: boolean) => {

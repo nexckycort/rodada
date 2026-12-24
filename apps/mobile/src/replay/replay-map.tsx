@@ -20,12 +20,18 @@ import { MAP_STYLES } from '../map/ride-map-props'
 import { createStyles, useColors, useThemeName } from '../theme/use-theme'
 import { type PlaybackState, RATE_VALUES } from './playback-state'
 import { pointsAt, routeLines } from './route-lines'
-import { useAutoplay, useFrame, usePlayback } from './use-playback'
+import {
+  useAutoplay,
+  useFrame,
+  usePlayback,
+  usePlaybackState,
+} from './use-playback'
 
 const LINE = { 'line-cap': 'round', 'line-join': 'round' } as const
 const CAMERA_EVERY_MS = 100
 const CAMERA_EASE_MS = 160
 const TRAIL_PER_SECOND = 10
+const TRAIL_LEAD_S = 0.2
 const GIVE_UP_ON_MAP_MS = 10_000
 
 export function ReplayMap({
@@ -179,7 +185,13 @@ const cameraView = (camera: ReplayCamera, width: number) => ({
 function Trail() {
   const colors = useColors()
   const { replay } = usePlayback()
-  const frame = useFrame(TRAIL_PER_SECOND)
+  const playing = usePlaybackState((state) => state.playing)
+  const rate = usePlaybackState((state) => state.rate)
+  const frame = useFrame(
+    TRAIL_PER_SECOND,
+    playing ? TRAIL_LEAD_S * RATE_VALUES[rate] : 0
+  )
+  const flying = frame.phase !== 'intro' && frame.phase !== 'outro'
   const last = Math.floor(frame.reach)
   const done = [
     ...replay.path.slice(0, last + 1),
@@ -213,7 +225,10 @@ function Trail() {
           paint={{ 'line-color': colors.route, 'line-width': 5 }}
         />
       </GeoJSONSource>
-      <GeoJSONSource id='replay-ends' data={pointsAt([frame.point])}>
+      <GeoJSONSource
+        id='replay-ends'
+        data={pointsAt(flying ? [] : [frame.point])}
+      >
         <Layer
           id='replay-ends-dot'
           type='circle'

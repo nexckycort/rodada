@@ -16,6 +16,7 @@ import { within } from './within'
 
 const TILE_PX = 1024
 const OVERVIEW_PX = 1536
+const CREDIT_MARGIN = 48
 const STYLE_WAIT_MS = 8000
 const TILE_WAIT_MS = 12_000
 const MAX_FAILURES_IN_A_ROW = 2
@@ -93,17 +94,31 @@ const photographTiles = async (
   return files
 }
 
-const photograph = (tile: GroundTile, style: string) => {
-  const size = Math.round(
+const sizeOf = (tile: GroundTile) =>
+  Math.round(
     (tile.id === 'overview' ? OVERVIEW_PX : TILE_PX) / PixelRatio.get()
   )
+
+export const withoutCredit = (tile: GroundTile, image: SkImage) => {
+  const size = sizeOf(tile)
+  const share = CREDIT_MARGIN / (size + 2 * CREDIT_MARGIN)
+  return {
+    x: image.width() * share,
+    y: image.height() * share,
+    width: image.width() * (1 - 2 * share),
+    height: image.height() * (1 - 2 * share),
+  }
+}
+
+const photograph = (tile: GroundTile, style: string) => {
+  const size = sizeOf(tile)
   return within(
     StaticMapImageManager.createImage({
       mapStyle: style,
       center: tileCenter(tile),
       zoom: Math.max(0, zoomForSpan(tile.span, size)),
-      width: size,
-      height: size,
+      width: size + 2 * CREDIT_MARGIN,
+      height: size + 2 * CREDIT_MARGIN,
       output: 'file',
       logo: false,
     }),
