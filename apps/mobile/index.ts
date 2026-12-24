@@ -3,6 +3,7 @@ import './src/recording/task'
 // oxlint-disable-next-line import/no-unassigned-import -- expo-router entry point
 import 'expo-router/entry'
 import { registerAutoRide } from './src/auto-ride/register'
+import { registerCar } from './src/car/register'
 import { registerCrashDetection } from './src/crash/register'
 import { registerGroup } from './src/groups/group-store'
 import { registerGuidance } from './src/guidance/guide'
@@ -18,6 +19,7 @@ registerGuidance()
 registerAutoRide()
 registerCrashDetection()
 registerRideActivity()
+registerCar()
 if (hasBackend) {
   registerLiveShare()
   registerGroup()

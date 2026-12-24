@@ -6,6 +6,8 @@ const EAS_PROJECT_ID = 'fd7058b0-e568-471a-80cb-fdd927167e6e'
 const LOCATION_PERMISSION =
   'Rodada usa tu ubicación para grabar el recorrido de tu rodada, también con la pantalla apagada.'
 
+const ANDROID_AUTO = process.env.RODADA_ANDROID_AUTO === '1'
+
 const WIDGET_REFRESH_MS = 6 * 60 * 60 * 1000
 
 const MANROPE = [
@@ -126,6 +128,7 @@ const config: ExpoConfig = {
       },
     ],
     '@maplibre/maplibre-react-native',
+    ['./plugins/android-auto.js', { enabled: ANDROID_AUTO }],
     'expo-maps',
     [
       'expo-location',
