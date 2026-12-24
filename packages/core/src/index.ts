@@ -21,3 +21,19 @@ export {
 export { dropStaleStart } from './stale-start.ts'
 export { decodeSamples, encodeSamples } from './track-codec.ts'
 export { RIDE_TUNING } from './tuning.ts'
+export {
+  buildReplay,
+  type Replay,
+  replayAt,
+  type ReplayCamera,
+  type ReplayFrame,
+  type ReplayStop,
+} from './replay/replay.ts'
+export {
+  groundTransform,
+  mercator,
+  mercatorSpan,
+  projectGround,
+  zoomForSpan,
+} from './replay/projection.ts'
+export { REPLAY_FPS } from './replay/tuning.ts'
