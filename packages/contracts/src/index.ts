@@ -40,6 +40,17 @@ export {
   RefreshDocumentsInput,
 } from './modules/documents/contract.ts'
 export {
+  EmergencyApi,
+  EmergencyClear,
+  EmergencyInput,
+  EmergencyLimitReached,
+  EmergencyNotFound,
+  EmergencyReceipt,
+  EmergencyTooOld,
+  EmergencyUnavailable,
+  MAX_EMERGENCY_CONTACTS,
+} from './modules/emergency/contract.ts'
+export {
   Fine,
   FineKind,
   FinesApi,
