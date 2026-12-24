@@ -5,6 +5,7 @@ import { BikesApi } from './modules/bikes/contract.ts'
 import { DocumentsApi } from './modules/documents/contract.ts'
 import { FinesApi } from './modules/fines/contract.ts'
 import { GarageApi } from './modules/garage/contract.ts'
+import { GroupsApi } from './modules/groups/contract.ts'
 import { LiveApi } from './modules/live/contract.ts'
 import { PhotosApi } from './modules/photos/contract.ts'
 import { PicoYPlacaApi } from './modules/pico-y-placa/contract.ts'
@@ -21,6 +22,7 @@ export const Api = HttpApi.make('RodadaApi')
   .add(GarageApi)
   .add(SyncApi)
   .add(LiveApi)
+  .add(GroupsApi)
   .add(PicoYPlacaApi)
   .middleware(RequestValidation)
   .middleware(ErrorBoundary)

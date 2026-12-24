@@ -106,6 +106,8 @@ El esquema vive en `apps/mobile/src/storage/migrations.ts`.
 | `stop_photos`                                | id del cliente, stop_id, clave en PhotoStore, tamaño, tipo                                                    |
 | `garage_entries`                             | id del cliente, moto, tipo y datos de servicios, gasolina, gastos, documentos y planes                        |
 | `sync_changes`                               | Orden de los cambios de cada usuario; de ahí sale el cursor de `/api/sync/changes`                            |
+| `ride_groups`, `ride_group_members`          | Grupo con código, punto de encuentro y vencimiento; cada persona con solo su última posición                    |
+| `ride_group_bans`, `ride_group_attempts`     | A quién sacaron del grupo; intentos de código por cuenta y por IP (se borran a los 10 minutos)                |
 | `live_shares`                                 | Enlace en vivo: token del enlace, vencimiento y solo la última posición. Se borra al dejar de compartir       |
 
 Todas las tablas de usuario llevan `user_id` (`text`, referencia a `"user"(id)`) y todas las escrituras son **upsert por id del cliente**.
@@ -156,19 +158,17 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 - **Copia sin cuenta:** `src/backup/` escribe todo en un archivo JSONL (una entidad por línea, fotos en base64) y lo restaura sumando, sin borrar nada.
 - **GPX de otras apps:** `core/gpx-import` lee trazas con hora; se guardan como rodadas terminadas sin sumar al odómetro, y se omite la que se cruce en el tiempo con otra existente.
 
-## Ubicación en vivo
+## Funciones con documento propio
 
-- Solo durante una rodada, con cuenta y porque la persona lo pide. `src/live` escucha las muestras de la grabación y manda la última cada 15 s; la grabación no espera ni depende de ese envío.
-- Se corta al terminar o descartar la rodada, con «Dejar de compartir», al cerrar sesión o a las 12 horas. Si no hay señal al cortar, el corte queda guardado y se reintenta, también si la app se cerró.
-- El servidor sirve la página del enlace (`modules/live/page.ts`): MapLibre con OpenFreeMap, sin cuenta ni rastreadores, y consulta la posición cada 10 s.
-- La dirección del enlace sale de `BETTER_AUTH_URL`, que debe ser la dirección pública del servidor.
+- [Widget de iPhone y actividad en vivo](widget-ios.md): cómo funciona, cómo probarlo y qué falta en la cuenta de Apple.
+- [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.
 
 ## Recordatorios
 
 - Notificaciones locales (`expo-notifications`), sin servidor. `src/reminders/plan.ts` calcula los avisos y `notifier.ts` los reprograma cada vez que cambian los datos.
 - Documentos: 30, 15, 7, 3 y 1 día antes, y el mismo día. Mantenimiento: por km o por fecha, lo que llegue primero; la fecha de los km se estima con lo que la persona rueda.
+- **Widget:** `src/widget/content.ts` arma el contenido (moto, kilometraje y `rows.ts`) para las dos plataformas. En Android lo dibuja `react-native-android-widget`, al cambiar los datos y cada seis horas en segundo plano. En iOS, ver [Widget de iPhone y actividad en vivo](widget-ios.md).
 - **Pico y placa:** `core/pico-y-placa` guarda las reglas con fuente y vigencia, y calcula el día en hora de Colombia. `src/pico-y-placa` las muestra y agrega sus avisos (14 días, hasta 20) al mismo plan. Se actualizan desde `GET /api/pico-y-placa`; sin servidor usa la copia local. Detalle en [`pico-y-placa.md`](pico-y-placa.md).
-- **Widget (Android):** `src/widget` lee la base local y lo dibuja con `react-native-android-widget`, al cambiar los datos y cada seis horas en segundo plano. En iOS no existe: pide otra extensión, un App Group y perfiles de firma propios.
 - **Vigía de grabación:** mientras se graba hay dos avisos programados que se posponen con cada punto. Si el sistema mata la app, nadie los pospone y suena "tu rodada dejó de grabar" a los 10 minutos; si la moto no se mueve, "¿terminaste la rodada?" a los 45.
 
 ## Seguridad

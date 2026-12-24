@@ -28,6 +28,7 @@ const refresh = () => {
 const openNotice = async (response: NotificationResponse) => {
   const data = response.notification.request.content.data
   if (data?.open === 'record') return router.navigate('/record')
+  if (data?.open === 'group') return router.navigate('/group')
   if (data?.open === 'pico-y-placa') return router.navigate('/pico-y-placa')
   const bikeId = data?.bikeId
   if (typeof bikeId !== 'string') return
