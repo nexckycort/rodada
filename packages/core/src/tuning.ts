@@ -39,3 +39,22 @@ export const LEAN_TUNING = {
 } as const
 
 export const STILLNESS_TUNING = { radiusM: 100, maxAccuracyM: 50 } as const
+
+export const CRASH_TUNING = {
+  triggerG: 3.5,
+  minPeakG: 3.8,
+  hardPeakG: 7,
+  minTurnDeg: 40,
+  restFrom: { beforeMs: [2500, 500], afterMs: [1500, 3500] },
+  freeFallG: 0.35,
+  freeFallWithinMs: 1500,
+  minSpeedKmh: 25,
+  speedBeforeMs: 8000,
+  minSlowdownMps2: 3,
+  gpsLagMs: 3000,
+  stillKmh: 6,
+  stillRadiusM: 20,
+  stillForMs: 20_000,
+  minStillSamples: 5,
+  giveUpAfterMs: 90_000,
+} as const

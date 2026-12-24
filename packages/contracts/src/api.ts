@@ -3,6 +3,7 @@ import { ErrorBoundary, RequestValidation } from './errors.ts'
 import { AuthApi } from './modules/auth/contract.ts'
 import { BikesApi } from './modules/bikes/contract.ts'
 import { DocumentsApi } from './modules/documents/contract.ts'
+import { EmergencyApi } from './modules/emergency/contract.ts'
 import { FinesApi } from './modules/fines/contract.ts'
 import { GarageApi } from './modules/garage/contract.ts'
 import { GroupsApi } from './modules/groups/contract.ts'
@@ -24,5 +25,6 @@ export const Api = HttpApi.make('RodadaApi')
   .add(LiveApi)
   .add(GroupsApi)
   .add(PicoYPlacaApi)
+  .add(EmergencyApi)
   .middleware(RequestValidation)
   .middleware(ErrorBoundary)

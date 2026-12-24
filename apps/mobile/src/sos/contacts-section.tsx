@@ -8,6 +8,7 @@ import { Section, SectionHeader } from '../components/ui/section'
 import { TextField } from '../components/ui/text-field'
 import { font } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
+import { hasBackend } from '../lib/backend'
 import { createStyles } from '../theme/use-theme'
 import {
   addContact,
@@ -16,7 +17,7 @@ import {
   type SosContact,
   useSosContacts,
 } from './contacts'
-import { cleanPhone } from './emergency'
+import { cleanEmail, cleanPhone } from './emergency'
 
 export function ContactsSection() {
   const styles = useStyles()
@@ -32,7 +33,9 @@ export function ContactsSection() {
         </ListGroup>
       ) : null}
       {contacts.length < MAX_CONTACTS ? <NewContact /> : null}
-      <Text style={styles.muted}>{strings.sos.privacy}</Text>
+      <Text style={styles.muted}>
+        {hasBackend ? strings.sos.privacyWithEmail : strings.sos.privacy}
+      </Text>
     </Section>
   )
 }
@@ -51,7 +54,7 @@ function ContactRow({ contact }: { contact: SosContact }) {
     <ListRow
       icon={{ ios: 'person', android: 'person', web: 'person' }}
       title={contact.name}
-      meta={contact.phone}
+      meta={[contact.phone, contact.email].filter(Boolean).join(' · ')}
     >
       <Button
         size='icon'
@@ -68,13 +71,17 @@ function ContactRow({ contact }: { contact: SosContact }) {
 function NewContact() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
   const valid = cleanPhone(phone)
+  const validEmail = cleanEmail(email)
+  const wrongEmail = email.trim() !== '' && validEmail === null
   const { mutate, isPending } = useMutation({
     networkMode: 'always',
     mutationFn: addContact,
     onSuccess: () => {
       setName('')
       setPhone('')
+      setEmail('')
     },
     onError: () => Alert.alert(strings.sos.saveError),
   })
@@ -96,13 +103,31 @@ function NewContact() {
         keyboardType='phone-pad'
         maxLength={24}
       />
+      {hasBackend ? (
+        <TextField
+          label={strings.sos.email}
+          value={email}
+          onChangeText={setEmail}
+          placeholder={strings.sos.emailHint}
+          keyboardType='email-address'
+          autoCapitalize='none'
+          autoCorrect={false}
+          maxLength={254}
+        />
+      ) : null}
       <Button
         variant='secondary'
-        disabled={isPending || name.trim() === '' || valid === null}
+        disabled={
+          isPending || name.trim() === '' || valid === null || wrongEmail
+        }
         onPress={() =>
           valid === null
             ? undefined
-            : mutate({ name: name.trim(), phone: valid })
+            : mutate({
+                name: name.trim(),
+                phone: valid,
+                ...(validEmail === null ? {} : { email: validEmail }),
+              })
         }
       >
         <ButtonText>{strings.sos.save}</ButtonText>

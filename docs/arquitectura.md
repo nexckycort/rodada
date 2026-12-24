@@ -108,6 +108,7 @@ El esquema vive en `apps/mobile/src/storage/migrations.ts`.
 | `sync_changes`                               | Orden de los cambios de cada usuario; de ahí sale el cursor de `/api/sync/changes`                            |
 | `ride_groups`, `ride_group_members`          | Grupo con código, punto de encuentro y vencimiento; cada persona con solo su última posición                    |
 | `ride_group_bans`, `ride_group_attempts`     | A quién sacaron del grupo; intentos de código por cuenta y por IP (se borran a los 10 minutos)                |
+| `emergency_alerts`, `emergency_mails`         | Avisos de caída y a quién se escribió (solo un HMAC del correo, para limitar abusos). Se borran a los 7 días  |
 | `live_shares`                                 | Enlace en vivo: token del enlace, vencimiento y solo la última posición. Se borra al dejar de compartir       |
 
 Todas las tablas de usuario llevan `user_id` (`text`, referencia a `"user"(id)`) y todas las escrituras son **upsert por id del cliente**.
@@ -164,6 +165,7 @@ La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap e
 ## Funciones con documento propio
 
 - [Widget de iPhone y actividad en vivo](widget-ios.md): cómo funciona, cómo probarlo y qué falta en la cuenta de Apple.
+- [Detección de caídas (beta)](deteccion-de-caidas.md): sensor, decisión, alarma y aviso.
 - [Inicio y final automáticos](inicio-automatico.md): detectar que salí en la moto, por plataforma.
 - [Recorrido animado y video](recorrido-y-video.md): el guion, el reproductor y el codificador.
 - [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.

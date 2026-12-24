@@ -27,6 +27,7 @@ The contract is the only thing the server and the apps share. Old app versions s
 | `live`      | `PUT /api/live/:id`, `PUT /api/live/:id/position`, `DELETE /api/live/:id` — share where I am during a ride |
 | `groups`    | `PUT /api/groups/:id`, `POST /api/groups/join`, `POST /api/groups/:id/sync`, `DELETE /api/groups/:id/members/:memberId`, `DELETE /api/groups/:id` — ride in a group and see each other |
 | `picoYPlaca` | `GET /api/pico-y-placa` — motorcycle restrictions by city, public and read only |
+| `emergency` | `PUT /api/emergency/:id`, `PUT /api/emergency/:id/all-clear` — email the rider's emergency contacts when nobody answers the crash alarm |
 
 `api.test.ts` pins every route and status. `GET /health`, the docs (`/docs`, `/openapi.json`), the page of a live share (`GET /live/:token`, `GET /live/:token/position`) and the group invitation (`GET /g/:code`) live outside the contract.
 
@@ -73,6 +74,14 @@ The app records offline and syncs later, so **the client generates every id** (U
 - `GET /api/pico-y-placa` needs no account. It serves the versioned rules of `@rodada/core` as one document, bounded by the number of cities, so it isn't paginated.
 - The app keeps the highest `version` between its own copy and the server's. A mode, effect or kind it doesn't know decodes as `'unknown'` and shows as unconfirmed.
 - A rule that doesn't fit this shape needs a new route: see [`pico-y-placa.md`](pico-y-placa.md).
+
+## Emergency alert
+
+- `PUT /api/emergency/:id` emails up to 5 addresses with the last position. Repeating it only writes to whoever has not received it, so the app retries until `failed` is 0. `limited` counts the addresses the server refused to write to.
+- Limits, because sign-up does not verify the email: 5 alerts a day per rider, 5 a day per address whoever sends them, fixed texts, and the rider's name loses anything that could become a link. An alert older than 6 hours answers `422`.
+- `PUT /api/emergency/:id/all-clear` writes only to the addresses that got the alert, once.
+- The server never stores the addresses (only an HMAC, to count) nor the position, and forgets everything after 7 days.
+- `503` means no email went out: retry. Without `RESEND_API_KEY` it is always `503`.
 
 ## Authentication
 

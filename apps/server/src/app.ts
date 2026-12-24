@@ -24,6 +24,9 @@ import { DocumentsHandlers } from './modules/documents/http.ts'
 import { DocumentsRepo } from './modules/documents/repo.ts'
 import { Runt, RuntHttp } from './modules/documents/runt.ts'
 import { Documents } from './modules/documents/service.ts'
+import { EmergencyHandlers } from './modules/emergency/http.ts'
+import { EmergencyRepo } from './modules/emergency/repo.ts'
+import { Emergency } from './modules/emergency/service.ts'
 import { FinesHandlers } from './modules/fines/http.ts'
 import { FinesRepo } from './modules/fines/repo.ts'
 import { Fines } from './modules/fines/service.ts'
@@ -59,7 +62,8 @@ const Repositories = Layer.mergeAll(
   GarageRepo.layer,
   SyncRepo.layer,
   LiveRepo.layer,
-  GroupsRepo.layer
+  GroupsRepo.layer,
+  EmergencyRepo.layer
 ).pipe(Layer.provide(DatabaseLive))
 
 const Services = Layer.mergeAll(
@@ -72,7 +76,8 @@ const Services = Layer.mergeAll(
   Sync.layer,
   Live.layer,
   Groups.layer,
-  PicoYPlaca.layer
+  PicoYPlaca.layer,
+  Emergency.layer
 ).pipe(
   Layer.provide([Repositories, PhotoStore.layerDisk, Runt.layer, Simit.layer])
 )
@@ -92,6 +97,7 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
     LiveHandlers,
     GroupsHandlers,
     PicoYPlacaHandlers,
+    EmergencyHandlers,
   ]),
   Layer.provide([RequestValidationLive, ErrorBoundaryLive, AuthenticationLive])
 )

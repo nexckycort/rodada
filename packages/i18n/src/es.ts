@@ -3,6 +3,7 @@ import { esAutoRide } from './es-auto-ride.ts'
 import { esBackup } from './es-backup.ts'
 import { esBike } from './es-bike.ts'
 import { esCommon } from './es-common.ts'
+import { esCrash } from './es-crash.ts'
 import { esGarage } from './es-garage.ts'
 import { esGroups } from './es-groups.ts'
 import { esHome } from './es-home.ts'
@@ -36,6 +37,7 @@ export const es = {
   live: esLive,
   groups: esGroups,
   autoRide: esAutoRide,
+  crash: esCrash,
   bike: esBike,
   settings: esSettings,
   account: esAccount,
