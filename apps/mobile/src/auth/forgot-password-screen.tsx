@@ -8,7 +8,8 @@ import { TextField } from '../components/ui/text-field'
 import { font } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { createStyles } from '../theme/use-theme'
-import { AuthForm, authErrorText } from './auth-form'
+import { AuthForm } from './auth-form'
+import { authErrorText } from './error-text'
 import { requestPasswordCode, resetPassword } from './session'
 
 export function ForgotPasswordScreen() {

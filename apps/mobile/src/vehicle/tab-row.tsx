@@ -12,13 +12,7 @@ import { createStyles } from '../theme/use-theme'
 
 export type Tab = keyof typeof strings.garage.tabs
 
-export const TABS: readonly Tab[] = [
-  'overview',
-  'care',
-  'fuel',
-  'costs',
-  'documents',
-]
+const TABS: readonly Tab[] = ['overview', 'care', 'fuel', 'costs', 'documents']
 
 const PEEK = 72
 

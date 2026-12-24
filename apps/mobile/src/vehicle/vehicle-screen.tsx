@@ -19,7 +19,7 @@ import { useGarage } from '../garage/queries'
 import type { Garage } from '../garage/records'
 import { strings } from '../i18n/strings'
 import { createStyles, useColors } from '../theme/use-theme'
-import { type Tab, TabRow, TABS } from './tab-row'
+import { type Tab, TabRow } from './tab-row'
 
 const TAB_VIEWS: Record<
   Tab,
@@ -74,7 +74,9 @@ export function VehicleScreen({
 }
 
 const tabFrom = (requested: string | undefined): Tab =>
-  TABS.find((candidate) => candidate === requested) ?? 'overview'
+  requested !== undefined && isTab(requested) ? requested : 'overview'
+
+const isTab = (value: string): value is Tab => Object.hasOwn(TAB_VIEWS, value)
 
 function BikeHeader({ bike, garage }: { bike: Bike; garage: Garage | null }) {
   const styles = useStyles()

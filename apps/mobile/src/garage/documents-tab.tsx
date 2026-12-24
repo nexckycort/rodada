@@ -23,8 +23,9 @@ export function DocumentsTab({ bike, garage }: { bike: Bike; garage: Garage }) {
   const missing = requiredDocuments(region).filter((kind) =>
     current.every((document) => document.data.kind !== kind)
   )
+  const currentIds = new Set(current.map((document) => document.id))
   const previous = garage.documents.filter(
-    (document) => !current.includes(document)
+    (document) => !currentIds.has(document.id)
   )
   const history = useShowMore(previous)
   return (

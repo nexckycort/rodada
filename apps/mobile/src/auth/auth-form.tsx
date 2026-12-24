@@ -6,12 +6,8 @@ import { Button, ButtonSpinner, ButtonText } from '../components/ui/button'
 import { Card } from '../components/ui/card'
 import { ScreenTitle, ScrollScreen } from '../components/ui/screen'
 import { font } from '../components/ui/tokens'
-import { strings } from '../i18n/strings'
 import { createStyles } from '../theme/use-theme'
-import { AuthError } from './session'
-
-export const authErrorText = (error: Error | null) =>
-  strings.account.errors[error instanceof AuthError ? error.key : 'unknown']
+import { authErrorText } from './error-text'
 
 export function AuthForm({
   submitLabel,

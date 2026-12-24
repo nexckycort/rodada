@@ -8,7 +8,8 @@ import { font } from '../../components/ui/tokens'
 import { strings } from '../../i18n/strings'
 import { createStyles } from '../../theme/use-theme'
 import { useSetOdometer } from '../queries'
-import { editable, odometerFrom, OdometerField } from './fields'
+import { editable, odometerFrom } from './field-values'
+import { OdometerField } from './fields'
 import type { FormTarget } from './form-target'
 
 export function OdometerForm({ bike }: FormTarget) {

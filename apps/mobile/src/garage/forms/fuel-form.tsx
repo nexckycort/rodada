@@ -14,13 +14,12 @@ import {
   bikeCurrency,
   editable,
   initialOdometer,
-  MoneyField,
   moneyFrom,
   odometerFrom,
-  OdometerField,
   optionalLabel,
   optionalText,
-} from './fields'
+} from './field-values'
+import { MoneyField, OdometerField } from './fields'
 import { DeleteEntryButton, SaveEntryButton } from './form-actions'
 import type { FormTarget } from './form-target'
 

@@ -4,7 +4,7 @@ import {
   SERVICE_DEFAULTS,
   SERVICE_KINDS,
   type ServiceInterval,
-  servicedKinds,
+  coversKind,
 } from './service-kinds'
 
 export type CareStatus = 'unknown' | 'ok' | 'soon' | 'due'
@@ -71,9 +71,8 @@ const careItem = (
   today: Date
 ): CareItem => {
   const last =
-    services.find((service) =>
-      servicedKinds(service.data.kind).includes(interval.kind)
-    ) ?? null
+    services.find((service) => coversKind(service.data.kind, interval.kind)) ??
+    null
   const km = kmLeft(interval, last, odometerKm)
   const days = daysLeft(interval, last, today)
   const progress = Math.max(km?.progress ?? 0, days?.progress ?? 0)

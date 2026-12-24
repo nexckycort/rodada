@@ -13,6 +13,9 @@ const track = (name: string, points: string) =>
 const TIME = '<time>2026-05-02T12:00:00Z</time>'
 const LATER = '<time>2026-05-02T12:00:05+00:00</time>'
 
+const distance = (samples: Parameters<typeof analyzeRide>[0]) =>
+  analyzeRide(samples, { pauses: [], crop: null }).stats.distanceM
+
 describe('fromGpx', () => {
   test('reads back what toGpx writes with the same distance', () => {
     const samples = tunnel().samples
@@ -21,8 +24,6 @@ describe('fromGpx', () => {
     )
     expect(ride?.name).toBe('Vuelta a "Suesca" & más')
     expect(ride?.samples).toHaveLength(samples.length)
-    const distance = (points: Parameters<typeof analyzeRide>[0]) =>
-      analyzeRide(points, { pauses: [], crop: null }).stats.distanceM
     expect(
       Math.abs(distance(ride?.samples ?? []) / distance(samples) - 1)
     ).toBeLessThan(0.05)

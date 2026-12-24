@@ -15,12 +15,11 @@ import { documentLabel } from '../labels'
 import {
   bikeCurrency,
   editable,
-  MoneyField,
   moneyFrom,
-  NoteField,
   optionalLabel,
   optionalText,
-} from './fields'
+} from './field-values'
+import { MoneyField, NoteField } from './fields'
 import { DeleteEntryButton, SaveEntryButton } from './form-actions'
 import type { FormTarget } from './form-target'
 

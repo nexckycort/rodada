@@ -57,8 +57,8 @@ const LEGACY_KINDS: Record<string, readonly ServiceKind[]> = {
   tires: ['tire-front', 'tire-rear'],
 }
 
-export const servicedKinds = (kind: string): readonly string[] =>
-  LEGACY_KINDS[kind] ?? [kind]
+export const coversKind = (done: string, kind: string) =>
+  done === kind || (LEGACY_KINDS[done] ?? []).some((known) => known === kind)
 
 export const isServiceKind = (kind: string): kind is ServiceKind =>
   SERVICE_KINDS.some((known) => known === kind)

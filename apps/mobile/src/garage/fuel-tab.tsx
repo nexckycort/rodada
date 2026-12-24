@@ -1,4 +1,4 @@
-import { type Bike, fromLiters, toLiters } from '@rodada/core'
+import { type Bike, fromLiters } from '@rodada/core'
 import { useRouter } from 'expo-router'
 import { Text } from 'react-native'
 import { Button, ButtonIcon, ButtonText } from '../components/ui/button'
@@ -11,6 +11,7 @@ import { formatMoney, formatNumber } from '../i18n/format'
 import { locale, strings } from '../i18n/strings'
 import { formatDay } from '../papers/legal-status'
 import { createStyles } from '../theme/use-theme'
+import { consumptionText } from './consumption-text'
 import { isoDay } from './days'
 import { kmText } from './due-text'
 import { fuelLog } from './fuel-log'
@@ -18,11 +19,6 @@ import { FUEL_ICON } from './icons'
 import { useRideFuel } from './queries'
 import type { Garage } from './records'
 import { useShowMore } from './show-more'
-
-export const consumptionText = (kmPerLiter: number | null, bike: Bike) =>
-  kmPerLiter === null
-    ? strings.garage.noData
-    : `${formatNumber(kmPerLiter * toLiters(1, bike.fuelUnit), locale, 1)} km/${bike.fuelUnit === 'gallon' ? 'gal' : 'L'}`
 
 export function FuelTab({ bike, garage }: { bike: Bike; garage: Garage }) {
   const styles = useStyles()

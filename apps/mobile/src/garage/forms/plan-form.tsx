@@ -12,7 +12,7 @@ import { createStyles } from '../../theme/use-theme'
 import { careIntervals } from '../care-plan'
 import { serviceLabel } from '../labels'
 import { customKind, isCustomKind } from '../service-kinds'
-import { editable, optionalText } from './fields'
+import { editable, optionalText } from './field-values'
 import { DeleteEntryButton, SaveEntryButton } from './form-actions'
 import type { FormTarget } from './form-target'
 

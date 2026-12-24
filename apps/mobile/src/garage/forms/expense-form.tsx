@@ -13,14 +13,8 @@ import {
 } from '../costs'
 import { costIcon } from '../icons'
 import { categoryLabel } from '../labels'
-import {
-  bikeCurrency,
-  editable,
-  MoneyField,
-  moneyFrom,
-  NoteField,
-  optionalText,
-} from './fields'
+import { bikeCurrency, editable, moneyFrom, optionalText } from './field-values'
+import { MoneyField, NoteField } from './fields'
 import { DeleteEntryButton, SaveEntryButton } from './form-actions'
 import type { FormTarget } from './form-target'
 
