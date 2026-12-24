@@ -4,6 +4,7 @@ import { CenteredMessage } from '../../components/ui/screen'
 import { Skeleton } from '../../components/ui/skeleton'
 import { space } from '../../components/ui/tokens'
 import { strings } from '../../i18n/strings'
+import { SaveAsRouteButton } from '../../routes/save-as-route-button'
 import type { RideDetail } from '../../storage/rides'
 import { createStyles } from '../../theme/use-theme'
 import { useRide } from '../queries'
@@ -33,6 +34,7 @@ function RideSummary({ ride }: { ride: RideDetail }) {
           {ride.crop ? <CropNotice rideId={ride.id} /> : null}
           <ElevationCard elevation={ride.analysis.elevation} />
           <RideActions rideId={ride.id} />
+          <SaveAsRouteButton ride={ride} />
           <RideStatsCard stats={ride.analysis.stats} />
           <FuelCard
             distanceM={ride.analysis.stats.distanceM}

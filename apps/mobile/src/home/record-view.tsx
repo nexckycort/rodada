@@ -23,6 +23,8 @@ import { strings } from '../i18n/strings'
 import { LiveBanner } from '../live/live-banner'
 import { RideMap } from '../map/ride-map'
 import { useRecorder } from '../recording/recorder'
+import { RoutePanel } from '../routes/follow-banner'
+import { useFollow } from '../routes/follow-store'
 import { useKeepScreenOn } from '../settings/keep-awake-queries'
 import { useFormat } from '../settings/use-format'
 import { createStyles } from '../theme/use-theme'
@@ -82,6 +84,7 @@ export function RecordView() {
           ]}
         >
           <LiveBanner />
+          <RoutePanel />
         </View>
       ) : null}
       <View
@@ -121,6 +124,7 @@ export function RecordView() {
 function PortraitMetrics() {
   return (
     <>
+      <RoutePanel />
       <LiveBanner />
       <LivePanel />
     </>
@@ -164,6 +168,7 @@ function RecordingMap({
   const status = useRecorder((state) => state.status)
   const track = useRecorder((state) => state.track)
   const lastSample = useRecorder((state) => state.lastSample)
+  const plan = useFollow((state) => state.session?.route.points)
   const lastKnown = useQuery({
     queryKey: ['last-known-position'],
     queryFn: async () =>
@@ -183,6 +188,7 @@ function RecordingMap({
     <RideMap
       style={style}
       segments={[{ kind: 'recorded', points: track }]}
+      plan={plan}
       livePosition={position}
       bottomInset={bottomInset}
       followUser
@@ -224,7 +230,7 @@ const useStyles = createStyles((colors) => ({
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  mapBanner: { position: 'absolute' },
+  mapBanner: { position: 'absolute', gap: space.sm },
   recordingStatus: {
     flexDirection: 'row',
     alignItems: 'center',

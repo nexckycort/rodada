@@ -28,6 +28,28 @@ describe('backup file', () => {
     expect(readEntry(entryLine(document))).toEqual(document)
   })
 
+  test('keeps a planned route whole', () => {
+    const route: BackupEntry = {
+      type: 'route',
+      id: 'route-1',
+      name: 'Alto de Letras',
+      source: 'gpx',
+      distanceM: 80_000,
+      gainM: 3200,
+      lossM: null,
+      createdAt: 1_700_000_000_000,
+      data: {
+        points: [
+          [5.1, -75.4, 2100],
+          [5.2, -75.5, null],
+        ],
+        elevation: [[0, 2100]],
+        loose: false,
+      },
+    }
+    expect(readEntry(entryLine(route))).toEqual(route)
+  })
+
   test('recognizes its own header only', () => {
     expect(isBackupHeader(headerLine(1))).toBe(true)
     expect(

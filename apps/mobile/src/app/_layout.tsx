@@ -128,6 +128,15 @@ export default function RootLayout() {
                 options={{ title: strings.garage.reminders.title }}
               />
               <Stack.Screen
+                name='routes'
+                options={{ title: strings.routes.title }}
+              />
+              <Stack.Screen
+                name='route/[id]/index'
+                options={{ title: strings.routes.untitled }}
+              />
+              <Stack.Screen name='route/[id]/rename' options={sheet} />
+              <Stack.Screen
                 name='ride/[id]/index'
                 options={{ title: strings.rides.summary.untitled }}
               />

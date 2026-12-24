@@ -96,6 +96,7 @@ function RestoreCard() {
                   records: restored.garage,
                   bikes: restored.bike,
                   photos: restored.photo,
+                  routes: restored.route,
                 })
               )
             },

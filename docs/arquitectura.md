@@ -91,6 +91,7 @@ El esquema vive en `apps/mobile/src/storage/migrations.ts`.
 | `stop_photos`    | Fotos de las paradas y si ya se subieron                                                                                                   |
 | `bikes`          | Motos: placa, año, cilindraje, odómetro, tanque, rendimiento, precio de la gasolina                                                        |
 | `garage_entries` | Todo lo demás de la moto, como JSON validado con el contrato `GarageData`: servicios, gasolina, gastos, documentos y planes de recordatorio |
+| `planned_routes` | Rutas para seguir: nombre, origen (`gpx`, `ride`, `plan`), distancia, desnivel, vista previa y los puntos como JSON validado. Solo en el celular |
 | `deleted_photos` | Fotos borradas que el servidor aún tiene                                                                                                   |
 | `app_kv`         | Rodada activa, cursor de sincronización, última copia                                                                                      |
 
@@ -162,6 +163,14 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 - Se corta al terminar o descartar la rodada, con «Dejar de compartir», al cerrar sesión o a las 12 horas. Si no hay señal al cortar, el corte queda guardado y se reintenta, también si la app se cerró.
 - El servidor sirve la página del enlace (`modules/live/page.ts`): MapLibre con OpenFreeMap, sin cuenta ni rastreadores, y consulta la posición cada 10 s.
 - La dirección del enlace sale de `BETTER_AUTH_URL`, que debe ser la dirección pública del servidor.
+
+## Seguir una ruta
+
+- La lógica es pura y vive en `packages/core/src/route` (proyección, avance, desvío, llegada). El detalle de los umbrales está en el [README de core](../packages/core/README.md#seguir-una-ruta-route).
+- `src/routes/follow-store.ts` se registra en `index.ts` y escucha las muestras que la grabación **ya guardó** (`onSamples`). Corre en una cola aparte y se traga sus errores: la grabación no la espera ni se entera si falla. Como las muestras llegan por la tarea de ubicación, funciona con la pantalla apagada y sin red.
+- La ruta elegida queda en `app_kv` (`follow.route`). Si el sistema mata la app, al volver se repiten las muestras de la rodada y el avance queda donde iba, sin repetir avisos viejos. Se olvida al terminar la rodada, o a las 12 horas si nunca se empezó.
+- Avisos: notificación en un canal propio con sonido, más vibración directa (en Android, aunque la persona haya negado las notificaciones). En pausa manual no avisa.
+- Las rutas van en la copia de seguridad en archivo. No se sincronizan con el servidor.
 
 ## Recordatorios
 
