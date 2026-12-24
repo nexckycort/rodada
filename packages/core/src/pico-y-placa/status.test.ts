@@ -173,6 +173,13 @@ describe('Cities without certainty or without digits', () => {
     })
   })
 
+  test('are free of doubt when the digit would not apply anyway', () => {
+    expect(verdict('popayan', '2026-12-24', 'ABC11D')).toMatchObject({
+      type: 'free',
+      why: 'digits',
+    })
+  })
+
   test('tell exempt cities from cities with other limits', () => {
     expect(verdict('bogota', '2026-12-24', null).type).toBe('exempt')
     expect(verdict('cali', '2026-12-24', null).type).toBe('exempt')

@@ -89,12 +89,8 @@ const digitVerdict = (
   if (holiday && city.holidays === 'free')
     return { type: 'free', why: 'holiday', reasons: [] }
   const exception = city.exceptions.find((entry) => isWithin(entry, day))
-  if (exception !== undefined)
-    return exception.effect === 'free'
-      ? { type: 'free', why: 'suspended', reasons: [exception.text] }
-      : { type: 'unconfirmed', why: 'doubt', reasons: [exception.text] }
-  if (holiday && city.holidays !== 'applies')
-    return { type: 'unconfirmed', why: 'holiday', reasons: [] }
+  if (exception?.effect === 'free')
+    return { type: 'free', why: 'suspended', reasons: [exception.text] }
   if (city.plateDigit !== 'first' && city.plateDigit !== 'last') return EXPIRED
   const digit = plateDigit(rider.plate, city.plateDigit)
   if (digit === null) return { type: 'no-plate' }
@@ -102,6 +98,10 @@ const digitVerdict = (
     period.week[weekdayOf(day)]?.includes(digit)
   )
   if (matching.length === 0) return { type: 'free', why: 'digits', reasons: [] }
+  if (exception !== undefined)
+    return { type: 'unconfirmed', why: 'doubt', reasons: [exception.text] }
+  if (holiday && city.holidays !== 'applies')
+    return { type: 'unconfirmed', why: 'holiday', reasons: [] }
   return {
     type: 'restricted',
     windows: mergeWindows(matching.flatMap((period) => period.hours)),
