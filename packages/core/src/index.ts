@@ -47,6 +47,8 @@ export {
   thinBetween,
 } from './route/shape.ts'
 export {
+  type GuidedRoute,
+  MANEUVER_KINDS,
   type ManeuverKind,
   navigationOf,
   type NavigationPhase,

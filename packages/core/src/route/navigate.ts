@@ -2,22 +2,25 @@ import { type FollowState, remainingM, type WayBack } from './follow.ts'
 import type { RouteLine } from './line.ts'
 import { GUIDE_TUNING } from './tuning.ts'
 
-export type ManeuverKind =
-  | 'straight'
-  | 'slightLeft'
-  | 'left'
-  | 'sharpLeft'
-  | 'slightRight'
-  | 'right'
-  | 'sharpRight'
-  | 'keepLeft'
-  | 'keepRight'
-  | 'uTurn'
-  | 'roundabout'
-  | 'ferry'
-  | 'via'
-  | 'arrive'
-  | 'unknown'
+export const MANEUVER_KINDS = [
+  'straight',
+  'slightLeft',
+  'left',
+  'sharpLeft',
+  'slightRight',
+  'right',
+  'sharpRight',
+  'keepLeft',
+  'keepRight',
+  'uTurn',
+  'roundabout',
+  'ferry',
+  'via',
+  'arrive',
+  'unknown',
+] as const
+
+export type ManeuverKind = (typeof MANEUVER_KINDS)[number]
 
 export type RouteStep = {
   readonly kind: ManeuverKind
