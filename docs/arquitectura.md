@@ -118,6 +118,7 @@ Funciones puras, sin dependencias de Expo, probadas con `bun test` sobre trazas 
 - **Auto-pausa (estilo Strava):** se pausa cuando la velocidad suavizada cae bajo ~3 km/h unos segundos; se reanuda al superar ~6 km/h sostenidos o al alejarse más de ~30 m (histéresis para no parpadear en semáforos). El tiempo pausado no cuenta como "en movimiento".
 - **Paradas:** una pausa de **≥ 2 min** dentro de un radio de ~50 m se convierte en parada con centroide, hora y duración. Pausas cortas (semáforos) solo afectan el tiempo en movimiento.
 - **Estadísticas:** distancia (haversine sobre puntos filtrados), tiempo total y en movimiento, velocidad promedio en movimiento y total, velocidad máxima sostenida ≥ 3 s (sin picos falsos), nº y duración de paradas. Respetan el recorte de inicio/fin.
+- **Inclinación estimada:** `tan θ = v · ω / g` con la velocidad y el giro del GPS, sin acelerómetro: no depende de cómo vaya montado el celular. No se guarda; se calcula al abrir el resumen, así que también sale en rodadas viejas. Límites y error en [`packages/core/README.md`](../packages/core/README.md#inclinación-estimada).
 - **Altitud:** altitud GPS suavizada (fusión con barómetro: fase posterior); desnivel con histéresis de ~5 m.
 - **Gaps:** si entre dos puntos válidos pasan más de ~30 s o hay un salto grande sin puntos, se marca un segmento `gap`: se dibuja punteado y no se usa para velocidad máxima.
 - **Gasolina:** litros = km / rendimiento; costo = litros × precio. Los tanqueos registrados recalibran el rendimiento real.
