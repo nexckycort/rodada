@@ -7,6 +7,7 @@ export const esCommon = {
   done: 'Listo',
   retry: 'Reintentar',
   close: 'Cerrar',
+  back: 'Volver',
   loadError: 'No pudimos cargar los datos.',
   notFound: 'No encontramos lo que buscas.',
   tabs: {
