@@ -15,6 +15,7 @@ bun run test   # pruebas sobre trazas sintéticas de fixtures/
 | `analyze.ts`     | `analyzeRide`, `cropSamples`                                                |
 | `lean.ts`        | `analyzeLean`, `leanDeg`                                                    |
 | `stillness.ts`   | `initialStillness`, `stepStillness`, `stillMs`                              |
+| `crash.ts`       | `measureImpact`, `judgeCrash`                                               |
 | `track-codec.ts` | `encodeSamples`, `decodeSamples`                                            |
 | `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                    |
 | `gpx.ts`         | `toGpx`                                                                     |
@@ -90,6 +91,19 @@ Cadena `r1:` seguida, por muestra, de enteros con zigzag y codificación tipo po
 - Umbrales en `LEAN_TUNING`.
 
 Error medido **solo con trazas sintéticas** (ruido σ ≈ 3 m y 1° de rumbo, 200 semillas): de −1° a +2° en curvas de 4 s o más con rumbo, y de −7° a +3° sin él. Con GPS a 1 Hz una curva de 2 s queda unos 14° corta. En recta el ruido da hasta 7°. No está comparado contra un sensor en una moto real. Además la fórmula supone llanta delgada y piloto alineado con la moto: con llanta ancha la moto se inclina algunos grados más que lo estimado, y colgarse cambia el ángulo de la moto, no el resultado.
+
+## Detección de caídas (beta)
+
+`measureImpact` resume una ventana del acelerómetro (pico en g, cuánto giró el celular, caída libre) y `judgeCrash` la cruza con el GPS. Es una caída solo si pasan las cuatro cosas:
+
+1. Venía a 25 km/h o más en los 8 s anteriores.
+2. Golpe de 3,8 g con el celular girado 40° o más, o de 7 g sin importar el giro.
+3. Se detuvo de golpe: 3 m/s² o más, con 3 s de margen por el retraso del GPS.
+4. Sigue quieta 20 s, sin alejarse 20 m.
+
+Todos los umbrales viven en `CRASH_TUNING` (`tuning.ts`). **Están puestos con trazas sintéticas (`fixtures/crashes.ts`), no con caídas reales**: no hay una tasa de aciertos medida. Descarta huecos, frenadas, topes, el celular en el bolsillo y el celular que se cae con la moto parada.
+
+Límites conocidos, con prueba: el celular que se suelta en marcha y queda tirado en la vía se ve igual que una caída; sin GPS no decide; una caída a menos de 25 km/h no cuenta. En celulares cuyo sensor llega a ±4 g por eje el pico se recorta y casi todo depende del giro.
 
 ## Pruebas
 

@@ -1,6 +1,13 @@
 export * from './model.ts'
 export { analyzeRide, cropSamples } from './analyze.ts'
 export {
+  type AccelSample,
+  type CrashVerdict,
+  type Impact,
+  judgeCrash,
+  measureImpact,
+} from './crash.ts'
+export {
   estimateFuel,
   fromLiters,
   LITERS_PER_US_GALLON,
@@ -27,4 +34,4 @@ export {
   stillMs,
 } from './stillness.ts'
 export { decodeSamples, encodeSamples } from './track-codec.ts'
-export { LEAN_TUNING, RIDE_TUNING } from './tuning.ts'
+export { CRASH_TUNING, LEAN_TUNING, RIDE_TUNING } from './tuning.ts'
