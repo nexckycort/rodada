@@ -30,6 +30,7 @@ export {
   type ReplayStop,
 } from './replay/replay.ts'
 export {
+  type GroundTransform,
   groundTransform,
   mercator,
   mercatorSpan,
