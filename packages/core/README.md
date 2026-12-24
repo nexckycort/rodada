@@ -8,15 +8,15 @@ bun run test   # pruebas sobre trazas sintéticas de fixtures/
 
 ## API
 
-| Módulo           | Funciones                                                                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------- |
-| `geo.ts`         | `haversineM`, `simplify` (Douglas–Peucker en metros)                                                  |
-| `live.ts`        | `initialAutoPause`, `stepAutoPause`, `initialLive`, `stepLive`, `liveStats`                           |
-| `analyze.ts`     | `analyzeRide`, `cropSamples`                                                                          |
-| `track-codec.ts` | `encodeSamples`, `decodeSamples`                                                                      |
-| `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                                              |
-| `gpx.ts`         | `toGpx`                                                                                               |
-| `route/`         | `routesFromGpx`, `routeToGpx`, `shapeRoute`, `shapeFromRide`, `routeLine`, `stepFollow`, `remainingM` |
+| Módulo           | Funciones                                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `geo.ts`         | `haversineM`, `simplify` (Douglas–Peucker en metros)                                                                                                               |
+| `live.ts`        | `initialAutoPause`, `stepAutoPause`, `initialLive`, `stepLive`, `liveStats`                                                                                        |
+| `analyze.ts`     | `analyzeRide`, `cropSamples`                                                                                                                                       |
+| `track-codec.ts` | `encodeSamples`, `decodeSamples`                                                                                                                                   |
+| `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                                                                                                           |
+| `gpx.ts`         | `toGpx`                                                                                                                                                            |
+| `route/`         | `routesFromGpx`, `routeToGpx`, `shapeRoute`, `shapeFromRide`, `routeLine`, `stepFollow`, `remainingM`, `routeCurves`, `repeatedShare`, `chooseRoute`, `chooseLoop` |
 
 `live.ts` es incremental: cada muestra cuesta O(1) y el estado es un objeto inmutable que se puede guardar. `analyzeRide` usa exactamente la misma máquina de estados sobre todas las muestras guardadas, y además corrige hacia atrás el inicio y el fin de cada pausa, así que el resumen final es un poco más preciso que lo que se ve en vivo.
 
@@ -93,3 +93,9 @@ Cadena `r1:` seguida, por muestra, de enteros con zigzag y codificación tipo po
 ## Pruebas
 
 `fixtures/synth.ts` genera trazas deterministas: tramos con aceleración y frenado, ruido GPS correlacionado (AR(1), σ ≈ 3 m), deriva lenta de hasta ±N m en las paradas, velocidad del dispositivo opcional y tramos sin señal. `fixtures/scenarios.ts` tiene los escenarios: ruta urbana con 5 semáforos de 40 s, casa → OXXO (15 min) → desayuno (40 min) → regreso, túnel de 3 min y una rodada larga para medir rendimiento (4 h a 1 Hz en ~15 ms).
+
+## Curvas de una ruta (`route/`)
+
+`routeCurves(points, junctionsM)` da un puntaje de 0 (recta) a 100 y el número de curvas. Recorre la línea cada 15 m y pesa cada paso según el radio: cuentan las curvas de menos de unos 200 m, y más las de menos de 100 y 50 m. No cuentan las esquinas donde se cambia de vía (`junctionsM`) ni las vueltas en U. De referencia, con OpenStreetMap: Manizales – Honda da 61 y Cali – Buga 4.
+
+`chooseRoute` cambia minutos por curvas: con «curvas» acepta hasta 1,8 veces el tiempo de la vía más rápida y con «muchas curvas» hasta 2,6. Si la directa ya tiene las mismas curvas, gana la directa. `chooseLoop` busca la distancia pedida sin repetir vía.

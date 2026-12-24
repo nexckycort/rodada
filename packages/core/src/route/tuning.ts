@@ -28,3 +28,17 @@ export const ROUTE_TUNING = {
   recordedStepM: 10,
   minLengthM: 50,
 } as const
+
+export const CURVE_TUNING = {
+  stepM: 15,
+  chordSteps: 2,
+  junctionSteps: 3,
+  uTurnDeg: 170,
+  bendDeg: 30,
+  fullShare: 1,
+  weights: [
+    { fromDeg: 34, weight: 2 },
+    { fromDeg: 17, weight: 1.5 },
+    { fromDeg: 8.6, weight: 1 },
+  ],
+} as const
