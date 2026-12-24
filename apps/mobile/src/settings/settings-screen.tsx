@@ -1,10 +1,11 @@
 import Constants from 'expo-constants'
 import { type Href, router } from 'expo-router'
-import { SymbolView, type SymbolViewProps } from 'expo-symbols'
+import type { SymbolViewProps } from 'expo-symbols'
 import { type ReactNode, useState } from 'react'
 import { Linking, Platform, Pressable, Switch, Text, View } from 'react-native'
 import { useSession } from '../auth/session'
 import { Card, CardTitle } from '../components/ui/card'
+import { Icon } from '../components/ui/icon'
 import { ScrollScreen } from '../components/ui/screen'
 import { Segmented } from '../components/ui/segmented'
 import { SymbolTile } from '../components/ui/symbol-tile'
@@ -59,7 +60,7 @@ export function SettingsScreen() {
               {user?.email ?? strings.account.settingsEntry}
             </Text>
           </View>
-          <SymbolView
+          <Icon
             name={{
               ios: 'chevron.right',
               android: 'chevron_right',
@@ -139,7 +140,7 @@ export function SettingsScreen() {
           style={styles.switchRow}
         >
           <Text style={styles.label}>{strings.garage.reminders.title}</Text>
-          <SymbolView
+          <Icon
             name={{
               ios: 'chevron.right',
               android: 'chevron_right',
@@ -182,7 +183,7 @@ export function SettingsScreen() {
           style={styles.switchRow}
         >
           <Text style={styles.label}>{strings.settings.privacy}</Text>
-          <SymbolView
+          <Icon
             name={{
               ios: 'arrow.up.right',
               android: 'open_in_new',
@@ -223,7 +224,7 @@ function LinkCard({
         <Text style={styles.accountTitle}>{title}</Text>
         <Text style={styles.hint}>{hint}</Text>
       </View>
-      <SymbolView
+      <Icon
         name={{
           ios: 'chevron.right',
           android: 'chevron_right',

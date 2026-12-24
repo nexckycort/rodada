@@ -1,7 +1,8 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols'
+import type { SymbolViewProps } from 'expo-symbols'
 import type { ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { createStyles, useColors } from '../../theme/use-theme'
+import { Icon } from './icon'
 import { font, MIN_TOUCH, radius, space } from './tokens'
 
 export function ChipGroup({ children }: { children: ReactNode }) {
@@ -34,7 +35,7 @@ export function Chip({
       onPress={onPress}
       style={[styles.chip, selected ? styles.selected : null]}
     >
-      {icon ? <SymbolView name={icon} size={18} tintColor={tint} /> : null}
+      {icon ? <Icon name={icon} size={18} tintColor={tint} /> : null}
       <Text style={[styles.label, { color: tint }]}>{label}</Text>
     </Pressable>
   )

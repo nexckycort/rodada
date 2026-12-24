@@ -1,12 +1,13 @@
 import type { Bike } from '@rodada/core'
 import { useRouter } from 'expo-router'
-import { SymbolView, type SymbolViewProps } from 'expo-symbols'
+import type { SymbolViewProps } from 'expo-symbols'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSession } from '../auth/session'
 import { BikeHeroImage } from '../bike/bike-hero-image'
 import { useActiveBike } from '../bike/queries'
 import { Button, ButtonText } from '../components/ui/button'
+import { Icon } from '../components/ui/icon'
 import { Section, SectionHeader } from '../components/ui/section'
 import { Skeleton } from '../components/ui/skeleton'
 import { font, MIN_TOUCH, radius, space } from '../components/ui/tokens'
@@ -65,7 +66,7 @@ function Greeting() {
             onPress={() => push('/reminders')}
             style={styles.headerButton}
           >
-            <SymbolView
+            <Icon
               name={{
                 ios: 'bell',
                 android: 'notifications_none',
@@ -190,7 +191,7 @@ function ActionButton({
       onPress={onPress}
       style={styles.action}
     >
-      <SymbolView name={icon} size={22} tintColor={colors.foreground} />
+      <Icon name={icon} size={22} tintColor={colors.foreground} />
       <Text style={styles.actionLabel}>{label}</Text>
     </Pressable>
   )
@@ -204,7 +205,7 @@ function AddBikePrompt() {
     <View style={styles.content}>
       <BikeHeroImage style={styles.promptImage} />
       <View style={styles.empty}>
-        <SymbolView
+        <Icon
           name={{
             ios: 'motorcycle',
             android: 'two_wheeler',

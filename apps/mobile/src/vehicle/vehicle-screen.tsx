@@ -1,12 +1,12 @@
 import type { Bike } from '@rodada/core'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BikeHeroImage } from '../bike/bike-hero-image'
 import { useSetActiveBike } from '../bike/queries'
 import { Chip, ChipGroup } from '../components/ui/chip'
+import { Icon } from '../components/ui/icon'
 import { Skeleton } from '../components/ui/skeleton'
 import { font, MIN_TOUCH, radius, space } from '../components/ui/tokens'
 import { CareTab } from '../garage/care-tab'
@@ -110,7 +110,7 @@ function BikeHeader({ bike, garage }: { bike: Bike; garage: Garage | null }) {
           }
           style={styles.edit}
         >
-          <SymbolView
+          <Icon
             name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
             size={22}
             tintColor={colors.foreground}

@@ -1,5 +1,6 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols'
+import type { SymbolViewProps } from 'expo-symbols'
 import { Text, View } from 'react-native'
+import { Icon } from '../components/ui/icon'
 import { font, radius, space } from '../components/ui/tokens'
 import { createStyles, useColors } from '../theme/use-theme'
 
@@ -31,7 +32,7 @@ export function StatusBadge({
   const tint = useToneColor(tone)
   return (
     <View style={[styles.badge, { borderColor: tint }]}>
-      <SymbolView name={ICONS[tone]} size={13} weight='bold' tintColor={tint} />
+      <Icon name={ICONS[tone]} size={13} weight='bold' tintColor={tint} />
       <Text style={[styles.label, { color: tint }]}>{label}</Text>
     </View>
   )

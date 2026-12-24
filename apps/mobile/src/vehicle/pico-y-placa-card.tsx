@@ -1,7 +1,7 @@
-import { SymbolView } from 'expo-symbols'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { Button, ButtonText } from '../components/ui/button'
+import { Icon } from '../components/ui/icon'
 import { font, MIN_TOUCH, radius, space } from '../components/ui/tokens'
 import { StatusBadge } from '../garage/status-badge'
 import { strings } from '../i18n/strings'
@@ -40,7 +40,7 @@ export function PicoYPlacaCard({
         style={styles.picoRow}
       >
         <View style={styles.iconTile}>
-          <SymbolView
+          <Icon
             name={{
               ios: 'car',
               android: 'directions_car',
@@ -70,7 +70,7 @@ export function PicoYPlacaCard({
             }
           />
         ) : (
-          <SymbolView
+          <Icon
             name={{
               ios: 'chevron.right',
               android: 'chevron_right',

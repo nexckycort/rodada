@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics'
-import { SymbolView } from 'expo-symbols'
 import { View } from 'react-native'
 import {
   GestureDetector,
@@ -13,6 +12,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
+import { Icon } from '../components/ui/icon'
 import { radius } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { createStyles, useColors } from '../theme/use-theme'
@@ -61,7 +61,7 @@ export function HoldToFinish({ onFinish }: { onFinish: () => void }) {
       >
         <Animated.View style={[styles.fill, fill]} />
         <View style={styles.content}>
-          <SymbolView
+          <Icon
             name={{ ios: 'stop.fill', android: 'stop', web: 'stop' }}
             size={30}
             tintColor={colors.destructiveForeground}
