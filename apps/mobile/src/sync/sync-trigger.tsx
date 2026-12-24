@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { AppState } from 'react-native'
 import { useSession } from '../auth/session'
 import { queryClient } from '../components/query-client'
+import { resumeLiveShare } from '../live/live-share'
 import { useRecorder } from '../recording/recorder'
 import { cancelSync, loadLastSync, requestSync } from './scheduler'
 
@@ -11,8 +12,9 @@ export function SyncTrigger() {
     requestSync()
     const stopSession = useSession.subscribe((state, previous) => {
       if (state.user?.id === previous.user?.id) return
-      if (state.user) return requestSync()
-      cancelSync()
+      if (!state.user) return cancelSync()
+      void resumeLiveShare()
+      requestSync()
     })
     const stopRecorder = useRecorder.subscribe((state, previous) => {
       if (previous.status === 'finishing' && state.status === 'idle')
