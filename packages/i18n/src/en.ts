@@ -9,6 +9,7 @@ import { enOnboarding } from './en-onboarding.ts'
 import { enRecording } from './en-recording.ts'
 import { enRides } from './en-rides.ts'
 import { enSettings } from './en-settings.ts'
+import { enSos } from './en-sos.ts'
 import { enStops } from './en-stops.ts'
 import { enVehicle } from './en-vehicle.ts'
 import type { Strings } from './es.ts'
@@ -23,6 +24,7 @@ export const en: Strings = {
   stops: enStops,
   backup: enBackup,
   offlineMaps: enOfflineMaps,
+  sos: enSos,
   bike: enBike,
   settings: enSettings,
   account: enAccount,

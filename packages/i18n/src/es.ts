@@ -9,6 +9,7 @@ import { esOnboarding } from './es-onboarding.ts'
 import { esRecording } from './es-recording.ts'
 import { esRides } from './es-rides.ts'
 import { esSettings } from './es-settings.ts'
+import { esSos } from './es-sos.ts'
 import { esStops } from './es-stops.ts'
 import { esVehicle } from './es-vehicle.ts'
 
@@ -22,6 +23,7 @@ export const es = {
   stops: esStops,
   backup: esBackup,
   offlineMaps: esOfflineMaps,
+  sos: esSos,
   bike: esBike,
   settings: esSettings,
   account: esAccount,
