@@ -46,7 +46,7 @@ const stopLabel = (stop: Stop) =>
 
 const isoTime = (t: number) => new Date(t).toISOString()
 
-const escapeXml = (value: string) =>
+export const escapeXml = (value: string) =>
   value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')

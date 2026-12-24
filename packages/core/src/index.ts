@@ -21,3 +21,23 @@ export {
 export { dropStaleStart } from './stale-start.ts'
 export { decodeSamples, encodeSamples } from './track-codec.ts'
 export { RIDE_TUNING } from './tuning.ts'
+export {
+  type FollowEvent,
+  type FollowPhase,
+  type FollowState,
+  type FollowStep,
+  initialFollow,
+  remainingM,
+  stepFollow,
+  type WayBack,
+} from './route/follow.ts'
+export { type GpxRoute, routesFromGpx, routeToGpx } from './route/gpx-route.ts'
+export {
+  angleBetween,
+  bearingDeg,
+  pointAt,
+  routeLine,
+  type RouteLine,
+  type RoutePoint,
+} from './route/line.ts'
+export { type RouteShape, shapeFromRide, shapeRoute } from './route/shape.ts'

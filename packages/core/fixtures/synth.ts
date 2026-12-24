@@ -207,7 +207,7 @@ const speedProfile = (distanceM: number, cruiseMps: number) => {
   }
 }
 
-const mulberry32 = (seed: number) => {
+export const mulberry32 = (seed: number) => {
   const state = { value: seed >>> 0 }
   return () => {
     state.value = (state.value + 0x6d2b79f5) >>> 0
