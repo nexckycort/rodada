@@ -39,7 +39,7 @@ export const esRides = {
     rideCount: (count: number) =>
       count === 1 ? '1 rodada' : `${count} rodadas`,
     empty: 'Aún no tienes rodadas',
-    emptyHint: 'Ve a Grabar y sal a rodar. Aquí verás tu historial.',
+    emptyHint: 'Toca Rodar y sal a rodar. Aquí verás tu historial.',
     inProgress: 'En curso',
   },
   summary: {
