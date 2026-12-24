@@ -14,7 +14,7 @@ import {
   type SkPaint,
 } from '@shopify/react-native-skia'
 import { type Brushes, colors } from './brushes'
-import type { GroundImages } from './ground-images'
+import { type GroundImages, withoutCredit } from './ground-images'
 import { detailOpacity, type GroundTile, VIDEO } from './ground-tiles'
 import type { VideoScene } from './scene'
 
@@ -88,7 +88,7 @@ const drawTile = (
   const size = tile.span * transform.scale
   canvas.drawImageRectOptions(
     image,
-    { x: 0, y: 0, width: image.width(), height: image.height() },
+    withoutCredit(tile, image),
     {
       x: (tile.x - transform.center.x) * transform.scale,
       y: (tile.y - transform.center.y) * transform.scale,

@@ -9,6 +9,7 @@ import { createStyles } from '../theme/use-theme'
 import { RATES } from './playback-state'
 import { useFrame, usePlayback, usePlaybackState } from './use-playback'
 
+const THUMB = 22
 const STEP_S = 3
 
 export function ReplayControls() {
@@ -141,7 +142,10 @@ function Scrubber() {
       </View>
       <View
         pointerEvents='none'
-        style={[styles.thumb, { transform: [{ translateX: share * width }] }]}
+        style={[
+          styles.thumb,
+          { transform: [{ translateX: share * (width - THUMB) }] },
+        ]}
       />
     </View>
   )
@@ -166,9 +170,8 @@ const useStyles = createStyles((colors) => ({
   thumb: {
     position: 'absolute',
     left: 0,
-    width: 22,
-    height: 22,
-    marginLeft: -11,
+    width: THUMB,
+    height: THUMB,
     borderRadius: radius.full,
     borderWidth: 3,
     borderColor: colors.background,
