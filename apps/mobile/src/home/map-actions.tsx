@@ -17,6 +17,25 @@ export function MapActions() {
   )
 }
 
+export function BackButton() {
+  return (
+    <Button
+      size='icon'
+      variant='secondary'
+      accessibilityLabel={strings.common.back}
+      onPress={() => router.back()}
+    >
+      <ButtonIcon
+        name={{
+          ios: 'chevron.left',
+          android: 'arrow_back',
+          web: 'arrow_back',
+        }}
+      />
+    </Button>
+  )
+}
+
 function SosButton() {
   return (
     <Button

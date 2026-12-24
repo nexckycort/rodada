@@ -21,7 +21,7 @@ const config: ExpoConfig = {
   slug: 'rodada',
   owner: 'nexckycort',
   version: '1.0.0',
-  orientation: 'portrait',
+  orientation: 'default',
   scheme: 'rodada',
   userInterfaceStyle: 'automatic',
   runtimeVersion: { policy: 'fingerprint' },

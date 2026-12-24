@@ -9,6 +9,7 @@ export const enCommon: typeof esCommon = {
   done: 'Done',
   retry: 'Retry',
   close: 'Close',
+  back: 'Back',
   loadError: "We couldn't load the data.",
   notFound: "We couldn't find what you're looking for.",
   tabs: {

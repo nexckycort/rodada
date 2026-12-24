@@ -74,6 +74,7 @@ export default function RootLayout() {
             />
             <Stack
               screenOptions={{
+                orientation: 'portrait_up',
                 headerBackButtonDisplayMode: 'minimal',
                 headerShadowVisible: false,
                 headerTitleStyle: HEADER_TITLE,
@@ -84,7 +85,10 @@ export default function RootLayout() {
               <Stack.Screen name='(tabs)' options={{ headerShown: false }} />
               <Stack.Screen
                 name='record'
-                options={{ title: strings.home.actions.ride }}
+                options={{
+                  title: strings.home.actions.ride,
+                  orientation: 'default',
+                }}
               />
               <Stack.Screen
                 name='backup'
