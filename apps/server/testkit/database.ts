@@ -7,12 +7,13 @@ const SERVER_URL =
   Bun.env.RODADA_TEST_DATABASE_URL ??
   'postgres://rodada:rodada@127.0.0.1:5434/rodada'
 
-const onServer = (
+export const onDatabase = (
+  url: string,
   statement: (sql: SqlClient.SqlClient) => Effect.Effect<unknown, unknown>
 ) =>
   Effect.runPromise(
     SqlClient.SqlClient.use(statement).pipe(
-      Effect.provide(PgClient.layer({ url: Redacted.make(SERVER_URL) }))
+      Effect.provide(PgClient.layer({ url: Redacted.make(url) }))
     )
   )
 
@@ -22,10 +23,14 @@ export const testDatabase = () => {
   url.pathname = `/${name}`
 
   beforeAll(() =>
-    onServer((sql) => sql`CREATE DATABASE ${sql(name)}`.unprepared)
+    onDatabase(
+      SERVER_URL,
+      (sql) => sql`CREATE DATABASE ${sql(name)}`.unprepared
+    )
   )
   afterAll(() =>
-    onServer(
+    onDatabase(
+      SERVER_URL,
       (sql) => sql`DROP DATABASE IF EXISTS ${sql(name)} WITH (FORCE)`.unprepared
     )
   )

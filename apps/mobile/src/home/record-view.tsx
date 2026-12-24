@@ -8,6 +8,7 @@ import { SurfaceWash } from '../components/ui/surface-wash'
 import { font, radius, space } from '../components/ui/tokens'
 import { Wordmark } from '../components/ui/wordmark'
 import { formatClock } from '../i18n/format'
+import { LiveBanner } from '../live/live-banner'
 import { RideMap } from '../map/ride-map'
 import { useRecorder } from '../recording/recorder'
 import { useKeepScreenOn } from '../settings/keep-awake-queries'
@@ -40,6 +41,7 @@ export function RecordView() {
           <StatusBadge />
           <RecordingClock />
         </View>
+        <LiveBanner />
         <LivePanel />
         <RecordControls />
       </View>

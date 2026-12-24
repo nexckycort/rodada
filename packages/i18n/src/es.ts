@@ -4,6 +4,7 @@ import { esBike } from './es-bike.ts'
 import { esCommon } from './es-common.ts'
 import { esGarage } from './es-garage.ts'
 import { esHome } from './es-home.ts'
+import { esLive } from './es-live.ts'
 import { esOfflineMaps } from './es-offline-maps.ts'
 import { esOnboarding } from './es-onboarding.ts'
 import { esRecording } from './es-recording.ts'
@@ -25,6 +26,7 @@ export const es = {
   backup: esBackup,
   offlineMaps: esOfflineMaps,
   sos: esSos,
+  live: esLive,
   bike: esBike,
   settings: esSettings,
   account: esAccount,
