@@ -7,7 +7,7 @@ export const esPicoYPlaca = {
   entryHint: 'Si tu moto puede salir hoy y mañana en tu ciudad',
   choose: 'Elige tu ciudad para saber si puedes salir hoy.',
   badge: {
-    restricted: 'No sales',
+    restricted: 'Restringida',
     free: 'Puedes salir',
     exempt: 'Exenta',
     other: 'Con límites',

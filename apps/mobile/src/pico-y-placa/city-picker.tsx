@@ -79,7 +79,17 @@ const useStyles = createStyles((colors) => ({
     backgroundColor: colors.primarySubtle,
     borderColor: colors.primary,
   },
-  label: { ...font.label, fontSize: 15, color: colors.foreground },
-  checkedLabel: { ...font.label, fontSize: 15, color: colors.primary },
+  label: {
+    ...font.label,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.foreground,
+  },
+  checkedLabel: {
+    ...font.label,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.primary,
+  },
   hint: { ...font.label, fontWeight: '500', color: colors.mutedForeground },
 }))
