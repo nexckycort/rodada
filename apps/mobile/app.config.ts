@@ -32,7 +32,7 @@ const config: ExpoConfig = {
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
     infoPlist: {
-      UIBackgroundModes: ['location'],
+      UIBackgroundModes: ['location', 'audio'],
     },
   },
   android: {

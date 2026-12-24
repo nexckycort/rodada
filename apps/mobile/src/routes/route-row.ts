@@ -1,4 +1,10 @@
-import { type LatLon, type RouteShape, simplify } from '@rodada/core'
+import {
+  type LatLon,
+  MANEUVER_KINDS,
+  type RouteShape,
+  type RouteStep,
+  simplify,
+} from '@rodada/core'
 import { Option, Schema } from 'effect'
 import { previewFromJson } from '../storage/rows'
 
@@ -24,6 +30,14 @@ export const RoutePlan = Schema.Struct({
 })
 export type RoutePlan = typeof RoutePlan.Type
 
+const SavedStep = Schema.Struct({
+  kind: Schema.String,
+  alongM: Schema.Finite,
+  street: Schema.NullOr(Schema.String),
+  toward: Schema.NullOr(Schema.String),
+  exit: Schema.NullOr(Schema.Finite),
+})
+
 export const RouteData = Schema.Struct({
   points: Schema.Array(
     Schema.Tuple([Schema.Finite, Schema.Finite, Schema.NullOr(Schema.Finite)])
@@ -31,10 +45,14 @@ export const RouteData = Schema.Struct({
   elevation: Schema.Array(Schema.Tuple([Schema.Finite, Schema.Finite])),
   loose: Schema.Boolean,
   plan: Schema.optionalKey(RoutePlan),
+  steps: Schema.optionalKey(Schema.Array(SavedStep)),
 })
 export type RouteData = typeof RouteData.Type
 
-export type PlannedShape = RouteShape & { readonly plan?: RoutePlan }
+export type PlannedShape = RouteShape & {
+  readonly plan?: RoutePlan
+  readonly steps?: readonly RouteStep[]
+}
 
 export type NewRoute = PlannedShape & {
   readonly name: string
@@ -83,15 +101,27 @@ export const routeData = (route: PlannedShape): RouteData => ({
   ]),
   loose: route.loose,
   ...(route.plan && { plan: route.plan }),
+  ...(route.steps && {
+    steps: route.steps.map((step) => ({
+      ...step,
+      alongM: round(step.alongM, 10),
+    })),
+  }),
 })
 
 export const shapeFromData = (
   data: RouteData
-): Pick<PlannedShape, 'points' | 'elevation' | 'loose' | 'plan'> => ({
+): Pick<PlannedShape, 'points' | 'elevation' | 'loose' | 'plan' | 'steps'> => ({
   points: data.points.map(([lat, lon, alt]) => ({ lat, lon, alt })),
   elevation: data.elevation.map(([distanceM, altM]) => ({ distanceM, altM })),
   loose: data.loose,
   ...(data.plan && { plan: data.plan }),
+  ...(data.steps && {
+    steps: data.steps.map((step) => ({
+      ...step,
+      kind: MANEUVER_KINDS.find((kind) => kind === step.kind) ?? 'unknown',
+    })),
+  }),
 })
 
 export const previewJson = (route: RouteShape) =>

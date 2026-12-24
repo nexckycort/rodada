@@ -181,6 +181,10 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 - Límite por persona y por hora en `routing_usage` (60 rutas, 300 búsquedas). El motor tiene 12 s para responder y la búsqueda 6 s.
 - El servidor no guarda los puntos ni las rutas pedidas.
 
+## Indicaciones giro a giro
+
+Sobre una ruta planeada, con voz y recálculo. El estado (`useGuidance`) no depende de la pantalla, para que lo use Android Auto. Todo está en [navegacion.md](navegacion.md).
+
 ## Recordatorios
 
 - Notificaciones locales (`expo-notifications`), sin servidor. `src/reminders/plan.ts` calcula los avisos y `notifier.ts` los reprograma cada vez que cambian los datos.

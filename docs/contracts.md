@@ -61,6 +61,7 @@ The app records offline and syncs later, so **the client generates every id** (U
 
 - `POST /api/routes/plan` stores nothing: the answer is the route and the phone keeps it. `trip` is `oneWay`, `roundTrip` or `loop`; another `variant` of a loop is another road.
 - What the rider asked to avoid is a preference. The answer says how much is left (`surface.unpavedM`, `tollM`, `highwayM`) and how much of the surface is unknown (`surface.unknownM`).
+- A planned route carries its turns in `steps`: `point` is an index into `points`, and new kinds of turn decode as `unknown` in older apps.
 - `422 RouteNotFound` says why (`noRoadNearby`, `outsideArea`, `notConnected`), `429 RoutingLimitReached` says when to try again and `503 RoutingUnavailable` means the engine is down or not configured.
 - `GET /api/places` answers at most 8 places, so it is not paginated.
 

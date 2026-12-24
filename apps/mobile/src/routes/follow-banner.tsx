@@ -1,18 +1,22 @@
 import { useRouter } from 'expo-router'
 import { Text, View } from 'react-native'
 import { Button, ButtonIcon, ButtonText } from '../components/ui/button'
-import { Icon } from '../components/ui/icon'
 import { font, radius, space } from '../components/ui/tokens'
+import { GuidancePanel } from '../guidance/guidance-panel'
+import { useGuidance } from '../guidance/guidance-store'
 import { strings } from '../i18n/strings'
 import { useRecorder } from '../recording/recorder'
-import { createStyles, useColors } from '../theme/use-theme'
-import { stopFollowing, useFollow } from './follow-store'
+import { createStyles } from '../theme/use-theme'
+import { RoutePointer, StopFollowingButton } from './follow-parts'
+import { useFollow } from './follow-store'
 import { followText } from './follow-text'
 import { useRoadDistance } from './use-road-distance'
 
 export function RoutePanel() {
   const following = useFollow((state) => state.session !== null)
+  const guided = useGuidance((state) => state.navigation !== null)
   const idle = useRecorder((state) => state.status === 'idle')
+  if (guided) return <GuidancePanel />
   if (following) return <FollowBanner />
   return idle ? <PickRouteButton /> : null
 }
@@ -44,52 +48,14 @@ function FollowBanner() {
   )
   return (
     <View style={[styles.banner, alert ? styles.alert : null]}>
-      <Pointer />
+      <RoutePointer size={28} />
       <View accessible style={styles.text}>
         <Text style={styles.status}>{text}</Text>
         <Text numberOfLines={1} style={styles.name}>
           {name}
         </Text>
       </View>
-      <Button
-        size='icon'
-        variant='ghost'
-        accessibilityLabel={strings.routes.stop}
-        onPress={() => void stopFollowing()}
-      >
-        <ButtonIcon name={{ ios: 'xmark', android: 'close', web: 'close' }} />
-      </Button>
-    </View>
-  )
-}
-
-function Pointer() {
-  const colors = useColors()
-  const turn = useFollow((state) => {
-    const progress = state.session?.progress
-    if (!progress?.back || progress.heading === null) return null
-    return Math.round(progress.back.bearing - progress.heading)
-  })
-  if (turn === null)
-    return (
-      <Icon
-        name={{ ios: 'map', android: 'route', web: 'route' }}
-        size={26}
-        tintColor={colors.stop}
-      />
-    )
-  return (
-    <View style={{ transform: [{ rotate: `${turn}deg` }] }}>
-      <Icon
-        name={{
-          ios: 'arrow.up',
-          android: 'arrow_upward',
-          web: 'arrow_upward',
-        }}
-        size={30}
-        weight='bold'
-        tintColor={colors.stop}
-      />
+      <StopFollowingButton />
     </View>
   )
 }

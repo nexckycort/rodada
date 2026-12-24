@@ -49,6 +49,9 @@ function RouteDetail({ route }: { route: SavedRoute }) {
       ) : null}
       <RouteStats route={route} />
       <FollowButton routeId={route.id} />
+      {route.steps?.length ? (
+        <Text style={styles.hint}>{strings.guidance.hint}</Text>
+      ) : null}
       {route.elevation.length > 1 ? (
         <ElevationCard elevation={route.elevation} />
       ) : null}

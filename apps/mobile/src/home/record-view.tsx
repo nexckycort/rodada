@@ -168,7 +168,7 @@ function RecordingMap({
   const status = useRecorder((state) => state.status)
   const track = useRecorder((state) => state.track)
   const lastSample = useRecorder((state) => state.lastSample)
-  const plan = useFollow((state) => state.session?.route.points)
+  const plan = useFollow((state) => state.session?.line.points)
   const lastKnown = useQuery({
     queryKey: ['last-known-position'],
     queryFn: async () =>
