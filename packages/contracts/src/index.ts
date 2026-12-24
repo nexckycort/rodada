@@ -72,11 +72,28 @@ export {
   ServiceEntry,
 } from './modules/garage/contract.ts'
 export {
+  GroupsApi,
+  MeetingPoint,
+  NotGroupOrganizer,
+  RideGroup,
+  RideGroupFull,
+  RideGroupInput,
+  RideGroupMember,
+  RideGroupNotFound,
+  RideGroupSync,
+  TooManyCodeAttempts,
+} from './modules/groups/contract.ts'
+export {
   LiveApi,
   LivePosition,
   LiveShare,
   LiveShareNotFound,
 } from './modules/live/contract.ts'
+export {
+  PicoYPlacaApi,
+  PicoYPlacaCity,
+  PicoYPlacaRules,
+} from './modules/pico-y-placa/contract.ts'
 export {
   SyncApi,
   RideVersion,

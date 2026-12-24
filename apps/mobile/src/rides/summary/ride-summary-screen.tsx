@@ -13,7 +13,7 @@ import { CropNotice } from './crop-notice'
 import { ElevationCard } from './elevation-chart'
 import { FuelCard } from './fuel-card'
 import { LeanCard } from './lean-card'
-import { DeleteRideAction, RideActions } from './ride-actions'
+import { DeleteRideAction, RideActions, WatchRide } from './ride-actions'
 import { RideHero } from './ride-hero'
 import { RideStatsCard } from './ride-stats-card'
 import { StopList } from './stop-list'
@@ -35,6 +35,7 @@ function RideSummary({ ride }: { ride: RideDetail }) {
         <>
           <ContinueRideCard rideId={ride.id} />
           <RideHero ride={ride} />
+          <WatchRide rideId={ride.id} />
           {ride.crop ? <CropNotice rideId={ride.id} /> : null}
           <ElevationCard elevation={ride.analysis.elevation} />
           <RideActions rideId={ride.id} />

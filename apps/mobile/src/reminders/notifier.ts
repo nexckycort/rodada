@@ -12,6 +12,8 @@ import {
 import { Platform } from 'react-native'
 import { CRASH_NOTICE_IDS } from '../crash/notice-ids'
 import { strings } from '../i18n/strings'
+import { loadPicoYPlacaNotices } from '../pico-y-placa/load-notices'
+import { mergeNotices } from '../pico-y-placa/notices'
 import { RECORDING_NOTICES } from '../recording/watchdog'
 import { usePreferences } from '../settings/preferences'
 import { loadReminderSubjects } from '../storage/reminders'
@@ -36,12 +38,17 @@ const queue = createSerialQueue()
 
 const scheduled: { plan: string | null } = { plan: null }
 
-export const loadNotices = async () =>
-  planReminders(
-    await loadReminderSubjects(),
-    usePreferences.getState().reminders,
-    new Date()
+export const loadNotices = async () => {
+  const now = new Date()
+  return mergeNotices(
+    await loadPicoYPlacaNotices(now),
+    planReminders(
+      await loadReminderSubjects(),
+      usePreferences.getState().reminders,
+      now
+    )
   )
+}
 
 export const refreshReminders = () =>
   queue(async () => {
@@ -62,7 +69,10 @@ export const refreshReminders = () =>
           content: {
             title: notice.bikeName,
             body: notice.items.map(noticeText).join('\n'),
-            data: { bikeId: notice.bikeId },
+            data: {
+              bikeId: notice.bikeId,
+              ...(notice.open && { open: notice.open }),
+            },
           },
           trigger: {
             type: SchedulableTriggerInputTypes.DATE,

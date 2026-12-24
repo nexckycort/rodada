@@ -7,6 +7,8 @@ import { router } from 'expo-router'
 import { useEffect } from 'react'
 import { AppState } from 'react-native'
 import { queryClient } from '../components/query-client'
+import { usePicoYPlacaRules } from '../pico-y-placa/rules-store'
+import { usePicoYPlacaSettings } from '../pico-y-placa/settings'
 import { useRecorder } from '../recording/recorder'
 import { usePreferences } from '../settings/preferences'
 import { setActiveBike } from '../storage/bikes'
@@ -35,6 +37,8 @@ const openNotice = async (response: NotificationResponse) => {
       pathname: '/ride/[id]',
       params: { id: data.rideId },
     })
+  if (data?.open === 'group') return router.navigate('/group')
+  if (data?.open === 'pico-y-placa') return router.navigate('/pico-y-placa')
   const bikeId = data?.bikeId
   if (typeof bikeId !== 'string') return
   await setActiveBike(bikeId)
@@ -64,6 +68,8 @@ export function ReminderBridge() {
     const stopPreferences = usePreferences.subscribe((state, previous) => {
       if (state.reminders !== previous.reminders) refresh()
     })
+    const stopPicoSettings = usePicoYPlacaSettings.subscribe(refresh)
+    const stopPicoRules = usePicoYPlacaRules.subscribe(refresh)
     const stopRecorder = useRecorder.subscribe((state, previous) => {
       if (previous.status === 'finishing' && state.status === 'idle') refresh()
     })
@@ -72,6 +78,8 @@ export function ReminderBridge() {
       appState.remove()
       stopCache()
       stopPreferences()
+      stopPicoSettings()
+      stopPicoRules()
       stopRecorder()
     }
   }, [])

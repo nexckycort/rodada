@@ -16,6 +16,7 @@ export const enLive: typeof esLive = {
   banner: 'Sharing live',
   bannerWaiting: 'Live, waiting for signal',
   bannerStopping: 'Stopping…',
+  bannerSignIn: 'The link is still on. Sign in to turn it off.',
   sendLink: 'Send link',
   stop: 'Stop sharing',
 }
