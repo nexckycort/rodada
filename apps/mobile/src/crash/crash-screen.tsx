@@ -1,5 +1,5 @@
 import { useKeepAwake } from 'expo-keep-awake'
-import { useRouter } from 'expo-router'
+import { router } from 'expo-router'
 import { type ReactNode, useEffect, useState } from 'react'
 import {
   Alert,
@@ -27,6 +27,13 @@ const text = strings.crash
 
 export function CrashScreen() {
   const alarm = useCrashAlarm((state) => state.alarm)
+  useEffect(
+    () =>
+      useCrashAlarm.subscribe((state, previous) => {
+        if (state.alarm === null && previous.alarm !== null) leave()
+      }),
+    []
+  )
   if (alarm === null) return <NoAlarm />
   if (alarm.phase === 'answered') return <Answered />
   return (
@@ -61,7 +68,13 @@ function Ringing({ children }: { children: ReactNode }) {
       ]}
     >
       <Page>{children}</Page>
-      <View style={landscape ? styles.fineSide : styles.fineBelow}>
+      <View
+        style={
+          landscape
+            ? [styles.fineSide, { paddingTop: insets.top + space.lg }]
+            : styles.fineBelow
+        }
+      >
         <FineButton onPress={() => void imFine()} />
       </View>
     </View>
@@ -171,11 +184,6 @@ function CallContact({ name, phone }: { name: string; phone: string }) {
 
 function Answered() {
   const styles = useStyles()
-  const leave = useLeave()
-  const answer = (given: CrashAnswer | null) => {
-    void explainAlarm(given).catch(() => undefined)
-    leave()
-  }
   return (
     <Page>
       <Heading>{text.answered.title}</Heading>
@@ -193,8 +201,10 @@ function Answered() {
   )
 }
 
+const answer = (given: CrashAnswer | null) =>
+  void explainAlarm(given).catch(() => undefined)
+
 function NoAlarm() {
-  const leave = useLeave()
   return (
     <CenteredMessage title={text.alarm.idle}>
       <Button onPress={leave}>
@@ -204,13 +214,7 @@ function NoAlarm() {
   )
 }
 
-const useLeave = () => {
-  const { back, canGoBack, replace } = useRouter()
-  return () => {
-    if (canGoBack()) back()
-    else replace('/')
-  }
-}
+const leave = () => (router.canGoBack() ? router.back() : router.replace('/'))
 
 function Heading({ children }: { children: string }) {
   const styles = useStyles()

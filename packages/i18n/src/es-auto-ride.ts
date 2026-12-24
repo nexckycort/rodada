@@ -9,7 +9,7 @@ export const esAutoRide = {
     failed: 'El celular no nos dejó activarlo. Intenta de nuevo.',
     retry: 'Intentar de nuevo',
     unavailable:
-      'Este celular no tiene los servicios de Google que notan cuándo sales en un vehículo. Aquí tienes que tocar Grabar.',
+      'Este celular no tiene los servicios de Google que notan cuándo sales en un vehículo. Aquí tienes que tocar Rodar.',
   },
   mode: {
     title: 'Qué hacemos al notarlo',
@@ -50,7 +50,7 @@ export const esAutoRide = {
     vehicles:
       'El celular no distingue una moto de un carro o un bus. Si dices que no es una rodada, no volvemos a avisar en 2 horas.',
     delay:
-      'Puede tardar varios minutos en notar que saliste o no notarlo. Si la rodada te importa, toca Grabar antes de arrancar.',
+      'Puede tardar varios minutos en notar que saliste o no notarlo. Si la rodada te importa, toca Rodar antes de arrancar.',
     android:
       'Si tu celular cierra las apps para ahorrar batería, el aviso puede no llegar. Quítale las restricciones a Rodada en Ajustes.',
     ios: 'En iPhone se nota al alejarte unos cientos de metros. Si cierras Rodada deslizándola hacia arriba, puede dejar de notarlo hasta que la abras.',
