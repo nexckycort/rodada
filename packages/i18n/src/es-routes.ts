@@ -1,0 +1,68 @@
+export const esRoutes = {
+  title: 'Rutas',
+  untitled: 'Ruta',
+  entryHint: 'Guarda rutas y síguelas sin señal',
+  import: 'Importar GPX',
+  importHint:
+    'Elige una ruta de otra app para seguirla. No se suma a tu historial.',
+  importEmpty: 'Ese archivo no tiene una ruta que podamos seguir.',
+  importError: 'No se pudo leer el archivo. Intenta de nuevo.',
+  imported: (routes: number) => `Guardamos ${routes} rutas`,
+  empty: 'Aún no tienes rutas',
+  emptyHint:
+    'Importa un GPX o abre una de tus rodadas y guárdala como ruta para repetirla.',
+  fromRide: 'Guardar como ruta',
+  fromRideError: 'Esta rodada no tiene suficiente recorrido para una ruta.',
+  distance: 'Distancia',
+  climb: 'Sube',
+  descent: 'Baja',
+  loose:
+    'Este archivo solo trae lugares, no la vía. Te mostramos la línea recta entre ellos y no avisamos desvíos.',
+  follow: 'Seguir',
+  followError: 'No se pudo abrir la ruta. Intenta de nuevo.',
+  followHint:
+    'Funciona sin señal y con la pantalla apagada. Los avisos usan las notificaciones y la vibración de tu celular.',
+  pick: 'Seguir una ruta',
+  stop: 'Dejar de seguir la ruta',
+  rename: 'Renombrar',
+  name: 'Nombre de la ruta',
+  share: 'Compartir GPX',
+  shareError: 'No se pudo compartir la ruta.',
+  hideEndsTitle: '¿Ocultar el inicio y el final?',
+  hideEndsBody: 'Quitamos 300 m en cada punta para no mostrar dónde vives.',
+  hideEnds: 'Ocultar',
+  shareWhole: 'Compartir completa',
+  delete: 'Borrar ruta',
+  deleteTitle: '¿Borrar esta ruta?',
+  deleteBody: 'Tus rodadas no se borran.',
+  status: {
+    ready: 'Inicia la grabación para seguirla',
+    approaching: (distance: string, direction: string) =>
+      `La ruta está a ${distance}, hacia el ${direction}`,
+    onRoute: (distance: string) => `Faltan ${distance}`,
+    onRouteWithTime: (distance: string, time: string) =>
+      `Faltan ${distance} · unos ${time}`,
+    offRoute: (distance: string, direction: string) =>
+      `Te desviaste. La ruta está a ${distance}, hacia el ${direction}`,
+    wrongWay: 'Vas en sentido contrario',
+    arrived: 'Llegaste al final de la ruta',
+  },
+  directions: [
+    'norte',
+    'nororiente',
+    'oriente',
+    'suroriente',
+    'sur',
+    'suroccidente',
+    'occidente',
+    'noroccidente',
+  ],
+  alerts: {
+    channel: 'Avisos de ruta',
+    joined: 'Ya vas sobre la ruta',
+    left: 'Te desviaste de la ruta',
+    returned: 'Volviste a la ruta',
+    wrongWay: 'Vas en sentido contrario',
+    arrived: 'Llegaste al final de la ruta',
+  },
+}

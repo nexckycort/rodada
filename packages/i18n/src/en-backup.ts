@@ -8,7 +8,7 @@ export const enBackup: typeof esBackup = {
   entryHint: 'Keep everything in a file of yours, no account',
   save: 'Save a copy',
   saveHint:
-    'One file with your rides, photos, bikes, maintenance, fuel and documents. Keep it in Drive, your email or anywhere you like.',
+    'One file with your rides, routes, photos, bikes, maintenance, fuel and documents. Keep it in Drive, your email or anywhere you like.',
   saveButton: 'Create file',
   saveError: "Couldn't create the copy. Check there's free space.",
   last: (date) => `Last copy: ${date}`,
@@ -34,10 +34,16 @@ export const enBackup: typeof esBackup = {
   notABackup: "That file isn't a Rodada copy.",
   restoredTitle: 'Copy restored',
   restored: (totals) =>
-    totals.rides + totals.records + totals.bikes + totals.photos === 0
+    totals.rides +
+      totals.records +
+      totals.bikes +
+      totals.photos +
+      totals.routes ===
+    0
       ? 'You already had everything in that file.'
       : `We recovered ${[
           count(totals.rides, 'ride', 'rides'),
+          count(totals.routes, 'route', 'routes'),
           count(totals.photos, 'photo', 'photos'),
           count(totals.bikes, 'bike', 'bikes'),
           count(totals.records, 'record', 'records'),
