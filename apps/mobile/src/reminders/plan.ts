@@ -1,3 +1,4 @@
+import type { ClockRange } from '@rodada/core'
 import { carePlan, type CareItem, estimatedDueDate } from '../garage/care-plan'
 import { DAY_MS, dayAt, isoDay } from '../garage/days'
 import { currentDocuments } from '../garage/documents'
@@ -31,6 +32,19 @@ export type NoticeItem =
       readonly due: boolean
     }
   | { readonly type: 'odometer' }
+  | {
+      readonly type: 'pico-y-placa'
+      readonly when: 'today' | 'tomorrow'
+      readonly city: string
+      readonly windows: readonly ClockRange[]
+      readonly zoned: boolean
+    }
+  | {
+      readonly type: 'pico-y-placa-unconfirmed'
+      readonly when: 'today' | 'tomorrow'
+      readonly city: string
+    }
+  | { readonly type: 'pico-y-placa-expiring'; readonly city: string }
 
 export type Notice = {
   readonly id: string
@@ -38,6 +52,7 @@ export type Notice = {
   readonly bikeId: string
   readonly bikeName: string
   readonly items: readonly NoticeItem[]
+  readonly open?: 'pico-y-placa'
 }
 
 type Dated = { readonly at: Date; readonly item: NoticeItem }
@@ -49,7 +64,7 @@ const DOCUMENT_DAYS = [30, 15, 7, 3, 1, 0]
 const SATURDAY = 6
 
 // iOS keeps only the 64 soonest local notifications of an app.
-const MAX_NOTICES = 60
+export const MAX_NOTICES = 60
 
 export const planReminders = (
   subjects: readonly ReminderSubject[],

@@ -7,6 +7,7 @@ import { enHome } from './en-home.ts'
 import { enLive } from './en-live.ts'
 import { enOfflineMaps } from './en-offline-maps.ts'
 import { enOnboarding } from './en-onboarding.ts'
+import { enPicoYPlaca } from './en-pico-y-placa.ts'
 import { enRecording } from './en-recording.ts'
 import { enRides } from './en-rides.ts'
 import { enSettings } from './en-settings.ts'
@@ -33,5 +34,6 @@ export const en: Strings = {
   account: enAccount,
   onboarding: enOnboarding,
   vehicle: enVehicle,
+  picoYPlaca: enPicoYPlaca,
   widget: enWidget,
 }
