@@ -3,6 +3,7 @@ import { enBackup } from './en-backup.ts'
 import { enBike } from './en-bike.ts'
 import { enCommon } from './en-common.ts'
 import { enGarage } from './en-garage.ts'
+import { enGroups } from './en-groups.ts'
 import { enHome } from './en-home.ts'
 import { enLive } from './en-live.ts'
 import { enOfflineMaps } from './en-offline-maps.ts'
@@ -28,6 +29,7 @@ export const en: Strings = {
   offlineMaps: enOfflineMaps,
   sos: enSos,
   live: enLive,
+  groups: enGroups,
   bike: enBike,
   settings: enSettings,
   account: enAccount,

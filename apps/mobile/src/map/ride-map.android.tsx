@@ -8,18 +8,26 @@ import {
 } from '@maplibre/maplibre-react-native'
 import type { LatLon, TrackSegment } from '@rodada/core'
 import { Text, View } from 'react-native'
+import { RiderPin } from '../groups/rider-pin'
 import { strings } from '../i18n/strings'
 import { StopPin } from '../stops/stop-pin'
 import { createStyles, useColors, useThemeName } from '../theme/use-theme'
 import type { Bounds } from './geo'
-import { MAP_STYLES, type MapStop, type RideMapProps } from './ride-map-props'
+import {
+  MAP_STYLES,
+  type MapRider,
+  type MapStop,
+  type RideMapProps,
+} from './ride-map-props'
 
 const LINE_LAYOUT = { 'line-cap': 'round', 'line-join': 'round' } as const
 const NO_STOPS: readonly MapStop[] = []
+const NO_RIDERS: readonly MapRider[] = []
 
 export function RideMap({
   segments,
   stops = NO_STOPS,
+  riders = NO_RIDERS,
   livePosition = null,
   followUser = false,
   bounds = null,
@@ -130,6 +138,20 @@ export function RideMap({
             onPress={() => onStopPress?.(stop.id)}
           >
             <StopPin kind={stop.kind} />
+          </Marker>
+        ))}
+        {riders.map((rider) => (
+          <Marker
+            key={rider.id}
+            id={rider.id}
+            lngLat={[rider.lon, rider.lat]}
+            anchor='bottom'
+          >
+            <RiderPin
+              name={rider.name}
+              initials={rider.initials}
+              detail={rider.detail}
+            />
           </Marker>
         ))}
       </Map>

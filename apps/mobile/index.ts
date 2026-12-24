@@ -2,6 +2,7 @@
 import './src/recording/task'
 // oxlint-disable-next-line import/no-unassigned-import -- expo-router entry point
 import 'expo-router/entry'
+import { registerGroup } from './src/groups/group-store'
 import { hasBackend } from './src/lib/backend'
 import { registerLiveShare } from './src/live/live-share'
 import { registerRideActivity } from './src/ride-activity/register'
@@ -9,4 +10,7 @@ import { registerWidget } from './src/widget/task'
 
 registerWidget()
 registerRideActivity()
-if (hasBackend) registerLiveShare()
+if (hasBackend) {
+  registerLiveShare()
+  registerGroup()
+}

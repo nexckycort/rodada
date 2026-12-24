@@ -1,3 +1,4 @@
+import { router } from 'expo-router'
 import { Text, View } from 'react-native'
 import { Button, ButtonText } from '../components/ui/button'
 import { Icon } from '../components/ui/icon'
@@ -29,9 +30,27 @@ function ActiveBanner() {
 
 function StoppingBanner() {
   const styles = useStyles()
+  const signedOut = useLiveShare((state) => state.waiting)
+  if (signedOut) return <SignInBanner />
   return (
     <View style={styles.banner}>
       <BannerText>{strings.live.bannerStopping}</BannerText>
+    </View>
+  )
+}
+
+function SignInBanner() {
+  const styles = useStyles()
+  return (
+    <View style={styles.banner}>
+      <BannerText>{strings.live.bannerSignIn}</BannerText>
+      <Button
+        size='sm'
+        variant='ghost'
+        onPress={() => router.push('/account/sign-in')}
+      >
+        <ButtonText>{strings.account.signIn}</ButtonText>
+      </Button>
     </View>
   )
 }

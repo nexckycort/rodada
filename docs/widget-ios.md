@@ -1,6 +1,9 @@
 # Widget de iPhone y actividad en vivo
 
-Por qué `expo-widgets` y qué falta en la cuenta de Apple: [arquitectura](arquitectura.md#widget-de-iphone-y-actividad-en-vivo).
+Usa `expo-widgets` (estable y mantenido por Expo). La interfaz se escribe en TSX con `@expo/ui/swift-ui`; el config plugin genera la extensión, así que no hay Swift propio. Se descartaron `@bacons/apple-targets` y un plugin propio porque obligan a mantener Swift y el puente con la app. La versión queda fija para que haya un solo `@expo/ui` y coincida con la que pide el SDK instalado.
+
+- El widget guarda 30 días de contenido ya calculado, así que las fechas avanzan sin abrir la app.
+- La actividad en vivo escucha la grabación, que no la espera. El reloj es el del sistema; se cierra al terminar o descartar y, si la app muere, queda marcada «Sin datos recientes» hasta reabrirla.
 
 ## Cómo funciona
 
@@ -50,3 +53,39 @@ Si el widget sale vacío, compilar con `-configuration Debug`: ahí los errores 
 6. **Actividad:** `xcrun simctl location $U start --speed=14 6.2442,-75.5812 6.2700,-75.5700 6.3200,-75.5500`, iniciar una rodada y bloquear (⌘L). El reloj corre, la distancia cambia cada 30 s y el estado pasa a «Detenido» con `xcrun simctl location $U set 6.32,-75.55`. Mirar la isla compacta y, manteniéndola presionada, la expandida.
 7. **Cierre:** Terminar y, en otra rodada, Descartar: desaparece al instante.
 8. **App muerta:** grabando, `xcrun simctl terminate $U $APP`. A los 10 min dice «Sin datos recientes» con el reloj quieto. `xcrun simctl launch $U $APP` la retoma sin duplicarla.
+
+## Pendiente después del traslado de la cuenta de Apple
+
+Hasta completar esto, la compilación firmada de iOS (`build-ios` en `mobile-release.yml`) fallará en la firma: falta el perfil de la extensión. Android y el simulador no lo necesitan.
+
+No registres estos identificadores en la cuenta vieja. Un App Group de la cuenta de origen hay que borrarlo allá antes de poder registrarlo en la de destino ([Apple](https://developer.apple.com/help/app-store-connect/transfer-an-app/overview-of-app-transfer)).
+
+En la cuenta de destino, en Certificates, Identifiers & Profiles:
+
+1. **Identifiers → App Groups:** crear `group.cc.evuo.rodada`.
+2. **Identifiers → App IDs → `cc.evuo.rodada`:** activar App Groups y elegir ese grupo.
+3. **Identifiers → App IDs:** crear `cc.evuo.rodada.widgets` (explícito), activar App Groups y elegir el mismo grupo. Las actividades en vivo sin push no piden otra capacidad.
+4. **Profiles:** volver a crear el perfil App Store de `cc.evuo.rodada` (el anterior queda inválido al cambiar sus capacidades) y crear otro App Store para `cc.evuo.rodada.widgets`, ambos con el mismo certificado de distribución.
+
+En el repositorio:
+
+5. Guardar el segundo perfil en base64 como el secreto `IOS_WIDGET_PROVISIONING_PROFILE` y actualizar `IOS_PROVISIONING_PROFILE`, `IOS_DIST_P12` e `IOS_DIST_P12_PASSWORD`. `scripts/release/ios-credentials.ts` hoy solo crea el perfil de la app; hay que añadirle el de la extensión. La API de App Store Connect no asigna el grupo al identificador: los pasos 1 a 3 van a mano antes de correrlo.
+6. En «Write the signing credentials» de `mobile-release.yml`, decodificar el segundo perfil en `$RUNNER_TEMP/widgets.mobileprovision` y escribir `credentials.json` [por target](https://docs.expo.dev/app-signing/local-credentials/#multi-target-project):
+
+   ```json
+   {
+     "ios": {
+       "Rodada": {
+         "provisioningProfilePath": "…/rodada.mobileprovision",
+         "distributionCertificate": { "path": "…/dist.p12", "password": "…" }
+       },
+       "ExpoWidgetsTarget": {
+         "provisioningProfilePath": "…/widgets.mobileprovision",
+         "distributionCertificate": { "path": "…/dist.p12", "password": "…" }
+       }
+     }
+   }
+   ```
+
+7. Cambiar `ASC_KEY_ID`, `ASC_ISSUER_ID` y el secreto `ASC_API_KEY_P8` si la cuenta nueva usa otra clave.
+8. Antes de subir el IPA, comprobar que los dos binarios llevan el grupo: `codesign -d --entitlements - Payload/Rodada.app` y `codesign -d --entitlements - Payload/Rodada.app/PlugIns/ExpoWidgetsTarget.appex`.

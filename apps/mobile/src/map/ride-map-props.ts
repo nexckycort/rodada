@@ -9,9 +9,19 @@ export type MapStop = {
   readonly kind: StopKind | null
 }
 
+export type MapRider = {
+  readonly id: string
+  readonly name: string
+  readonly initials: string
+  readonly detail: string
+  readonly lat: number
+  readonly lon: number
+}
+
 export type RideMapProps = {
   segments: readonly TrackSegment[]
   stops?: readonly MapStop[]
+  riders?: readonly MapRider[]
   livePosition?: LatLon | null
   followUser?: boolean
   bounds?: Bounds | null
