@@ -40,6 +40,7 @@ export const enRoutes: typeof esRoutes = {
   deleteBody: 'Your rides are not deleted.',
   status: {
     ready: 'Start recording to follow it',
+    atStart: "You're on the route. Go and follow the line",
     approaching: (distance, direction) =>
       `The route is ${distance} away, to the ${direction}`,
     onRoute: (distance) => `${distance} to go`,
