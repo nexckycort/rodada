@@ -48,6 +48,33 @@ export const PlanRouteInput = Schema.Struct({
 })
 export type PlanRouteInput = typeof PlanRouteInput.Type
 
+export const RouteStep = Schema.Struct({
+  kind: literalsWithFallback(
+    [
+      'straight',
+      'slightLeft',
+      'left',
+      'sharpLeft',
+      'slightRight',
+      'right',
+      'sharpRight',
+      'keepLeft',
+      'keepRight',
+      'uTurn',
+      'roundabout',
+      'ferry',
+      'via',
+      'arrive',
+    ],
+    'unknown'
+  ),
+  point: Schema.Int,
+  street: Schema.NullOr(Schema.String),
+  toward: Schema.NullOr(Schema.String),
+  exit: Schema.NullOr(Schema.Int),
+})
+export type RouteStep = typeof RouteStep.Type
+
 export const PlannedRoute = Schema.Struct({
   points: Schema.Array(
     Schema.Tuple([Schema.Finite, Schema.Finite, Schema.NullOr(Schema.Finite)])
@@ -61,6 +88,7 @@ export const PlannedRoute = Schema.Struct({
   }),
   tollM: Schema.Finite,
   highwayM: Schema.Finite,
+  steps: Schema.Array(RouteStep),
 })
 export type PlannedRoute = typeof PlannedRoute.Type
 

@@ -120,6 +120,56 @@ describe('plan a route', () => {
     })
   )
 
+  testEffect('says each turn on the point of the route where it happens', () =>
+    Effect.gen(function* () {
+      const engine = routingResponds({
+        route: () =>
+          paths({
+            points: straight(6.24, 6.14),
+            turns: [
+              { sign: 0, at: 0 },
+              {
+                sign: -2,
+                at: 5,
+                street_name: 'Calle 30',
+                street_destination: 'Las Palmas',
+              },
+              { sign: 6, at: 12, street_name: '', exit_number: 2 },
+              { sign: 5, at: 15 },
+              { sign: 0, at: 15 },
+              { sign: 77, at: 16 },
+            ],
+          }),
+      })
+      const app = yield* makeTestApp({
+        databaseUrl,
+        routingHttp: engine.layer,
+        config: ROUTING_CONFIG,
+      })
+      const rider = yield* signUp(app)
+
+      const response = yield* app.post('/api/routes/plan', input(), rider.token)
+
+      const route = decodeRoute(response.body)
+      const none = { street: null, toward: null, exit: null }
+      expect(route.steps).toEqual([
+        {
+          ...none,
+          kind: 'left',
+          point: 1,
+          street: 'Calle 30',
+          toward: 'Las Palmas',
+        },
+        { ...none, kind: 'roundabout', point: 2, exit: 2 },
+        { ...none, kind: 'via', point: 3 },
+        { ...none, kind: 'arrive', point: 4 },
+      ])
+      expect(route.steps.map((step) => route.points[step.point]?.[0])).toEqual([
+        6.215, 6.18, 6.165, 6.14,
+      ])
+    })
+  )
+
   testEffect('sends what to avoid to the engine', () =>
     Effect.gen(function* () {
       const engine = routingResponds({
@@ -207,6 +257,8 @@ describe('plan a route', () => {
       expect(route.durationS).toBe(46 * 60)
       expect(route.distanceM).toBe(20_000)
       expect(route.points.at(-1)).toEqual([6.24, -75.55, 1500])
+      expect(route.steps.map((step) => step.kind)).toEqual(['via', 'arrive'])
+      expect(route.steps.at(-1)?.point).toBe(route.points.length - 1)
     })
   )
 

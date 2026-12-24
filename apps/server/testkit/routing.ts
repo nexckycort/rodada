@@ -40,6 +40,13 @@ type Path = {
   readonly surface?: string
   readonly toll?: string
   readonly roadClass?: string
+  readonly turns?: readonly {
+    readonly sign: number
+    readonly at: number
+    readonly street_name?: string
+    readonly street_destination?: string
+    readonly exit_number?: number
+  }[]
   readonly snapped?: readonly (readonly [lat: number, lon: number])[]
 }
 
@@ -56,6 +63,10 @@ export const graphHopperPath = (path: Path) => {
     },
     instructions: [
       { sign: 0, interval: [0, last], text: 'Continúa' },
+      ...(path.turns ?? []).map(({ at, ...turn }) => ({
+        ...turn,
+        interval: [at, last],
+      })),
       { sign: 4, interval: [last, last], text: 'Fin' },
     ],
     details: {
