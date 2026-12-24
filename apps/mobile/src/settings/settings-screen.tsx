@@ -97,6 +97,14 @@ export function SettingsScreen() {
         hint={strings.backup.entryHint}
         to='/backup'
       />
+      {Platform.OS === 'android' ? (
+        <LinkCard
+          icon={{ ios: 'map', android: 'map', web: 'map' }}
+          title={strings.offlineMaps.title}
+          hint={strings.offlineMaps.entryHint}
+          to='/offline-maps'
+        />
+      ) : null}
       <Card>
         <Setting label={strings.settings.units}>
           <Segmented
