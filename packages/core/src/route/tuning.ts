@@ -25,6 +25,7 @@ export const ROUTE_TUNING = {
   looseArriveM: 150,
   simplifyM: 4,
   maxPoints: 5000,
+  coarsestM: 500,
   recordedStepM: 10,
   minLengthM: 50,
 } as const
@@ -41,4 +42,26 @@ export const CURVE_TUNING = {
     { fromDeg: 17, weight: 1.5 },
     { fromDeg: 8.6, weight: 1 },
   ],
+} as const
+
+export const GUIDE_TUNING = {
+  passedM: 10,
+  chainedM: 150,
+  farS: 35,
+  farM: { min: 300, max: 1000 },
+  nearS: 11,
+  nearM: { min: 90, max: 300 },
+  nowS: 3.5,
+  nowM: { min: 25, max: 80 },
+  backwardsM: 200,
+  rejoinDetour: 1.5,
+  rejoinM: { min: 300, max: 5000 },
+  sameRoadM: 15,
+  straightDeg: 25,
+  slightDeg: 50,
+  sharpDeg: 120,
+  uTurnDeg: 165,
+  bearingStepM: 25,
+  resumeWithinM: 60,
+  resumeAheadM: 1000,
 } as const

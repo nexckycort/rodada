@@ -94,6 +94,14 @@ Cadena `r1:` seguida, por muestra, de enteros con zigzag y codificación tipo po
 
 `fixtures/synth.ts` genera trazas deterministas: tramos con aceleración y frenado, ruido GPS correlacionado (AR(1), σ ≈ 3 m), deriva lenta de hasta ±N m en las paradas, velocidad del dispositivo opcional y tramos sin señal. `fixtures/scenarios.ts` tiene los escenarios: ruta urbana con 5 semáforos de 40 s, casa → OXXO (15 min) → desayuno (40 min) → regreso, túnel de 3 min y una rodada larga para medir rendimiento (4 h a 1 Hz en ~15 ms).
 
+## Indicaciones giro a giro (`route/`)
+
+`navigationOf(route, progress)` es el estado de navegación: fase, próxima maniobra con su distancia, la que viene pegada (a menos de 150 m), cuánto falta y, fuera de la ruta, hacia dónde queda el punto más cercano hacia adelante (`back.turn` es el giro respecto al rumbo). Es puro y no sabe de pantallas: sirve igual para la vista de grabar, la voz o Android Auto.
+
+- **Voz:** `stepGuide` decide qué decir y cuándo. Avisa lejos, cerca y ya, según la velocidad (35, 11 y 3,5 s antes, con mínimos y máximos), nunca repite una maniobra aunque el GPS salte y une dos giros seguidos en una frase.
+- **Recálculo:** `rejoinPoint` elige a qué punto de la ruta volver, adelante y sin saltarse las paradas elegidas. `spliceRoute` pega el desvío con el resto de la ruta: si el desvío la alcanza más adelante y se devolvería por ella, corta ahí. `resumeOn` ubica a la persona sobre la ruta nueva o la rechaza si ya no va por ahí.
+- **Puntos y maniobras:** `thinBetween` simplifica la línea sin perder los puntos donde hay maniobra.
+
 ## Curvas de una ruta (`route/`)
 
 `routeCurves(points, junctionsM)` da un puntaje de 0 (recta) a 100 y el número de curvas. Recorre la línea cada 15 m y pesa cada paso según el radio: cuentan las curvas de menos de unos 200 m, y más las de menos de 100 y 50 m. No cuentan las esquinas donde se cambia de vía (`junctionsM`) ni las vueltas en U. De referencia, con OpenStreetMap: Manizales – Honda da 61 y Cali – Buga 4.

@@ -40,7 +40,33 @@ export {
   type RouteLine,
   type RoutePoint,
 } from './route/line.ts'
-export { type RouteShape, shapeFromRide, shapeRoute } from './route/shape.ts'
+export {
+  type RouteShape,
+  shapeFromRide,
+  shapeRoute,
+  thinBetween,
+} from './route/shape.ts'
+export {
+  type ManeuverKind,
+  navigationOf,
+  type NavigationPhase,
+  type NavigationState,
+  type NextManeuver,
+  type RouteStep,
+} from './route/navigate.ts'
+export {
+  type GuideCue,
+  type GuideVoice,
+  guideVoice,
+  type ManeuverStage,
+  stepGuide,
+} from './route/guide.ts'
+export {
+  type Detour,
+  rejoinPoint,
+  resumeOn,
+  spliceRoute,
+} from './route/rejoin.ts'
 export {
   chooseLoop,
   chooseRoute,

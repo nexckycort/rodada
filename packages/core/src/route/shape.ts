@@ -50,6 +50,29 @@ export const shapeRoute = (
   }
 }
 
+export const thinBetween = (
+  points: readonly RoutePoint[],
+  marks: readonly number[],
+  toleranceM: number = ROUTE_TUNING.simplifyM
+): {
+  readonly points: readonly RoutePoint[]
+  readonly marks: readonly number[]
+} => {
+  const cuts = [...new Set([0, ...marks, points.length - 1])].sort(
+    (a, b) => a - b
+  )
+  const kept = points.slice(0, 1)
+  const moved = new Map([[0, 0]])
+  cuts.slice(1).forEach((cut, index) => {
+    kept.push(...thin(points.slice(cuts[index], cut + 1), toleranceM).slice(1))
+    moved.set(cut, kept.length - 1)
+  })
+  return kept.length > ROUTE_TUNING.maxPoints &&
+    toleranceM < ROUTE_TUNING.coarsestM
+    ? thinBetween(points, marks, Math.max(1, toleranceM * 2))
+    : { points: kept, marks: marks.map((mark) => moved.get(mark) ?? 0) }
+}
+
 export const shapeFromRide = (
   samples: readonly GpsSample[]
 ): RouteShape | null => {
