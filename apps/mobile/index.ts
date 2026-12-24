@@ -4,7 +4,9 @@ import './src/recording/task'
 import 'expo-router/entry'
 import { hasBackend } from './src/lib/backend'
 import { registerLiveShare } from './src/live/live-share'
+import { registerRideActivity } from './src/ride-activity/register'
 import { registerWidget } from './src/widget/task'
 
 registerWidget()
+registerRideActivity()
 if (hasBackend) registerLiveShare()
