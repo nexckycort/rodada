@@ -518,6 +518,40 @@ describe('search a place', () => {
     })
   )
 
+  testEffect('puts the town ahead of the streets that share its name', () =>
+    Effect.gen(function* () {
+      const engine = routingResponds({
+        places: (url) =>
+          Response.json({
+            features: url.searchParams.has('osm_tag')
+              ? [
+                  feature(1, { name: 'El Jardín' }),
+                  feature(2, { name: 'Jardín' }),
+                ]
+              : [
+                  feature(3, { osm_key: 'leisure', name: 'Jardines' }),
+                  feature(2, { name: 'Jardín' }),
+                ],
+          }),
+      })
+      const app = yield* makeTestApp({
+        databaseUrl,
+        routingHttp: engine.layer,
+        config: ROUTING_CONFIG,
+      })
+      const rider = yield* signUp(app)
+
+      const response = yield* app.get(
+        '/api/places?q=jardin&language=es',
+        rider.token
+      )
+
+      expect(response.body).toMatchObject({
+        data: [{ name: 'Jardín' }, { name: 'Jardines' }],
+      })
+    })
+  )
+
   testEffect('needs an account and at least two letters', () =>
     Effect.gen(function* () {
       const app = yield* makeTestApp({ databaseUrl, config: ROUTING_CONFIG })

@@ -7,6 +7,8 @@ import { RoutingHttp } from './routing-http.ts'
 
 const ASKED = 20
 const ANSWERED = 8
+const TOWNS_FIRST = 3
+const TOWNS = ['place:city', 'place:town', 'place:village']
 
 const optional = Schema.optionalKey(Schema.String)
 
@@ -43,68 +45,87 @@ export class PlaceSearch extends Context.Service<
       const http = yield* RoutingHttp
       const url = yield* env.photonUrl
 
+      const ask = Effect.fn('Photon.ask')(
+        function* (query: PlaceQuery, tags: readonly string[]) {
+          if (Option.isNone(url)) {
+            return yield* new EngineDown({
+              operation: 'search',
+              cause: 'PHOTON_URL is not set',
+            })
+          }
+          const response = yield* HttpClientRequest.get(
+            `${url.value}/api`
+          ).pipe(
+            HttpClientRequest.setUrlParams({
+              q: query.q,
+              lang: query.language,
+              limit: ASKED,
+              osm_tag: tags,
+              ...(query.lat !== undefined &&
+                query.lon !== undefined && {
+                  lat: query.lat,
+                  lon: query.lon,
+                }),
+            }),
+            http.execute
+          )
+          if (response.status !== 200) {
+            return yield* new EngineDown({
+              operation: 'search',
+              cause: `answered ${response.status}`,
+            })
+          }
+          const answer =
+            yield* HttpClientResponse.schemaBodyJson(Answer)(response)
+          return answer.features
+        },
+        Effect.catchTags({
+          HttpClientError: (error) =>
+            Effect.fail(
+              new EngineDown({
+                operation: 'search',
+                cause: error.reason._tag,
+              })
+            ),
+          SchemaError: () =>
+            Effect.fail(
+              new EngineDown({
+                operation: 'search',
+                cause: 'unexpected answer',
+              })
+            ),
+        }),
+        Effect.timeoutOrElse({
+          duration: '6 seconds',
+          orElse: () =>
+            Effect.fail(
+              new EngineDown({ operation: 'search', cause: 'timeout' })
+            ),
+        })
+      )
+
       return PlaceSearch.of({
-        search: Effect.fn('Photon.search')(
-          function* (query) {
-            if (Option.isNone(url)) {
-              return yield* new EngineDown({
-                operation: 'search',
-                cause: 'PHOTON_URL is not set',
-              })
-            }
-            const response = yield* HttpClientRequest.get(
-              `${url.value}/api`
-            ).pipe(
-              HttpClientRequest.setUrlParams({
-                q: query.q,
-                lang: query.language,
-                limit: ASKED,
-                ...(query.lat !== undefined &&
-                  query.lon !== undefined && {
-                    lat: query.lat,
-                    lon: query.lon,
-                  }),
-              }),
-              http.execute
-            )
-            if (response.status !== 200) {
-              return yield* new EngineDown({
-                operation: 'search',
-                cause: `answered ${response.status}`,
-              })
-            }
-            const answer =
-              yield* HttpClientResponse.schemaBodyJson(Answer)(response)
-            return toPlaces(answer.features)
-          },
-          Effect.catchTags({
-            HttpClientError: (error) =>
-              Effect.fail(
-                new EngineDown({
-                  operation: 'search',
-                  cause: error.reason._tag,
-                })
-              ),
-            SchemaError: () =>
-              Effect.fail(
-                new EngineDown({
-                  operation: 'search',
-                  cause: 'unexpected answer',
-                })
-              ),
-          }),
-          Effect.timeoutOrElse({
-            duration: '6 seconds',
-            orElse: () =>
-              Effect.fail(
-                new EngineDown({ operation: 'search', cause: 'timeout' })
-              ),
-          })
-        ),
+        search: Effect.fn('Photon.search')(function* (query) {
+          const [towns, nearby] = yield* Effect.all(
+            [ask(query, TOWNS), ask(query, [])],
+            { concurrency: 'unbounded' }
+          )
+          return toPlaces([...namedLike(query.q, towns), ...nearby])
+        }),
       })
     })
   )
 }
+
+const namedLike = (typed: string, towns: readonly Feature[]) =>
+  towns
+    .filter((town) =>
+      plain(town.properties.name ?? '').startsWith(plain(typed))
+    )
+    .slice(0, TOWNS_FIRST)
+
+const plain = (text: string) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
 
 const toPlaces = (features: readonly Feature[]): readonly Place[] => {
   const places = features.flatMap((feature) => {
