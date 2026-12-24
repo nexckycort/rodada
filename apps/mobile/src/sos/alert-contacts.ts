@@ -2,6 +2,7 @@ import * as Location from 'expo-location'
 import * as SMS from 'expo-sms'
 import { strings } from '../i18n/strings'
 import { currentPosition } from '../map/current-position'
+import { useRecorder } from '../recording/recorder'
 import { formatRideDate } from '../rides/ride-title'
 import { useSosContacts } from './contacts'
 import { mapsUrl } from './emergency'
@@ -17,9 +18,11 @@ export const alertContacts = async () => {
   )
 }
 
-const bestPosition = async () => currentPosition().catch(lastPosition)
+const bestPosition = async () => currentPosition(false).catch(lastPosition)
 
 const lastPosition = async () => {
+  const sample = useRecorder.getState().lastSample
+  if (sample) return { lat: sample.lat, lon: sample.lon, at: sample.t }
   const last = await Location.getLastKnownPositionAsync().catch(() => null)
   if (last === null) return null
   return {
