@@ -1,23 +1,34 @@
 import { useMutation } from '@tanstack/react-query'
+import { router } from 'expo-router'
 import { Alert, Linking, Platform, Share, View } from 'react-native'
-import {
-  Button,
-  ButtonIcon,
-  ButtonSpinner,
-  ButtonText,
-} from '../components/ui/button'
+import { Button, ButtonIcon, ButtonSpinner } from '../components/ui/button'
 import { space } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { currentPosition } from '../map/current-position'
+import { mapsUrl } from '../sos/emergency'
 import { createStyles } from '../theme/use-theme'
 
 export function MapActions() {
   const styles = useStyles()
   return (
     <View style={styles.row}>
+      <SosButton />
       <ShareLocationButton />
       <NavigateButton />
     </View>
+  )
+}
+
+function SosButton() {
+  return (
+    <Button
+      size='icon'
+      variant='destructive'
+      accessibilityLabel={strings.sos.open}
+      onPress={() => router.push('/sos')}
+    >
+      <ButtonIcon name={{ ios: 'sos', android: 'sos', web: 'sos' }} />
+    </Button>
   )
 }
 
@@ -50,10 +61,9 @@ function ShareLocationButton() {
 }
 
 const shareLocation = async () => {
-  const position = await currentPosition()
   await Share.share({
     message: strings.rides.record.shareLocationText(
-      `https://maps.google.com/?q=${position.lat.toFixed(6)},${position.lon.toFixed(6)}`
+      mapsUrl(await currentPosition())
     ),
   })
 }
@@ -61,8 +71,9 @@ const shareLocation = async () => {
 function NavigateButton() {
   return (
     <Button
-      size='sm'
+      size='icon'
       variant='secondary'
+      accessibilityLabel={strings.rides.record.navigate}
       accessibilityHint={strings.rides.record.navigateHint}
       onPress={() =>
         void Linking.openURL(
@@ -77,7 +88,6 @@ function NavigateButton() {
           web: 'directions',
         }}
       />
-      <ButtonText>{strings.rides.record.navigate}</ButtonText>
     </Button>
   )
 }

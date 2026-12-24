@@ -97,6 +97,12 @@ export function SettingsScreen() {
         hint={strings.backup.entryHint}
         to='/backup'
       />
+      <LinkCard
+        icon={{ ios: 'sos', android: 'sos', web: 'sos' }}
+        title={strings.sos.title}
+        hint={strings.sos.entryHint}
+        to='/sos'
+      />
       {Platform.OS === 'android' ? (
         <LinkCard
           icon={{ ios: 'map', android: 'map', web: 'map' }}
