@@ -12,6 +12,7 @@ export const rideInput = (
   bikeId: ride.bikeId,
   startedAt: Math.round(ride.startedAt),
   endedAt: Math.round(ride.endedAt ?? ride.samples.at(-1)?.t ?? ride.startedAt),
+  editedAt: ride.updatedAt,
   stats: {
     ...ride.analysis.stats,
     stopCount: Math.round(ride.analysis.stats.stopCount),
@@ -19,7 +20,7 @@ export const rideInput = (
   track: encodeSamples(ride.samples),
   pauses: ride.pauses.map(interval),
   crop: ride.crop === null ? null : interval(ride.crop),
-  stops: ride.stops.map((stop) => ({
+  stops: ride.allStops.map((stop) => ({
     id: stop.id,
     startedAt: Math.round(stop.startedAt),
     endedAt: Math.round(stop.endedAt),
@@ -43,6 +44,9 @@ export const bikeInput = (bike: Bike): BikeInput => ({
   kmPerLiter: bike.kmPerLiter,
   fuelPricePerLiter: bike.fuelPricePerLiter,
   fuelUnit: bike.fuelUnit,
+  plate: bike.plate,
+  year: bike.year,
+  tankLiters: bike.tankLiters,
 })
 
 const interval = (value: PauseInterval) => ({

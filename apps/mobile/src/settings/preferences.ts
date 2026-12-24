@@ -1,6 +1,7 @@
 import { File, Paths } from 'expo-file-system'
 import { create } from 'zustand'
 import { type UnitSystem, UNIT_SYSTEMS } from '../i18n/format'
+import type { ReminderSettings } from '../reminders/plan'
 import type { PicoYPlacaCity } from '../vehicle/pico-y-placa'
 
 const preferenceFile = (name: string) => new File(Paths.document, `${name}.txt`)
@@ -18,51 +19,25 @@ const readChoice = <T extends string>(
 
 const SWITCH = ['on', 'off'] as const
 
-export type ReminderKey =
-  | 'soat'
-  | 'inspection'
-  | 'vehicleTax'
-  | 'oil'
-  | 'generalInspection'
-  | 'tires'
-  | 'battery'
-
-const REMINDER_KEYS: readonly ReminderKey[] = [
-  'soat',
-  'inspection',
-  'vehicleTax',
-  'oil',
-  'generalInspection',
-  'tires',
-  'battery',
-]
-
-const DEFAULT_REMINDERS: Record<ReminderKey, boolean> = {
-  soat: true,
-  inspection: true,
-  vehicleTax: true,
-  oil: true,
-  generalInspection: true,
-  tires: false,
-  battery: true,
+const DEFAULT_REMINDERS: ReminderSettings = {
+  documents: true,
+  services: true,
+  odometer: true,
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
-const readReminders = (): Record<ReminderKey, boolean> => {
+const readReminders = (): ReminderSettings => {
   const file = preferenceFile('reminders')
-  if (!file.exists) return { ...DEFAULT_REMINDERS }
+  if (!file.exists) return DEFAULT_REMINDERS
   const saved: unknown = JSON.parse(file.textSync().trim())
-  if (!isObject(saved)) return { ...DEFAULT_REMINDERS }
-  return REMINDER_KEYS.reduce(
-    (all, key) => {
-      all[key] =
-        typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_REMINDERS[key]
-      return all
-    },
-    { ...DEFAULT_REMINDERS }
-  )
+  if (!isObject(saved)) return DEFAULT_REMINDERS
+  return {
+    documents: saved.documents !== false,
+    services: saved.services !== false,
+    odometer: saved.odometer !== false,
+  }
 }
 
 export type PicoYPlaca = {
@@ -104,7 +79,10 @@ export const completeOnboarding = async () => {
   await preferenceFile('onboarded').write('on')
 }
 
-export const setReminder = async (key: ReminderKey, enabled: boolean) => {
+export const setReminder = async (
+  key: keyof ReminderSettings,
+  enabled: boolean
+) => {
   const reminders = { ...usePreferences.getState().reminders, [key]: enabled }
   usePreferences.setState({ reminders })
   await preferenceFile('reminders').write(JSON.stringify(reminders))

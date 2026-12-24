@@ -22,6 +22,20 @@ export const analyze = (
   crop: PauseInterval | null
 ) => analyzeRide(samples, { pauses, crop })
 
+export const previewTrack = (
+  samples: readonly GpsSample[],
+  crop: PauseInterval | null
+) =>
+  simplify(
+    dropStaleStart(samples)
+      .filter(
+        (sample) =>
+          crop === null || (sample.t >= crop.from && sample.t <= crop.to)
+      )
+      .map((sample) => ({ lat: sample.lat, lon: sample.lon })),
+    PREVIEW_TOLERANCE_M
+  )
+
 export const reanalyzeRide = (rideId: string) =>
   withWriteTxn((txn) => reanalyzeInTxn(txn, rideId))
 
@@ -55,15 +69,7 @@ export const reanalyzeInTxn = async (txn: SQLiteDatabase, rideId: string) => {
     })),
     randomUUID
   )
-  const preview = simplify(
-    dropStaleStart(samples)
-      .filter(
-        (sample) =>
-          crop === null || (sample.t >= crop.from && sample.t <= crop.to)
-      )
-      .map((sample) => ({ lat: sample.lat, lon: sample.lon })),
-    PREVIEW_TOLERANCE_M
-  )
+  const preview = previewTrack(samples, crop)
   const odometerKm = odometerDeltaKm(
     {
       status: ride.status,

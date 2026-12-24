@@ -9,7 +9,13 @@ export type ErrorKind =
   | 'invalid'
   | 'failed'
 
-const MISSING = ['RideNotFound', 'StopNotFound', 'BikeNotFound']
+const MISSING = [
+  'RideNotFound',
+  'StopNotFound',
+  'BikeNotFound',
+  'GarageEntryNotFound',
+  'PhotoNotFound',
+]
 
 export const classifyError = (error: unknown): ErrorKind => {
   if (HttpClientError.isHttpClientError(error))

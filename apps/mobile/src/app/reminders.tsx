@@ -1,3 +1,3 @@
-import { RemindersScreen } from '../vehicle/reminders-screen'
+import { RemindersScreen } from '../reminders/reminders-screen'
 
 export default RemindersScreen

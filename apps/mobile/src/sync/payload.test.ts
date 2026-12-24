@@ -17,6 +17,29 @@ const samples: GpsSample[] = Array.from({ length: 120 }, (_, i) => ({
   heading: 0,
 }))
 
+const stops: RideDetail['stops'] = [
+  {
+    id: '0193a1f0-0000-7000-8000-000000000002',
+    startedAt: at(50),
+    endedAt: at(60),
+    durationS: 10,
+    lat: 4.605,
+    lon: -74.08,
+    kind: 'fuel',
+    placeName: 'Terpel',
+    note: null,
+    expense: null,
+    fuel: { liters: 5, total: { amount: 80_000, currency: 'COP' } },
+    photos: [
+      {
+        id: '0193a1f0-0000-7000-8000-000000000003',
+        uri: 'file:///p.jpg',
+        remoteUrl: null,
+      },
+    ],
+  },
+]
+
 const ride = (overrides: Partial<RideDetail> = {}): RideDetail => ({
   id: '0193a1f0-0000-7000-8000-000000000001',
   title: null,
@@ -28,28 +51,9 @@ const ride = (overrides: Partial<RideDetail> = {}): RideDetail => ({
   samples,
   pauses: [{ from: at(50), to: at(60) }],
   analysis: analyzeRide(samples, {}),
-  stops: [
-    {
-      id: '0193a1f0-0000-7000-8000-000000000002',
-      startedAt: at(50),
-      endedAt: at(60),
-      durationS: 10,
-      lat: 4.605,
-      lon: -74.08,
-      kind: 'fuel',
-      placeName: 'Terpel',
-      note: null,
-      expense: null,
-      fuel: { liters: 5, total: { amount: 80_000, currency: 'COP' } },
-      photos: [
-        {
-          id: '0193a1f0-0000-7000-8000-000000000003',
-          uri: 'file:///p.jpg',
-          remoteUrl: null,
-        },
-      ],
-    },
-  ],
+  stops,
+  allStops: stops,
+  updatedAt: at(200),
   ...overrides,
 })
 
@@ -59,6 +63,14 @@ describe('rideInput', () => {
     expect(() => Schema.encodeUnknownSync(RideInput)(payload)).not.toThrow()
     expect(payload.crop).toEqual({ from: at(10), to: at(100) })
     expect(payload.stops[0]).not.toHaveProperty('photos')
+  })
+
+  test('carries when it was last edited on the phone', () => {
+    expect(rideInput(ride(), 'Rodada').editedAt).toBe(at(200))
+  })
+
+  test('sends stops hidden by the crop so another phone can restore them', () => {
+    expect(rideInput(ride({ stops: [] }), 'Rodada').stops).toHaveLength(1)
   })
 
   test('sends the full track, decodable on the other side', () => {
@@ -91,6 +103,9 @@ describe('bikeInput', () => {
       kmPerLiter: 38,
       fuelPricePerLiter: { amount: 4200, currency: 'COP' },
       fuelUnit: 'gallon',
+      plate: null,
+      year: null,
+      tankLiters: null,
     })
     expect(payload.cc).toBe(150)
     expect(() => Schema.encodeUnknownSync(BikeInput)(payload)).not.toThrow()

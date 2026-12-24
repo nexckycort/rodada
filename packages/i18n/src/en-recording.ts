@@ -1,6 +1,7 @@
 import type { esRecording } from './es-recording.ts'
 
 export const enRecording: typeof esRecording = {
+  backToRide: 'Riding',
   notificationTitle: 'Rodada is recording your route',
   notificationMoving: 'Recording. Tap to go back to your ride.',
   notificationAutoPaused: "Auto-paused: we'll resume when you start moving.",

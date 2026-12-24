@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   bikeFromRow,
   bikeParams,
-  maintenanceFromRow,
+  garageFromRow,
   previewFromJson,
   type StopRow,
   statsFromJson,
@@ -77,6 +77,9 @@ describe('bike rows', () => {
       kmPerLiter: 40,
       fuelPricePerLiter: { amount: 4_200, currency: 'COP' },
       fuelUnit: 'gallon' as const,
+      plate: null,
+      year: null,
+      tankLiters: null,
     }
     expect(
       bikeFromRow({
@@ -90,13 +93,16 @@ describe('bike rows', () => {
         fuel_price_amount: 4_200,
         fuel_price_currency: 'COP',
         fuel_unit: 'gallon',
+        plate: null,
+        year: null,
+        tank_liters: null,
         active: 1,
         updated_at: 0,
         synced_at: null,
         deleted_at: null,
       })
     ).toEqual(bike)
-    expect(bikeParams(bike).slice(7)).toEqual([4_200, 'COP', 'gallon'])
+    expect(bikeParams(bike).slice(7, 10)).toEqual([4_200, 'COP', 'gallon'])
   })
 })
 
@@ -112,30 +118,34 @@ describe('json columns', () => {
   })
 })
 
-describe('maintenanceFromRow', () => {
+describe('garageFromRow', () => {
   const row = {
-    id: 'service-1',
+    id: 'entry-1',
     bike_id: 'bike-1',
-    kind: 'oil',
-    performed_at: 1_000,
-    odometer_km: 12_400,
-    note: null,
-    created_at: 2_000,
+    data_json: JSON.stringify({
+      type: 'document',
+      kind: 'soat',
+      name: null,
+      number: null,
+      issuer: null,
+      expiresOn: '2027-03-04',
+      cost: null,
+      note: null,
+    }),
+    updated_at: 2_000,
+    synced_at: null,
+    deleted_at: null,
   }
 
-  test('maps the row to a record', () => {
-    expect(maintenanceFromRow(row)).toEqual({
-      id: 'service-1',
-      bikeId: 'bike-1',
-      kind: 'oil',
-      performedAt: 1_000,
-      odometerKm: 12_400,
-      note: null,
-      createdAt: 2_000,
-    })
+  test('decodes the entry kept as json', () => {
+    const entry = garageFromRow(row)
+    expect(entry?.editedAt).toBe(2_000)
+    expect(entry?.data).toMatchObject({ type: 'document', kind: 'soat' })
   })
 
-  test('reads an unknown kind as other', () => {
-    expect(maintenanceFromRow({ ...row, kind: 'brakes' }).kind).toBe('other')
+  test('skips an entry written by a newer app', () => {
+    expect(
+      garageFromRow({ ...row, data_json: '{"type":"trailer"}' })
+    ).toBeNull()
   })
 })

@@ -4,7 +4,7 @@ import { File } from 'expo-file-system'
 import type { SQLiteDatabase } from 'expo-sqlite'
 import { reanalyzeInTxn } from './analysis'
 import { getDb, withWriteTxn } from './db'
-import { deleteFile, photosDir } from './files'
+import { deletePhoto, photosDir } from './files'
 import { type StopPatch, stopPatchColumns } from './rows'
 
 export type { StopPatch } from './rows'
@@ -78,17 +78,23 @@ export const addStopPhoto = async (
 
 export const removeStopPhoto = async (photoId: string) => {
   const db = await getDb()
-  const photo = await db.getFirstAsync<{ uri: string; stop_id: string }>(
-    'SELECT uri, stop_id FROM stop_photos WHERE id = ?',
-    photoId
-  )
+  const photo = await db.getFirstAsync<{
+    uri: string
+    stop_id: string
+    synced: number
+  }>('SELECT uri, stop_id, synced FROM stop_photos WHERE id = ?', photoId)
   if (!photo) return
   const now = Date.now()
   await withWriteTxn(async (txn) => {
     await txn.runAsync('DELETE FROM stop_photos WHERE id = ?', photoId)
+    if (photo.synced === 1)
+      await txn.runAsync(
+        'INSERT OR IGNORE INTO deleted_photos (id) VALUES (?)',
+        photoId
+      )
     await touchStopRide(txn, photo.stop_id, now)
   })
-  deleteFile(photo.uri)
+  deletePhoto(photo.uri)
 }
 
 const touchStopRide = (db: SQLiteDatabase, stopId: string, now: number) =>

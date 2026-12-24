@@ -9,7 +9,12 @@ import { ScreenTitle, ScrollScreen } from '../components/ui/screen'
 import { Segmented } from '../components/ui/segmented'
 import { FieldRow, TextField } from '../components/ui/text-field'
 import { fieldGrow } from '../components/ui/tokens'
-import { defaultCurrency, defaultFuelUnit, parseDecimal } from '../i18n/format'
+import {
+  defaultCurrency,
+  defaultFuelUnit,
+  parseAmount,
+  parseDecimal,
+} from '../i18n/format'
 import { region, strings } from '../i18n/strings'
 import { CurrencyPicker } from '../stops/currency-picker'
 import { useDeleteBike, useSaveBike } from './queries'
@@ -25,6 +30,11 @@ export function BikeForm({ bike }: { bike: Bike | null }) {
   const [model, setModel] = useState(bike?.model ?? '')
   const [cc, setCc] = useState(bike?.cc ? String(bike.cc) : '')
   const [odometer, setOdometer] = useState(bike ? String(bike.odometerKm) : '')
+  const [plate, setPlate] = useState(bike?.plate ?? '')
+  const [year, setYear] = useState(bike?.year ? String(bike.year) : '')
+  const [tank, setTank] = useState(
+    bike?.tankLiters ? round(fromLiters(bike.tankLiters, initialUnit)) : ''
+  )
   const [fuelUnit, setFuelUnit] = useState<FuelUnit>(initialUnit)
   const [efficiency, setEfficiency] = useState(
     bike?.kmPerLiter ? round(bike.kmPerLiter * toLiters(1, initialUnit)) : ''
@@ -42,7 +52,7 @@ export function BikeForm({ bike }: { bike: Bike | null }) {
   const submit = () => {
     if (name.trim() === '') return Alert.alert(strings.bike.nameRequired)
     const perUnitKm = parseDecimal(efficiency)
-    const perUnitPrice = parseDecimal(price)
+    const perUnitPrice = parseAmount(price)
     save.mutate(
       {
         id: bike?.id ?? randomUUID(),
@@ -50,7 +60,7 @@ export function BikeForm({ bike }: { bike: Bike | null }) {
         brand: brand.trim() || null,
         model: model.trim() || null,
         cc: parseDecimal(cc),
-        odometerKm: parseDecimal(odometer) ?? 0,
+        odometerKm: parseAmount(odometer) ?? 0,
         kmPerLiter:
           perUnitKm === null ? null : perUnitKm / toLiters(1, fuelUnit),
         fuelPricePerLiter:
@@ -58,6 +68,12 @@ export function BikeForm({ bike }: { bike: Bike | null }) {
             ? null
             : { amount: perUnitPrice * fromLiters(1, fuelUnit), currency },
         fuelUnit,
+        plate: plate.replace(/[^A-Za-z\d]/g, '').toUpperCase() || null,
+        year: parseYear(year),
+        tankLiters:
+          parseDecimal(tank) === null
+            ? null
+            : toLiters(parseDecimal(tank) ?? 0, fuelUnit),
       },
       {
         onSuccess: () => router.back(),
@@ -105,6 +121,25 @@ export function BikeForm({ bike }: { bike: Bike | null }) {
         <FieldRow>
           <TextField
             containerStyle={fieldGrow}
+            label={strings.bike.plate}
+            value={plate}
+            onChangeText={setPlate}
+            autoCapitalize='characters'
+            autoCorrect={false}
+            maxLength={10}
+          />
+          <TextField
+            containerStyle={fieldGrow}
+            label={strings.bike.year}
+            value={year}
+            onChangeText={setYear}
+            keyboardType='number-pad'
+            maxLength={4}
+          />
+        </FieldRow>
+        <FieldRow>
+          <TextField
+            containerStyle={fieldGrow}
             label={strings.bike.cc}
             value={cc}
             onChangeText={setCc}
@@ -126,6 +161,13 @@ export function BikeForm({ bike }: { bike: Bike | null }) {
           value={fuelUnit}
           labels={{ liter: strings.bike.liter, gallon: strings.bike.gallon }}
           onChange={setFuelUnit}
+        />
+        <TextField
+          label={strings.bike.tank}
+          value={tank}
+          onChangeText={setTank}
+          keyboardType='decimal-pad'
+          suffix={unitLabel}
         />
         <TextField
           label={strings.bike.efficiency}
@@ -161,3 +203,10 @@ export function BikeForm({ bike }: { bike: Bike | null }) {
 }
 
 const round = (value: number) => String(Math.round(value * 100) / 100)
+
+const parseYear = (text: string) => {
+  const year = parseDecimal(text)
+  return year !== null && Number.isInteger(year) && year >= 1900 && year <= 2100
+    ? year
+    : null
+}

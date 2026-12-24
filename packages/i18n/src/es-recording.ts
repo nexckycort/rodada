@@ -1,4 +1,5 @@
 export const esRecording = {
+  backToRide: 'En ruta',
   notificationTitle: 'Rodada está grabando tu ruta',
   notificationMoving: 'Grabando. Toca para volver a la rodada.',
   notificationAutoPaused: 'Pausa automática: seguimos cuando arranques.',

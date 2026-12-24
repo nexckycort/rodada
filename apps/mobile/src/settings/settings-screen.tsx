@@ -137,11 +137,11 @@ export function SettingsScreen() {
         </View>
         <Pressable
           accessibilityRole='button'
-          accessibilityLabel={strings.vehicle.reminders.title}
+          accessibilityLabel={strings.garage.reminders.title}
           onPress={() => router.push('/reminders')}
           style={styles.switchRow}
         >
-          <Text style={styles.label}>{strings.vehicle.reminders.title}</Text>
+          <Text style={styles.label}>{strings.garage.reminders.title}</Text>
           <SymbolView
             name={{
               ios: 'chevron.right',

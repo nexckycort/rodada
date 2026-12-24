@@ -1,4 +1,4 @@
-import { MaintenanceKind, type MaintenanceRecord } from '@rodada/contracts'
+import { GarageData } from '@rodada/contracts'
 import {
   type Bike,
   type FuelFill,
@@ -80,20 +80,29 @@ export type BikeRow = {
   fuel_price_amount: number | null
   fuel_price_currency: string | null
   fuel_unit: string
+  plate: string | null
+  year: number | null
+  tank_liters: number | null
   active: number
   updated_at: number
   synced_at: number | null
   deleted_at: number | null
 }
 
-export type MaintenanceRow = {
+export type GarageRow = {
   id: string
   bike_id: string
-  kind: string
-  performed_at: number
-  odometer_km: number | null
-  note: string | null
-  created_at: number
+  data_json: string
+  updated_at: number
+  synced_at: number | null
+  deleted_at: number | null
+}
+
+export type GarageRecord<Data extends GarageData = GarageData> = {
+  readonly id: string
+  readonly bikeId: string
+  readonly editedAt: number
+  readonly data: Data
 }
 
 export const sampleFromRow = (row: SampleRow): GpsSample => ({
@@ -225,17 +234,18 @@ export const stopPatchColumns = (
     : {}),
 })
 
-const maintenanceKind = Schema.decodeUnknownSync(MaintenanceKind)
+const garageData = Schema.decodeUnknownOption(Schema.fromJsonString(GarageData))
 
-export const maintenanceFromRow = (row: MaintenanceRow): MaintenanceRecord => ({
-  id: row.id,
-  bikeId: row.bike_id,
-  kind: maintenanceKind(row.kind),
-  performedAt: row.performed_at,
-  odometerKm: row.odometer_km,
-  note: row.note,
-  createdAt: row.created_at,
-})
+export const garageFromRow = (row: GarageRow): GarageRecord | null =>
+  Option.match(garageData(row.data_json), {
+    onNone: () => null,
+    onSome: (data) => ({
+      id: row.id,
+      bikeId: row.bike_id,
+      editedAt: row.updated_at,
+      data,
+    }),
+  })
 
 export const bikeFromRow = (row: BikeRow): Bike => ({
   id: row.id,
@@ -247,6 +257,9 @@ export const bikeFromRow = (row: BikeRow): Bike => ({
   kmPerLiter: row.km_per_liter,
   fuelPricePerLiter: money(row.fuel_price_amount, row.fuel_price_currency),
   fuelUnit: row.fuel_unit === 'gallon' ? 'gallon' : 'liter',
+  plate: row.plate,
+  year: row.year,
+  tankLiters: row.tank_liters,
 })
 
 export const bikeParams = (bike: Bike) => [
@@ -260,4 +273,7 @@ export const bikeParams = (bike: Bike) => [
   bike.fuelPricePerLiter?.amount ?? null,
   bike.fuelPricePerLiter?.currency ?? null,
   bike.fuelUnit,
+  bike.plate,
+  bike.year,
+  bike.tankLiters,
 ]

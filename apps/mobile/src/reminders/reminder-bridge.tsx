@@ -1,0 +1,65 @@
+import {
+  addNotificationResponseReceivedListener,
+  getLastNotificationResponse,
+  type NotificationResponse,
+} from 'expo-notifications'
+import { router } from 'expo-router'
+import { useEffect } from 'react'
+import { AppState } from 'react-native'
+import { queryClient } from '../components/query-client'
+import { useRecorder } from '../recording/recorder'
+import { usePreferences } from '../settings/preferences'
+import { setActiveBike } from '../storage/bikes'
+import { refreshReminders } from './notifier'
+import { reminderKeys } from './queries'
+
+const LOCAL_DATA = new Set<unknown>(['bikes', 'garage', 'rides'])
+
+const refresh = () =>
+  void refreshReminders()
+    .catch(() => undefined)
+    .then(() => queryClient.invalidateQueries({ queryKey: reminderKeys.all }))
+
+const openBike = async (response: NotificationResponse) => {
+  const bikeId = response.notification.request.content.data?.bikeId
+  if (typeof bikeId !== 'string') return
+  await setActiveBike(bikeId)
+  await queryClient.invalidateQueries({ queryKey: ['bikes'] })
+  router.navigate('/(tabs)/bike')
+}
+
+export function ReminderBridge() {
+  useEffect(() => {
+    refresh()
+    const opened = getLastNotificationResponse()
+    if (opened) void openBike(opened)
+    const responses = addNotificationResponseReceivedListener(
+      (response) => void openBike(response)
+    )
+    const appState = AppState.addEventListener('change', (next) => {
+      if (next === 'active') refresh()
+    })
+    const stopCache = queryClient.getQueryCache().subscribe((event) => {
+      if (
+        event.type === 'updated' &&
+        event.action.type === 'invalidate' &&
+        LOCAL_DATA.has(event.query.queryKey[0])
+      )
+        refresh()
+    })
+    const stopPreferences = usePreferences.subscribe((state, previous) => {
+      if (state.reminders !== previous.reminders) refresh()
+    })
+    const stopRecorder = useRecorder.subscribe((state, previous) => {
+      if (previous.status === 'finishing' && state.status === 'idle') refresh()
+    })
+    return () => {
+      responses.remove()
+      appState.remove()
+      stopCache()
+      stopPreferences()
+      stopRecorder()
+    }
+  }, [])
+  return null
+}
