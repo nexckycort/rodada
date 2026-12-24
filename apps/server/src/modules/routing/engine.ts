@@ -32,7 +32,7 @@ export type EngineRoute = {
 
 export class EngineDown extends Data.TaggedError('EngineDown')<{
   readonly operation: string
-  readonly cause: unknown
+  readonly cause: string
 }> {}
 
 export class RoutingEngine extends Context.Service<

@@ -78,10 +78,20 @@ export class PlaceSearch extends Context.Service<
             return toPlaces(answer.features)
           },
           Effect.catchTags({
-            HttpClientError: (cause) =>
-              Effect.fail(new EngineDown({ operation: 'search', cause })),
-            SchemaError: (cause) =>
-              Effect.fail(new EngineDown({ operation: 'search', cause })),
+            HttpClientError: (error) =>
+              Effect.fail(
+                new EngineDown({
+                  operation: 'search',
+                  cause: error.reason._tag,
+                })
+              ),
+            SchemaError: () =>
+              Effect.fail(
+                new EngineDown({
+                  operation: 'search',
+                  cause: 'unexpected answer',
+                })
+              ),
           }),
           Effect.timeoutOrElse({
             duration: '6 seconds',

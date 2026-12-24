@@ -116,10 +116,14 @@ export const GraphHopperEngine = Layer.effect(
         return answer.paths.map(toEngineRoute)
       },
       Effect.catchTags({
-        HttpClientError: (cause) =>
-          Effect.fail(new EngineDown({ operation: 'route', cause })),
-        SchemaError: (cause) =>
-          Effect.fail(new EngineDown({ operation: 'route', cause })),
+        HttpClientError: (error) =>
+          Effect.fail(
+            new EngineDown({ operation: 'route', cause: error.reason._tag })
+          ),
+        SchemaError: () =>
+          Effect.fail(
+            new EngineDown({ operation: 'route', cause: 'unexpected answer' })
+          ),
       }),
       Effect.timeoutOrElse({
         duration: '12 seconds',
