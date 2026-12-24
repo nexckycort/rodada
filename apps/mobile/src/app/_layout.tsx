@@ -191,6 +191,10 @@ export default function RootLayout() {
                   options={{ title: strings.groups.join.title }}
                 />
                 <Stack.Screen
+                  name='plan'
+                  options={{ title: strings.plan.title }}
+                />
+                <Stack.Screen
                   name='account/index'
                   options={{ title: strings.account.title }}
                 />

@@ -10,7 +10,7 @@ import type { LatLon, TrackSegment } from '@rodada/core'
 import { Text, View } from 'react-native'
 import { RiderPin } from '../groups/rider-pin'
 import { strings } from '../i18n/strings'
-import { StopPin } from '../stops/stop-pin'
+import { OrderPin, StopPin } from '../stops/stop-pin'
 import { createStyles, useColors, useThemeName } from '../theme/use-theme'
 import type { Bounds } from './geo'
 import {
@@ -35,6 +35,7 @@ export function RideMap({
   bounds = null,
   bottomInset = 0,
   androidView = 'surface',
+  onPress,
   onStopPress,
   style,
 }: RideMapProps) {
@@ -52,6 +53,10 @@ export function RideMap({
         contentInset={{ top: 0, left: 0, right: 0, bottom: bottomInset }}
         logo={false}
         compass={false}
+        onPress={(event) => {
+          const [lon, lat] = event.nativeEvent.lngLat
+          onPress?.({ lat, lon })
+        }}
       >
         <Camera {...cameraStop(livePosition, followUser, bounds)} />
         <PlanLine points={plan} />
@@ -140,7 +145,11 @@ export function RideMap({
             lngLat={[stop.lon, stop.lat]}
             onPress={() => onStopPress?.(stop.id)}
           >
-            <StopPin kind={stop.kind} />
+            {stop.order === undefined ? (
+              <StopPin kind={stop.kind} />
+            ) : (
+              <OrderPin order={stop.order} />
+            )}
           </Marker>
         ))}
         {riders.map((rider) => (

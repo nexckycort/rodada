@@ -8,16 +8,35 @@ export const ROUTE_SOURCES = ['gpx', 'ride', 'plan'] as const
 
 export type RouteSource = (typeof ROUTE_SOURCES)[number]
 
+export const RoutePlan = Schema.Struct({
+  durationS: Schema.Finite,
+  bends: Schema.Finite,
+  unpavedM: Schema.Finite,
+  unknownM: Schema.Finite,
+  tollM: Schema.Finite,
+  highwayM: Schema.Finite,
+  curves: Schema.Literals(['direct', 'curvy', 'veryCurvy']),
+  avoid: Schema.Struct({
+    unpaved: Schema.Boolean,
+    tolls: Schema.Boolean,
+    highways: Schema.Boolean,
+  }),
+})
+export type RoutePlan = typeof RoutePlan.Type
+
 export const RouteData = Schema.Struct({
   points: Schema.Array(
     Schema.Tuple([Schema.Finite, Schema.Finite, Schema.NullOr(Schema.Finite)])
   ),
   elevation: Schema.Array(Schema.Tuple([Schema.Finite, Schema.Finite])),
   loose: Schema.Boolean,
+  plan: Schema.optionalKey(RoutePlan),
 })
 export type RouteData = typeof RouteData.Type
 
-export type NewRoute = RouteShape & {
+export type PlannedShape = RouteShape & { readonly plan?: RoutePlan }
+
+export type NewRoute = PlannedShape & {
   readonly name: string
   readonly source: RouteSource
 }
@@ -52,7 +71,7 @@ export type RouteRow = RouteSummaryRow & {
 
 const decodeData = Schema.decodeUnknownOption(Schema.fromJsonString(RouteData))
 
-export const routeData = (route: RouteShape): RouteData => ({
+export const routeData = (route: PlannedShape): RouteData => ({
   points: route.points.map((point) => [
     round(point.lat, 1e6),
     round(point.lon, 1e6),
@@ -63,14 +82,16 @@ export const routeData = (route: RouteShape): RouteData => ({
     round(point.altM, 10),
   ]),
   loose: route.loose,
+  ...(route.plan && { plan: route.plan }),
 })
 
 export const shapeFromData = (
   data: RouteData
-): Pick<RouteShape, 'points' | 'elevation' | 'loose'> => ({
+): Pick<PlannedShape, 'points' | 'elevation' | 'loose' | 'plan'> => ({
   points: data.points.map(([lat, lon, alt]) => ({ lat, lon, alt })),
   elevation: data.elevation.map(([distanceM, altM]) => ({ distanceM, altM })),
   loose: data.loose,
+  ...(data.plan && { plan: data.plan }),
 })
 
 export const previewJson = (route: RouteShape) =>

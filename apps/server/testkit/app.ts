@@ -9,9 +9,11 @@ import { Mailer } from '../src/modules/auth/mailer.ts'
 import { CaptchaSolver } from '../src/modules/documents/captcha-solver.ts'
 import { RuntHttp } from '../src/modules/documents/runt.ts'
 import { SimitHttp } from '../src/modules/fines/simit.ts'
+import type { RoutingHttp } from '../src/modules/routing/routing-http.ts'
 import { captchaSolves } from './captcha.ts'
 import { TEST_ORIGIN, testConfig } from './config.ts'
 import { mailbox } from './mailbox.ts'
+import { routingDown } from './routing.ts'
 import { runtDown } from './runt.ts'
 import { simitDown } from './simit.ts'
 
@@ -32,6 +34,8 @@ export const makeTestApp = Effect.fn(function* (options: {
   readonly captchaSolver?: Layer.Layer<CaptchaSolver>
   readonly simitHttp?: Layer.Layer<SimitHttp>
   readonly mailer?: Layer.Layer<Mailer>
+  readonly routingHttp?: Layer.Layer<RoutingHttp>
+  readonly config?: Readonly<Record<string, string>>
   readonly peerAddress?: string
 }) {
   const uploadsDir = yield* Effect.acquireRelease(
@@ -46,12 +50,14 @@ export const makeTestApp = Effect.fn(function* (options: {
         testConfig({
           DATABASE_URL: options.databaseUrl,
           UPLOADS_DIR: uploadsDir,
+          ...options.config,
         })
       ),
       Layer.provide([
         options.runtHttp ?? runtDown(),
         options.captchaSolver ?? captchaSolves(['x7Kp2']).layer,
         options.simitHttp ?? simitDown(),
+        options.routingHttp ?? routingDown(),
         options.mailer ?? mailbox().layer,
         databaseLiveFor(Redacted.make(options.databaseUrl)),
       ])

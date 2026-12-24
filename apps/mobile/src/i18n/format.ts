@@ -41,6 +41,13 @@ export const formatDistance = (
   return `${formatNumber(value, locale, digits)} ${distanceUnit(units)}`
 }
 
+export const formatRoundDistance = (
+  meters: number,
+  locale: string,
+  units: UnitSystem
+) =>
+  `${formatNumber(distanceValue(meters, units), locale)} ${distanceUnit(units)}`
+
 export const speedValue = (kmh: number, units: UnitSystem) =>
   units === 'imperial' ? kmh / KM_PER_MI : kmh
 

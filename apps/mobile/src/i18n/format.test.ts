@@ -6,6 +6,7 @@ import {
   formatDistance,
   formatDuration,
   formatMoney,
+  formatRoundDistance,
   formatSpeed,
   parseAmount,
   parseDecimal,
@@ -30,6 +31,13 @@ describe('formatClock', () => {
   test('pads minutes and seconds', () => {
     expect(formatClock(65)).toBe('01:05')
     expect(formatClock(3725)).toBe('1:02:05')
+  })
+})
+
+describe('formatRoundDistance', () => {
+  test('drops the decimals of an approximate distance', () => {
+    expect(formatRoundDistance(50_000, 'es-CO', 'metric')).toBe('50 km')
+    expect(formatRoundDistance(50_000, 'en-US', 'imperial')).toBe('31 mi')
   })
 })
 

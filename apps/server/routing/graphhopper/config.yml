@@ -1,0 +1,41 @@
+graphhopper:
+  datareader.file: /data/roads.osm.pbf
+  graph.location: /data/graph
+  custom_models.directory: /etc/graphhopper
+  profiles:
+    - name: rodada
+      turn_costs:
+        vehicle_types: [motorcycle, motorcar, motor_vehicle]
+        u_turn_costs: 60
+      custom_model_files: [rodada.json]
+  profiles_ch: []
+  profiles_lm:
+    - profile: rodada
+  graph.encoded_values: car_access, car_average_speed, road_access, road_class, road_environment, curvature, surface, track_type, toll, max_speed
+  graph.elevation.provider: srtm
+  graph.elevation.cache_dir: /data/srtm
+  graph.elevation.interpolate: bilinear
+  prepare.min_network_size: 200
+  prepare.subnetworks.threads: 1
+  routing.non_ch.max_waypoint_distance: 1000000
+  routing.max_visited_nodes: 3000000
+  routing.timeout_ms: 15000
+  routing.snap_preventions_default: tunnel, bridge, ferry
+  import.osm.ignored_highways: footway,construction,cycleway,path,steps
+  graph.dataaccess.default_type: RAM_STORE
+  datareader.preferred_language: es
+server:
+  application_connectors:
+    - type: http
+      port: 8989
+      bind_host: 0.0.0.0
+  request_log:
+    appenders: []
+  admin_connectors:
+    - type: http
+      port: 8990
+      bind_host: localhost
+logging:
+  appenders:
+    - type: console
+      time_zone: UTC

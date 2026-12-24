@@ -86,3 +86,11 @@ export {
   type RoutePoint,
 } from './route/line.ts'
 export { type RouteShape, shapeFromRide, shapeRoute } from './route/shape.ts'
+export {
+  chooseLoop,
+  chooseRoute,
+  type CurvePreference,
+  type RouteCandidate,
+} from './route/choose.ts'
+export { type RouteCurves, routeCurves } from './route/curves.ts'
+export { repeatedShare } from './route/overlap.ts'

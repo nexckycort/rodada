@@ -15,7 +15,8 @@ export type RouteShape = {
 }
 
 export const shapeRoute = (
-  points: readonly RoutePoint[]
+  points: readonly RoutePoint[],
+  toleranceM: number = ROUTE_TUNING.simplifyM
 ): RouteShape | null => {
   const distinct = points.filter((point, index) => {
     const previous = points[index - 1]
@@ -27,7 +28,7 @@ export const shapeRoute = (
   })
   const raw = routeLine(distinct, false)
   if (raw.lengthM < ROUTE_TUNING.minLengthM) return null
-  const kept = fit(distinct, ROUTE_TUNING.simplifyM)
+  const kept = fit(distinct, toleranceM)
   const climb = analyzeElevation(distinct, raw.alongM)
   const measured = climb.minAltM !== null
   return {
@@ -74,5 +75,5 @@ const fit = (
   const kept = thin(points, toleranceM)
   return kept.length <= ROUTE_TUNING.maxPoints
     ? kept
-    : fit(points, toleranceM * 2)
+    : fit(points, Math.max(1, toleranceM * 2))
 }

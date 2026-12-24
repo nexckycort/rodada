@@ -12,6 +12,7 @@ import { esLive } from './es-live.ts'
 import { esOfflineMaps } from './es-offline-maps.ts'
 import { esOnboarding } from './es-onboarding.ts'
 import { esPicoYPlaca } from './es-pico-y-placa.ts'
+import { esPlan } from './es-plan.ts'
 import { esRecording } from './es-recording.ts'
 import { esReplay } from './es-replay.ts'
 import { esRides } from './es-rides.ts'
@@ -31,6 +32,7 @@ export const es = {
   rides: esRides,
   replay: esReplay,
   routes: esRoutes,
+  plan: esPlan,
   stops: esStops,
   backup: esBackup,
   offlineMaps: esOfflineMaps,

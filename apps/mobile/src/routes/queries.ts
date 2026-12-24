@@ -50,6 +50,8 @@ export const useSaveRideAsRoute = () =>
     )
   })
 
+export const useSaveRoute = () => useRouteMutation(saveRoute)
+
 export const useRenameRoute = (id: string) =>
   useRouteMutation((name: string) => renameRoute(id, name))
 

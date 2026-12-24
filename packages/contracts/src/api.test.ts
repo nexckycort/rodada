@@ -52,6 +52,8 @@ describe('Api contract', () => {
       'GET /api/pico-y-placa → 200 400 500',
       'PUT /api/emergency/{id} → 200 400 401 404 422 429 500 503',
       'PUT /api/emergency/{id}/all-clear → 200 400 401 404 500 503',
+      'POST /api/routes/plan → 200 400 401 422 429 500 503',
+      'GET /api/places → 200 400 401 429 500 503',
     ])
   })
 })

@@ -17,6 +17,7 @@ import { RideMap } from '../map/ride-map'
 import { ElevationCard } from '../rides/summary/elevation-chart'
 import { useFormat } from '../settings/use-format'
 import { createStyles } from '../theme/use-theme'
+import { PlanNotes, PlanTiles } from './plan-facts'
 import { useFollowRoute, useRoute } from './queries'
 import { DeleteRouteButton, RouteActions } from './route-actions'
 import type { SavedRoute } from './route-row'
@@ -78,7 +79,9 @@ function RouteStats({ route }: { route: SavedRoute }) {
             value={format.altitude(route.lossM)}
           />
         )}
+        {route.plan ? <PlanTiles plan={route.plan} /> : null}
       </StatGrid>
+      {route.plan ? <PlanNotes plan={route.plan} /> : null}
     </Card>
   )
 }

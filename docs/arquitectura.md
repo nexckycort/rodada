@@ -111,6 +111,7 @@ El esquema vive en `apps/mobile/src/storage/migrations.ts`.
 | `ride_group_bans`, `ride_group_attempts`     | A quién sacaron del grupo; intentos de código por cuenta y por IP (se borran a los 10 minutos)                |
 | `emergency_alerts`, `emergency_mails`         | Avisos de caída y a quién se escribió (solo un HMAC del correo, para limitar abusos). Se borran a los 7 días  |
 | `live_shares`                                 | Enlace en vivo: token del enlace, vencimiento y solo la última posición. Se borra al dejar de compartir       |
+| `routing_usage`                               | Cuántas rutas y búsquedas pidió cada persona en la hora                                                       |
 
 Todas las tablas de usuario llevan `user_id` (`text`, referencia a `"user"(id)`) y todas las escrituras son **upsert por id del cliente**.
 
@@ -169,15 +170,8 @@ La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap e
 - [Detección de caídas (beta)](deteccion-de-caidas.md): sensor, decisión, alarma y aviso.
 - [Inicio y final automáticos](inicio-automatico.md): detectar que salí en la moto, por plataforma.
 - [Recorrido animado y video](recorrido-y-video.md): el guion, el reproductor y el codificador.
+- [Rutas](rutas.md): seguir una ruta guardada y planear una con curvas.
 - [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.
-
-## Seguir una ruta
-
-- La lógica es pura y vive en `packages/core/src/route` (proyección, avance, desvío, llegada). El detalle de los umbrales está en el [README de core](../packages/core/README.md#seguir-una-ruta-route).
-- `src/routes/follow-store.ts` se registra en `index.ts` y escucha las muestras que la grabación **ya guardó** (`onSamples`). Corre en una cola aparte y se traga sus errores: la grabación no la espera ni se entera si falla. Como las muestras llegan por la tarea de ubicación, funciona con la pantalla apagada y sin red.
-- La ruta elegida queda en `app_kv` (`follow.route`). Si el sistema mata la app, al volver se repiten las muestras de la rodada y el avance queda donde iba, sin repetir avisos viejos. Se olvida al terminar la rodada, o a las 12 horas si nunca se empezó.
-- Avisos: notificación en un canal propio con sonido, más vibración directa (en Android, aunque la persona haya negado las notificaciones). En pausa manual no avisa.
-- Las rutas van en la copia de seguridad en archivo. No se sincronizan con el servidor.
 
 ## Recordatorios
 

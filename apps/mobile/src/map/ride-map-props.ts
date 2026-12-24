@@ -7,6 +7,7 @@ export type MapStop = {
   readonly lat: number
   readonly lon: number
   readonly kind: StopKind | null
+  readonly order?: number
 }
 
 export type MapRider = {
@@ -28,6 +29,7 @@ export type RideMapProps = {
   bounds?: Bounds | null
   bottomInset?: number
   androidView?: 'surface' | 'texture'
+  onPress?: (point: LatLon) => void
   onStopPress?: (stopId: string) => void
   style?: StyleProp<ViewStyle>
 }

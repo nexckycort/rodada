@@ -28,6 +28,7 @@ The contract is the only thing the server and the apps share. Old app versions s
 | `groups`    | `PUT /api/groups/:id`, `POST /api/groups/join`, `POST /api/groups/:id/sync`, `DELETE /api/groups/:id/members/:memberId`, `DELETE /api/groups/:id` — ride in a group and see each other |
 | `picoYPlaca` | `GET /api/pico-y-placa` — motorcycle restrictions by city, public and read only |
 | `emergency` | `PUT /api/emergency/:id`, `PUT /api/emergency/:id/all-clear` — email the rider's emergency contacts when nobody answers the crash alarm |
+| `routing`   | `POST /api/routes/plan`, `GET /api/places?q=…` — plan a route with curves and search a place |
 
 `api.test.ts` pins every route and status. `GET /health`, the docs (`/docs`, `/openapi.json`), the page of a live share (`GET /live/:token`, `GET /live/:token/position`) and the group invitation (`GET /g/:code`) live outside the contract.
 
@@ -82,6 +83,13 @@ The app records offline and syncs later, so **the client generates every id** (U
 - `PUT /api/emergency/:id/all-clear` writes only to the addresses that got the alert, once.
 - The server never stores the addresses (only an HMAC, to count) nor the position, and forgets everything after 7 days.
 - `503` means no email went out: retry. Without `RESEND_API_KEY` it is always `503`.
+
+## Planning routes
+
+- `POST /api/routes/plan` stores nothing: the answer is the route and the phone keeps it. `trip` is `oneWay`, `roundTrip` or `loop`; another `variant` of a loop is another road.
+- What the rider asked to avoid is a preference. The answer says how much is left (`surface.unpavedM`, `tollM`, `highwayM`) and how much of the surface is unknown (`surface.unknownM`).
+- `422 RouteNotFound` says why (`noRoadNearby`, `outsideArea`, `notConnected`), `429 RoutingLimitReached` says when to try again and `503 RoutingUnavailable` means the engine is down or not configured.
+- `GET /api/places` answers at most 8 places, so it is not paginated.
 
 ## Authentication
 

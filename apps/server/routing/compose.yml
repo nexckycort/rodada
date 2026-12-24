@@ -1,0 +1,35 @@
+name: rodada-routing
+services:
+  roads:
+    build: data
+    environment:
+      OSM_EXTRACT_URL: ${OSM_EXTRACT_URL:-https://download.geofabrik.de/south-america/colombia-latest.osm.pbf}
+    volumes:
+      - roads:/data
+  graphhopper:
+    build: graphhopper
+    depends_on:
+      roads:
+        condition: service_completed_successfully
+    environment:
+      JAVA_OPTS: ${GRAPHHOPPER_JAVA_OPTS:--Xms1g -Xmx3g}
+    ports:
+      - '127.0.0.1:8989:8989'
+    volumes:
+      - roads:/data
+    mem_limit: 4g
+    restart: unless-stopped
+  photon:
+    build: photon
+    environment:
+      JAVA_OPTS: ${PHOTON_JAVA_OPTS:--Xmx512m}
+      PHOTON_DUMP_URL: ${PHOTON_DUMP_URL:-https://download1.graphhopper.com/public/south-america/colombia/photon-dump-colombia-1.0-latest.jsonl.zst}
+    ports:
+      - '127.0.0.1:2322:2322'
+    volumes:
+      - places:/data
+    mem_limit: 2g
+    restart: unless-stopped
+volumes:
+  roads:
+  places:

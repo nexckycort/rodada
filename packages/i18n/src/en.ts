@@ -12,6 +12,7 @@ import { enLive } from './en-live.ts'
 import { enOfflineMaps } from './en-offline-maps.ts'
 import { enOnboarding } from './en-onboarding.ts'
 import { enPicoYPlaca } from './en-pico-y-placa.ts'
+import { enPlan } from './en-plan.ts'
 import { enRecording } from './en-recording.ts'
 import { enReplay } from './en-replay.ts'
 import { enRides } from './en-rides.ts'
@@ -32,6 +33,7 @@ export const en: Strings = {
   rides: enRides,
   replay: enReplay,
   routes: enRoutes,
+  plan: enPlan,
   stops: enStops,
   backup: enBackup,
   offlineMaps: enOfflineMaps,

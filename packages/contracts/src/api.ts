@@ -11,6 +11,7 @@ import { LiveApi } from './modules/live/contract.ts'
 import { PhotosApi } from './modules/photos/contract.ts'
 import { PicoYPlacaApi } from './modules/pico-y-placa/contract.ts'
 import { RidesApi } from './modules/rides/contract.ts'
+import { RoutingApi } from './modules/routing/contract.ts'
 import { SyncApi } from './modules/sync/contract.ts'
 
 export const Api = HttpApi.make('RodadaApi')
@@ -26,5 +27,6 @@ export const Api = HttpApi.make('RodadaApi')
   .add(GroupsApi)
   .add(PicoYPlacaApi)
   .add(EmergencyApi)
+  .add(RoutingApi)
   .middleware(RequestValidation)
   .middleware(ErrorBoundary)
