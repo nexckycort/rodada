@@ -28,9 +28,12 @@ export type CrashAlarm = Crash & {
   readonly deadline: number
 }
 
-export const useCrashAlarm = create(() => ({
-  alarm: null as CrashAlarm | null,
-}))
+type AlarmState = { readonly alarm: CrashAlarm | null }
+
+export const useCrashAlarm = create<AlarmState>(() => ({ alarm: null }))
+
+export const isRinging = ({ alarm }: AlarmState) =>
+  alarm?.phase === 'counting' || alarm?.phase === 'expired'
 
 export const registerCrashAlarm = () => {
   crashNative?.addListener('onDeadline', () => void expire())
@@ -39,7 +42,7 @@ export const registerCrashAlarm = () => {
 }
 
 export const raiseAlarm = (crash: Crash) => {
-  if (isRinging()) return
+  if (isRinging(useCrashAlarm.getState())) return
   useDelivery.setState({ delivery: 'none' })
   useCrashAlarm.setState({
     alarm: { ...crash, phase: 'counting', deadline: Date.now() + COUNTDOWN_MS },
@@ -82,11 +85,6 @@ export const alertableEmails = () =>
         .getState()
         .contacts.flatMap((contact) => contact.email ?? [])
     : []
-
-const isRinging = () => {
-  const phase = useCrashAlarm.getState().alarm?.phase
-  return phase === 'counting' || phase === 'expired'
-}
 
 const expire = async () => {
   const alarm = useCrashAlarm.getState().alarm
