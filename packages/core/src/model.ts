@@ -96,6 +96,18 @@ export type RideAnalysis = {
   } | null
 }
 
+export type LeanAnalysis = {
+  readonly measuredS: number
+  readonly maxLeftDeg: number
+  readonly maxRightDeg: number
+  readonly buckets: readonly {
+    readonly fromDeg: number
+    readonly toDeg: number | null
+    readonly leftS: number
+    readonly rightS: number
+  }[]
+}
+
 export type Bike = {
   readonly id: string
   readonly name: string

@@ -27,10 +27,7 @@ export const analyzeRide = (
     readonly crop?: PauseInterval | null | undefined
   } = {}
 ): RideAnalysis => {
-  const recorded = dropStaleStart(samples)
-  const scan = scanSamples(
-    options.crop ? cropSamples(recorded, options.crop) : recorded
-  )
+  const scan = scanSamples(analyzableSamples(samples, options.crop))
   const accepted = scan.accepted
   const stopped = unionIntervals([
     ...scan.autoPauses,
@@ -67,6 +64,14 @@ export const analyzeRide = (
     elevation: elevation.profile,
     bounds: first === undefined ? null : boundsOf(accepted),
   }
+}
+
+export const analyzableSamples = (
+  samples: readonly GpsSample[],
+  crop: PauseInterval | null | undefined
+) => {
+  const recorded = dropStaleStart(samples)
+  return crop ? cropSamples(recorded, crop) : recorded
 }
 
 export const cropSamples = (
