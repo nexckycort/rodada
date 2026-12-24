@@ -7,7 +7,7 @@ Resumen de alto nivel. Los detalles de API, servicios de Effect y pruebas del ba
 ```
 apps/mobile          Expo SDK 58, expo-router, zustand, TanStack Query, expo-sqlite,
                      expo-location + expo-task-manager (servicio en primer plano),
-                     expo-maps (iOS) y MapLibre (Android). Development build, no Expo Go
+                     expo-maps (iOS) y MapLibre (Android y video). Development build, no Expo Go
 apps/server          Bun + Effect v4 (HttpApi, @effect/sql-pg). Módulos http / service / repo
 packages/core        TypeScript puro: filtros GPS, auto-pausa, paradas, estadísticas, altitud, gaps, GPX
 packages/contracts   HttpApi y schemas compartidos entre server y app (solo depende de effect)
@@ -134,6 +134,18 @@ Los umbrales exactos se fijan con pruebas en campo y viven como constantes en `p
 | Costo    | 0                        | 0                                                                     |
 
 Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos punteados, marcadores de parada). **No se usa `tile.openstreetmap.org`**: su política de uso no permite apps con mucho tráfico. En Android se puede descargar la zona alrededor de la persona (40 km, zoom 5 a 14, estilos claro y oscuro) con el `OfflineManager` de MapLibre; vive en `apps/mobile/src/offline-maps`. Apple Maps no ofrece descargas a otras apps, así que en iOS no aparece. Ver [ADR 0002](adr/0002-mapas-apple-maps-y-maplibre-openfreemap.md).
+
+La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap en las dos plataformas (ver abajo).
+
+## Recorrido animado y video
+
+- **Guion** (`packages/core/src/replay`): `buildReplay` convierte la rodada en cuadros ya calculados a 30 fps, con un máximo de 1200 puntos y 60 s dure lo que dure la rodada. Fija cámara, tiempos, pausas en las paradas y huecos de señal. El reproductor y el video leen el mismo guion.
+- **Reproductor** (`apps/mobile/src/replay`): MapLibre con la cámara inclinada 52°. En iOS también, porque `expo-maps` no deja fijar la inclinación ni el rumbo de Apple Maps; MapLibre ya venía en el binario. En iPhone esta pantalla pide el mapa a OpenFreeMap y la política de privacidad debe decirlo.
+- **Sin relieve:** la librería de MapLibre para React Native no ofrece terreno 3D. Las elevaciones gratuitas de AWS Terrain Tiles exigen citar a muchos proveedores y sumarían otro servicio que sabría la zona de la rodada.
+- **Video** (`apps/mobile/src/replay/video`): antes de dibujar se descargan imágenes planas del mapa sin nombres (una general y hasta 40 de detalle). Cada cuadro se dibuja con Skia en 720 × 1280, inclinando esas imágenes con una matriz de perspectiva; no se graba la pantalla. Solo hay unas pocas imágenes en memoria. Sin mapa, el video sale igual sobre un fondo liso.
+- **Codificador** (`apps/mobile/modules/video-encoder`): módulo local de Expo que recibe los cuadros. MediaCodec y MediaMuxer en Android, AVAssetWriter en iOS. Trabaja en su propio hilo.
+- **La grabación manda:** no se puede crear un video mientras se graba una rodada, y si empieza una, el video se detiene.
+- **Privacidad:** por defecto oculta 300 m en cada punta, con la misma lógica que la imagen y el GPX. Nada se sube.
 
 ## Batería y MIUI
 
