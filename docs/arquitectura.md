@@ -171,6 +171,7 @@ La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap e
 - [Inicio y final automáticos](inicio-automatico.md): detectar que salí en la moto, por plataforma.
 - [Recorrido animado y video](recorrido-y-video.md): el guion, el reproductor y el codificador.
 - [Rutas](rutas.md): seguir una ruta guardada y planear una con curvas.
+- [Android Auto](android-auto.md): la rodada y las indicaciones en la pantalla de la moto. Apagado por defecto.
 - [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.
 
 ## Indicaciones giro a giro
