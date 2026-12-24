@@ -56,7 +56,7 @@ Two middlewares apply to the whole API (declared in `packages/contracts/src/api.
 - `RequestValidation`: any schema failure (params, query, payload) becomes `InvalidRequest { message, kind }` (400) and logs a warning.
 - `ErrorBoundary`: any defect is recorded by `ErrorCapture` (logs today; Sentry later) and answered with `InternalError { traceId }` (500).
 
-`Authentication` (`modules/auth/authentication.ts`) applies to every contract group: it asks Better Auth (`Auth`, `modules/auth/service.ts`) for the session behind the bearer token and provides `CurrentUser`. Better Auth itself is a plain `HttpRouter` route on `/api/auth/*` (`BetterAuthRoutes`) that hands the web `Request` to `auth.handler`.
+`Authentication` (`modules/auth/authentication.ts`) applies to every contract group except `picoYPlaca`, which is public: it asks Better Auth (`Auth`, `modules/auth/service.ts`) for the session behind the bearer token and provides `CurrentUser`. Better Auth itself is a plain `HttpRouter` route on `/api/auth/*` (`BetterAuthRoutes`) that hands the web `Request` to `auth.handler`.
 
 ## Outbound HTTP
 
