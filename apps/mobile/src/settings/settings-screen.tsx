@@ -31,6 +31,7 @@ import {
 } from '../theme/preference'
 import { createStyles, useColors } from '../theme/use-theme'
 import { pinWidget } from '../widget/pin'
+import { refreshWidget } from '../widget/refresh'
 import { useKeepScreenOn, useSaveKeepScreenOn } from './keep-awake-queries'
 import { setUnits, usePreferences } from './preferences'
 
@@ -120,14 +121,12 @@ export function SettingsScreen() {
           onPress={() => router.push('/offline-maps')}
         />
       ) : null}
-      {Platform.OS === 'android' ? (
-        <LinkCard
-          icon={{ ios: 'square.grid.2x2', android: 'widgets', web: 'widgets' }}
-          title={strings.widget.title}
-          hint={strings.widget.entryHint}
-          onPress={() => void addWidget()}
-        />
-      ) : null}
+      <LinkCard
+        icon={{ ios: 'square.grid.2x2', android: 'widgets', web: 'widgets' }}
+        title={strings.widget.title}
+        hint={strings.widget.entryHint}
+        onPress={() => void addWidget()}
+      />
       <Card>
         <Setting label={strings.settings.units}>
           <Segmented
@@ -147,6 +146,8 @@ export function SettingsScreen() {
             onChange={(next) => {
               setTheme(next)
               void saveThemePreference(next)
+                .then(refreshWidget)
+                .catch(() => undefined)
             }}
           />
         </Setting>
@@ -230,7 +231,12 @@ export function SettingsScreen() {
 }
 
 const addWidget = async () => {
-  if (!(await pinWidget())) Alert.alert(strings.widget.addByHand)
+  if (await pinWidget()) return
+  Alert.alert(
+    Platform.OS === 'ios'
+      ? strings.widget.addByHandIos
+      : strings.widget.addByHand
+  )
 }
 
 function LinkCard({
