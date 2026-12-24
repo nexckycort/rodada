@@ -1,6 +1,7 @@
 import type { Ref } from 'react'
 import {
   type HostInstance,
+  Platform,
   Text,
   useWindowDimensions,
   View,
@@ -56,7 +57,9 @@ function Poster({ ride, title, ref }: ShareCardProps) {
           style={{ width: width - space.lg * 2, aspectRatio: 1 }}
         />
       </View>
-      <Text style={styles.attribution}>{strings.common.map.attribution}</Text>
+      {Platform.OS === 'android' ? (
+        <Text style={styles.attribution}>{strings.common.map.attribution}</Text>
+      ) : null}
       <View style={styles.distance}>
         <Text style={styles.label}>{strings.rides.summary.distance}</Text>
         <Text numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
