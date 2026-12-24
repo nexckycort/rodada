@@ -2,7 +2,6 @@ import { File, Paths } from 'expo-file-system'
 import { create } from 'zustand'
 import { type UnitSystem, UNIT_SYSTEMS } from '../i18n/format'
 import type { ReminderSettings } from '../reminders/plan'
-import type { PicoYPlacaCity } from '../vehicle/pico-y-placa'
 
 const preferenceFile = (name: string) => new File(Paths.document, `${name}.txt`)
 
@@ -40,33 +39,10 @@ const readReminders = (): ReminderSettings => {
   }
 }
 
-export type PicoYPlaca = {
-  readonly city: PicoYPlacaCity
-  readonly digit: number
-}
-
-const isPicoYPlaca = (value: unknown): value is PicoYPlaca =>
-  isObject(value) &&
-  typeof value.city === 'string' &&
-  typeof value.digit === 'number'
-
-const readPicoYPlaca = (): Record<string, PicoYPlaca> => {
-  const file = preferenceFile('pico-y-placa')
-  if (!file.exists) return {}
-  const saved: unknown = JSON.parse(file.textSync().trim())
-  if (!isObject(saved)) return {}
-  return Object.fromEntries(
-    Object.entries(saved).filter((entry): entry is [string, PicoYPlaca] =>
-      isPicoYPlaca(entry[1])
-    )
-  )
-}
-
 export const usePreferences = create(() => ({
   units: readChoice('units', UNIT_SYSTEMS, 'metric'),
   onboarded: readChoice('onboarded', SWITCH, 'off') === 'on',
   reminders: readReminders(),
-  picoYPlaca: readPicoYPlaca(),
   voice: readChoice('voice', SWITCH, 'on') === 'on',
   hideEnds: readChoice('hide-ends', SWITCH, 'on') === 'on',
 }))
@@ -98,16 +74,4 @@ export const setReminder = async (
   const reminders = { ...usePreferences.getState().reminders, [key]: enabled }
   usePreferences.setState({ reminders })
   await preferenceFile('reminders').write(JSON.stringify(reminders))
-}
-
-export const setPicoYPlaca = async (
-  bikeId: string,
-  value: PicoYPlaca | null
-) => {
-  const current = usePreferences.getState().picoYPlaca
-  const picoYPlaca = { ...current }
-  if (value === null) delete picoYPlaca[bikeId]
-  else picoYPlaca[bikeId] = value
-  usePreferences.setState({ picoYPlaca })
-  await preferenceFile('pico-y-placa').write(JSON.stringify(picoYPlaca))
 }

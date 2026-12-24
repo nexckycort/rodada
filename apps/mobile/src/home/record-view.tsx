@@ -15,9 +15,12 @@ import {
   type ViewStyle,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { StartFromNotice } from '../auto-ride/start-from-notice'
 import { SurfaceWash } from '../components/ui/surface-wash'
 import { font, radius, space } from '../components/ui/tokens'
 import { Wordmark } from '../components/ui/wordmark'
+import { GroupBanner } from '../groups/group-banner'
+import { useGroupRiders, useMeetingStops } from '../groups/use-group-riders'
 import { formatClock } from '../i18n/format'
 import { strings } from '../i18n/strings'
 import { LiveBanner } from '../live/live-banner'
@@ -45,6 +48,7 @@ export function RecordView() {
     <View style={[styles.screen, landscape ? styles.landscape : null]}>
       <Stack.Screen options={{ headerShown: !landscape }} />
       <RecordingWakeLock />
+      <StartFromNotice />
       <RecordingMap
         style={underPanel ? styles.fullMap : styles.map}
         bottomInset={underPanel ? panelHeight + space.sm : 0}
@@ -85,6 +89,7 @@ export function RecordView() {
         >
           <LiveBanner />
           <RoutePanel />
+          <GroupBanner />
         </View>
       ) : null}
       <View
@@ -126,6 +131,7 @@ function PortraitMetrics() {
     <>
       <RoutePanel />
       <LiveBanner />
+      <GroupBanner />
       <LivePanel />
     </>
   )
@@ -169,6 +175,8 @@ function RecordingMap({
   const track = useRecorder((state) => state.track)
   const lastSample = useRecorder((state) => state.lastSample)
   const plan = useFollow((state) => state.session?.line.points)
+  const riders = useGroupRiders()
+  const meeting = useMeetingStops()
   const lastKnown = useQuery({
     queryKey: ['last-known-position'],
     queryFn: async () =>
@@ -189,6 +197,8 @@ function RecordingMap({
       style={style}
       segments={[{ kind: 'recorded', points: track }]}
       plan={plan}
+      riders={riders}
+      stops={meeting}
       livePosition={position}
       bottomInset={bottomInset}
       followUser
@@ -226,7 +236,7 @@ const useStyles = createStyles((colors) => ({
     left: space.lg,
     right: space.lg,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: space.sm,
   },

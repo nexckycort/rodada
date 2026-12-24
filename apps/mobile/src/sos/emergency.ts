@@ -28,5 +28,12 @@ export const cleanPhone = (text: string) => {
   return text.trim().startsWith('+') ? `+${digits}` : digits
 }
 
+const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/
+
+export const cleanEmail = (text: string) => {
+  const email = text.trim().toLowerCase()
+  return EMAIL.test(email) ? email : null
+}
+
 export const mapsUrl = (position: { lat: number; lon: number }) =>
   `https://maps.google.com/?q=${position.lat.toFixed(6)},${position.lon.toFixed(6)}`

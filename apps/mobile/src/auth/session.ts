@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { exitGroup } from '../groups/group-store'
 import { stopLiveShare } from '../live/live-share'
 import { setKv } from '../storage/db'
 import { SYNC_USER_KEY } from '../storage/sync'
@@ -53,7 +54,9 @@ export const deleteAccount = async (password: string) => {
 }
 
 export const signOut = async () => {
-  await stopLiveShare().catch(() => undefined)
+  await Promise.all([stopLiveShare(), exitGroup('leave')]).catch(
+    () => undefined
+  )
   await authClient.signOut().catch(() => null)
   useSession.setState({ status: 'signedOut', user: null, token: null })
 }

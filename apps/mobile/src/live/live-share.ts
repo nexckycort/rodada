@@ -66,6 +66,8 @@ export const stopLiveShare = async () => {
   await settle()
 }
 
+export const resumeLiveShare = () => settle()
+
 const load = async () => {
   const saved = await getKv(LIVE_SHARE_KEY)
   if (saved === null) return
@@ -112,6 +114,7 @@ const settle = async () => {
     .then(() => null, classifyError)
   if (!isCurrent(share.id)) return
   if (failure === null || failure === 'missing') return save(null)
-  if (failure === 'unauthorized') return
+  if (failure === 'unauthorized')
+    return useLiveShare.setState({ waiting: true })
   stopper.timer = setTimeout(() => void settle(), RETRY_STOP_MS)
 }

@@ -20,9 +20,11 @@ import { SymbolTile } from '../components/ui/symbol-tile'
 import { font, radius, space } from '../components/ui/tokens'
 import { UNIT_SYSTEMS } from '../i18n/format'
 import { LANGUAGES, type Language, saveLanguage } from '../i18n/language'
-import { language, strings } from '../i18n/strings'
+import { language, region, strings } from '../i18n/strings'
 import { hasBackend } from '../lib/backend'
 import { BatteryGuide } from '../permissions/battery-guide-view'
+import { PICO_Y_PLACA_ICON } from '../pico-y-placa/icon'
+import { useCitiesChosen } from '../pico-y-placa/settings'
 import {
   saveThemePreference,
   savedThemePreference,
@@ -31,6 +33,7 @@ import {
 } from '../theme/preference'
 import { createStyles, useColors } from '../theme/use-theme'
 import { pinWidget } from '../widget/pin'
+import { refreshWidget } from '../widget/refresh'
 import { useKeepScreenOn, useSaveKeepScreenOn } from './keep-awake-queries'
 import { setUnits, usePreferences } from './preferences'
 
@@ -40,6 +43,7 @@ export function SettingsScreen() {
   const user = useSession((state) => state.user)
   const units = usePreferences((state) => state.units)
   const keepScreenOn = useKeepScreenOn()
+  const citiesChosen = useCitiesChosen()
   const { mutate: saveKeepScreenOn } = useSaveKeepScreenOn()
   const [theme, setTheme] = useState<ThemePreference>(savedThemePreference)
   const [chosenLanguage, setChosenLanguage] = useState<Language>(language)
@@ -107,11 +111,39 @@ export function SettingsScreen() {
         onPress={() => router.push('/backup')}
       />
       <LinkCard
+        icon={{
+          ios: 'play.circle',
+          android: 'motion_mode',
+          web: 'motion_mode',
+        }}
+        title={strings.autoRide.title}
+        hint={strings.autoRide.entryHint}
+        onPress={() => router.push('/auto-ride')}
+      />
+      <LinkCard
+        icon={{
+          ios: 'exclamationmark.triangle',
+          android: 'personal_injury',
+          web: 'personal_injury',
+        }}
+        title={`${strings.crash.title} (${strings.crash.beta})`}
+        hint={strings.crash.entryHint}
+        onPress={() => router.push('/crash-detection')}
+      />
+      <LinkCard
         icon={{ ios: 'sos', android: 'sos', web: 'sos' }}
         title={strings.sos.title}
         hint={strings.sos.entryHint}
         onPress={() => router.push('/sos')}
       />
+      {region === 'CO' || citiesChosen ? (
+        <LinkCard
+          icon={PICO_Y_PLACA_ICON}
+          title={strings.picoYPlaca.title}
+          hint={strings.picoYPlaca.entryHint}
+          onPress={() => router.push('/pico-y-placa')}
+        />
+      ) : null}
       {Platform.OS === 'android' ? (
         <LinkCard
           icon={{ ios: 'map', android: 'map', web: 'map' }}
@@ -120,14 +152,12 @@ export function SettingsScreen() {
           onPress={() => router.push('/offline-maps')}
         />
       ) : null}
-      {Platform.OS === 'android' ? (
-        <LinkCard
-          icon={{ ios: 'square.grid.2x2', android: 'widgets', web: 'widgets' }}
-          title={strings.widget.title}
-          hint={strings.widget.entryHint}
-          onPress={() => void addWidget()}
-        />
-      ) : null}
+      <LinkCard
+        icon={{ ios: 'square.grid.2x2', android: 'widgets', web: 'widgets' }}
+        title={strings.widget.title}
+        hint={strings.widget.entryHint}
+        onPress={() => void addWidget()}
+      />
       <Card>
         <Setting label={strings.settings.units}>
           <Segmented
@@ -147,6 +177,8 @@ export function SettingsScreen() {
             onChange={(next) => {
               setTheme(next)
               void saveThemePreference(next)
+                .then(refreshWidget)
+                .catch(() => undefined)
             }}
           />
         </Setting>
@@ -230,7 +262,12 @@ export function SettingsScreen() {
 }
 
 const addWidget = async () => {
-  if (!(await pinWidget())) Alert.alert(strings.widget.addByHand)
+  if (await pinWidget()) return
+  Alert.alert(
+    Platform.OS === 'ios'
+      ? strings.widget.addByHandIos
+      : strings.widget.addByHand
+  )
 }
 
 function LinkCard({

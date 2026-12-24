@@ -33,6 +33,8 @@ const config: ExpoConfig = {
     config: { usesNonExemptEncryption: false },
     infoPlist: {
       UIBackgroundModes: ['location', 'audio'],
+      NSPhotoLibraryAddUsageDescription:
+        'Rodada guarda en tus fotos el video o la imagen de tu rodada cuando tú lo pides.',
     },
   },
   android: {
@@ -52,10 +54,7 @@ const config: ExpoConfig = {
       'android.permission.WAKE_LOCK',
       'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
     ],
-    blockedPermissions: [
-      'android.permission.SYSTEM_ALERT_WINDOW',
-      'android.permission.ACTIVITY_RECOGNITION',
-    ],
+    blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
   },
   plugins: [
     'expo-router',
@@ -100,6 +99,28 @@ const config: ExpoConfig = {
             targetCellHeight: 2,
             resizeMode: 'horizontal|vertical',
             updatePeriodMillis: WIDGET_REFRESH_MS,
+          },
+        ],
+      },
+    ],
+    [
+      'expo-widgets',
+      {
+        bundleIdentifier: 'cc.evuo.rodada.widgets',
+        groupIdentifier: 'group.cc.evuo.rodada',
+        widgets: [
+          {
+            name: 'Moto',
+            displayName: 'Mi moto',
+            description: 'Lo que le toca a tu moto y un botón para rodar',
+            ios: {
+              supportedFamilies: [
+                'systemSmall',
+                'systemMedium',
+                'accessoryRectangular',
+                'accessoryInline',
+              ],
+            },
           },
         ],
       },

@@ -10,6 +10,7 @@ const Contacts = Schema.Array(
     id: Schema.String,
     name: Schema.String,
     phone: Schema.String,
+    email: Schema.optionalKey(Schema.String),
   })
 )
 

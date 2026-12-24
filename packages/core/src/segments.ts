@@ -42,5 +42,5 @@ export const buildSegments = (
   return segments
 }
 
-const isGap = (a: GpsSample, b: GpsSample) =>
+export const isGap = (a: GpsSample, b: GpsSample) =>
   b.t - a.t > RIDE_TUNING.gapS * 1000 || haversineM(a, b) > RIDE_TUNING.gapM
