@@ -2,6 +2,10 @@ import type { PlannedRoute } from '@rodada/contracts'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSession } from '../auth/session'
+import {
+  KeyboardScrollView,
+  useKeyboardCover,
+} from '../components/ui/keyboard-scroll-view'
 import { space } from '../components/ui/tokens'
 import { RideMap } from '../map/ride-map'
 import { createStyles } from '../theme/use-theme'
@@ -32,20 +36,19 @@ function PlanSteps() {
 function Options() {
   const styles = useStyles()
   const signedOut = useSession((state) => state.status === 'signedOut')
+  const typing = useKeyboardCover() > 0
   return (
     <>
-      <ScrollView
+      <KeyboardScrollView
         style={styles.options}
-        keyboardShouldPersistTaps='handled'
-        automaticallyAdjustKeyboardInsets
         contentContainerStyle={styles.content}
       >
         {signedOut ? <AccountNeeded /> : null}
         <TripOption />
         <CurvesOption />
         <AvoidOption />
-      </ScrollView>
-      {signedOut ? null : <PlanFooter />}
+      </KeyboardScrollView>
+      {signedOut || typing ? null : <PlanFooter />}
     </>
   )
 }
@@ -70,9 +73,10 @@ function PlanMap() {
   const styles = useStyles()
   const { draft, here, route, focus, change } = usePlan()
   const stops = draft.trip === 'loop' ? [] : draft.stops
+  const typing = useKeyboardCover() > 0
   return (
     <RideMap
-      style={styles.map}
+      style={[styles.map, typing && styles.hidden]}
       segments={NO_SEGMENTS}
       plan={(route?.points ?? []).map(([lat, lon]) => ({ lat, lon }))}
       stops={stops.map((stop, index) => ({
@@ -96,6 +100,7 @@ const NO_SEGMENTS = [] as const
 const useStyles = createStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   map: { height: '38%' },
+  hidden: { display: 'none' },
   options: { flex: 1 },
   content: { gap: space.xl, padding: space.xl },
 }))

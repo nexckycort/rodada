@@ -1,7 +1,6 @@
 import type { esCar } from './es-car.ts'
 
 export const enCar: typeof esCar = {
-  stopFollowing: 'Leave route',
   noRoutes: 'No routes yet. Save them on your phone.',
   finishTitle: 'Finish the ride?',
   finishBody: 'We save it in your history.',
@@ -15,5 +14,6 @@ export const enCar: typeof esCar = {
   testDrive: 'Test drive. Nothing is recorded.',
   rideChannel: 'Recording from Android Auto',
   turnChannel: 'Directions on Android Auto',
+  ride: 'Ride',
   time: 'Time',
 }

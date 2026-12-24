@@ -50,14 +50,14 @@ internal class DriveScreen(context: CarContext, private val map: CarMap) : Scree
     val strip = ActionStrip.Builder()
     when (view.status) {
       "idle" -> strip.addAction(button("start", R.drawable.car_record) { startRide() })
-      "recording" -> strip.addAction(button("pause", R.drawable.car_pause) { CarBridge.act("pause") })
-      "paused" -> strip.addAction(button("resume", R.drawable.car_resume) { CarBridge.act("resume") })
+      "recording" -> strip.addAction(rideButton(view, "pause", R.drawable.car_pause) { CarBridge.act("pause") })
+      "paused" -> strip.addAction(rideButton(view, "resume", R.drawable.car_resume) { CarBridge.act("resume") })
       else -> return strip.addAction(Action.APP_ICON).build()
     }
     if (view.status != "idle")
       strip.addAction(button("finish", R.drawable.car_finish) { screenManager.push(FinishScreen(carContext)) })
     if (view.following)
-      strip.addAction(button("stopFollowing", R.drawable.car_close) { CarBridge.act("stopFollowing") })
+      strip.addAction(iconButton(R.drawable.car_close) { CarBridge.act("stopFollowing") })
     if (!view.following)
       strip.addAction(button("routes", R.drawable.car_unknown) { screenManager.push(RoutesScreen(carContext)) })
     return strip.build()
@@ -65,10 +65,13 @@ internal class DriveScreen(context: CarContext, private val map: CarMap) : Scree
 
   private fun mapActions() = ActionStrip.Builder()
     .addAction(Action.PAN)
-    .addAction(mapButton(R.drawable.car_zoom_in) { map.zoom(1.0) })
-    .addAction(mapButton(R.drawable.car_zoom_out) { map.zoom(-1.0) })
-    .addAction(mapButton(R.drawable.car_recenter) { map.recenter() })
+    .addAction(iconButton(R.drawable.car_zoom_in) { map.zoom(1.0) })
+    .addAction(iconButton(R.drawable.car_zoom_out) { map.zoom(-1.0) })
+    .addAction(iconButton(R.drawable.car_recenter) { map.recenter() })
     .build()
+
+  private fun rideButton(view: CarView, text: String, @DrawableRes icon: Int, onClick: () -> Unit) =
+    if (view.following) iconButton(icon, onClick) else button(text, icon, onClick)
 
   private fun button(text: String, @DrawableRes icon: Int, onClick: () -> Unit) = Action.Builder()
     .setTitle(CarBridge.text(text))
@@ -76,7 +79,7 @@ internal class DriveScreen(context: CarContext, private val map: CarMap) : Scree
     .setOnClickListener(onClick)
     .build()
 
-  private fun mapButton(@DrawableRes icon: Int, onClick: () -> Unit) = Action.Builder()
+  private fun iconButton(@DrawableRes icon: Int, onClick: () -> Unit) = Action.Builder()
     .setIcon(carIcon(carContext, icon))
     .setOnClickListener(onClick)
     .build()

@@ -88,7 +88,7 @@ export const carSnapshot = (input: CarInput, texts: CarTexts): CarSnapshot => {
     },
     stats:
       status === 'recording' || status === 'paused'
-        ? statsOf(input.recorder.live, texts)
+        ? statsOf(input, status === 'paused', texts)
         : [],
     position: positionOf(input),
   }
@@ -191,19 +191,27 @@ const stepOf = (step: RouteStep, texts: Strings['guidance']): Step => ({
 })
 
 const statsOf = (
-  live: RecorderState['live'],
+  input: CarInput,
+  paused: boolean,
   { strings, locale, units }: CarTexts
-) => [
-  {
-    label: strings.rides.record.speed,
-    value: formatSpeed(live.currentKmh, locale, units, 0),
-  },
-  { label: strings.car.time, value: formatClock(live.elapsedS) },
-  {
-    label: strings.rides.record.distance,
-    value: formatDistance(live.distanceM, locale, units),
-  },
-]
+) => {
+  const { live } = input.recorder
+  return [
+    paused
+      ? { label: strings.car.ride, value: strings.recording.paused }
+      : {
+          label: strings.rides.record.speed,
+          value: isBlind(input)
+            ? strings.replay.noSpeed
+            : formatSpeed(live.currentKmh, locale, units, 0),
+        },
+    { label: strings.car.time, value: formatClock(live.elapsedS) },
+    {
+      label: strings.rides.record.distance,
+      value: formatDistance(live.distanceM, locale, units),
+    },
+  ]
+}
 
 const positionOf = ({ recorder, session, testing }: CarInput) => {
   if (testing && session?.progress.last) {

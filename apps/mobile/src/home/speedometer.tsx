@@ -42,11 +42,14 @@ const sweep = Skia.PathBuilder.Make()
 export function Speedometer() {
   const styles = useStyles()
   const format = useFormat()
-  const speed = useRecorder((state) => Math.round(state.live.currentKmh))
+  const lost = useRecorder((state) => state.gpsLost)
+  const speed = useRecorder((state) =>
+    state.gpsLost ? 0 : Math.round(state.live.currentKmh)
+  )
   return (
     <View
       accessible
-      accessibilityLabel={`${strings.rides.record.speed}: ${format.speed(speed)}`}
+      accessibilityLabel={`${strings.rides.record.speed}: ${lost ? strings.replay.noSpeed : format.speed(speed)}`}
       style={styles.dial}
     >
       <SpeedArc speed={speed} />
@@ -57,7 +60,9 @@ export function Speedometer() {
           adjustsFontSizeToFit
           maxFontSizeMultiplier={1.15}
         >
-          {formatNumber(speedValue(speed, format.units), locale)}
+          {lost
+            ? strings.replay.noSpeed
+            : formatNumber(speedValue(speed, format.units), locale)}
         </Text>
         <Text style={styles.unit}>{speedUnit(format.units)}</Text>
       </View>

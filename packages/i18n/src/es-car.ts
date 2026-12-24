@@ -1,5 +1,4 @@
 export const esCar = {
-  stopFollowing: 'Dejar ruta',
   noRoutes: 'Aún no tienes rutas. Guárdalas en el celular.',
   finishTitle: '¿Terminar la rodada?',
   finishBody: 'La guardamos en tu historial.',
@@ -13,5 +12,6 @@ export const esCar = {
   testDrive: 'Recorrido de prueba. No se graba.',
   rideChannel: 'Grabación desde Android Auto',
   turnChannel: 'Indicaciones en Android Auto',
+  ride: 'Rodada',
   time: 'Tiempo',
 }

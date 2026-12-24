@@ -17,11 +17,16 @@ internal class TurnNotice(private val context: Context) {
   private var alerted: CarStep? = null
 
   @SuppressLint("MissingPermission")
-  fun show(turn: CarTurn?) {
+  fun show(turn: CarTurn?, onScreen: Boolean) {
     if (turn == null) return dismiss()
     if (!manager.areNotificationsEnabled()) return
-    val alerts = turn.close && turn.step != alerted
-    if (alerts) alerted = turn.step
+    val floats = turn.close && !onScreen
+    val alerts = floats && turn.step != alerted
+    if (alerts) {
+      alerted = turn.step
+      // Android Auto never floats a notice that was already posted silently.
+      manager.cancel(NOTICE_ID)
+    }
     manager.createNotificationChannel(
       NotificationChannel(CHANNEL, CarBridge.text("turnChannel"), NotificationManager.IMPORTANCE_LOW)
     )
@@ -38,7 +43,7 @@ internal class TurnNotice(private val context: Context) {
           CarAppExtender.Builder()
             .setContentIntent(openInCar())
             .setImportance(
-              if (turn.close) NotificationManagerCompat.IMPORTANCE_HIGH else NotificationManagerCompat.IMPORTANCE_LOW
+              if (floats) NotificationManagerCompat.IMPORTANCE_HIGH else NotificationManagerCompat.IMPORTANCE_LOW
             )
             .build()
         )

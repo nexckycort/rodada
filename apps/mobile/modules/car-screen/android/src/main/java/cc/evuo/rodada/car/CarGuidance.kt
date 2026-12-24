@@ -5,7 +5,7 @@ import androidx.car.app.navigation.NavigationManager
 import androidx.car.app.navigation.NavigationManagerCallback
 import androidx.lifecycle.Lifecycle
 
-internal class CarGuidance(context: CarContext, lifecycle: Lifecycle) {
+internal class CarGuidance(context: CarContext, private val lifecycle: Lifecycle) {
   private val manager = context.getCarService(NavigationManager::class.java)
   private val mapper = CarTripMapper(context)
   private val notice = TurnNotice(context)
@@ -37,7 +37,7 @@ internal class CarGuidance(context: CarContext, lifecycle: Lifecycle) {
     if (shown == null) manager.navigationStarted()
     shown = trip
     manager.updateTrip(mapper.trip(trip))
-    notice.show(trip.turn)
+    notice.show(trip.turn, onScreen = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
   }
 
   fun leave() = notice.dismiss()
