@@ -33,6 +33,8 @@ const config: ExpoConfig = {
     config: { usesNonExemptEncryption: false },
     infoPlist: {
       UIBackgroundModes: ['location'],
+      NSPhotoLibraryAddUsageDescription:
+        'Rodada guarda en tus fotos el video o la imagen de tu rodada cuando tú lo pides.',
     },
   },
   android: {

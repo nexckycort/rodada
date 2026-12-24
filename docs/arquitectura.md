@@ -7,7 +7,7 @@ Resumen de alto nivel. Los detalles de API, servicios de Effect y pruebas del ba
 ```
 apps/mobile          Expo SDK 58, expo-router, zustand, TanStack Query, expo-sqlite,
                      expo-location + expo-task-manager (servicio en primer plano),
-                     expo-maps (iOS) y MapLibre (Android). Development build, no Expo Go
+                     expo-maps (iOS) y MapLibre (Android y video). Development build, no Expo Go
 apps/server          Bun + Effect v4 (HttpApi, @effect/sql-pg). Módulos http / service / repo
 packages/core        TypeScript puro: filtros GPS, auto-pausa, paradas, estadísticas, altitud, gaps, GPX
 packages/contracts   HttpApi y schemas compartidos entre server y app (solo depende de effect)
@@ -137,6 +137,8 @@ Los umbrales exactos se fijan con pruebas en campo y viven como constantes en `p
 
 Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos punteados, marcadores de parada). **No se usa `tile.openstreetmap.org`**: su política de uso no permite apps con mucho tráfico. En Android se puede descargar la zona alrededor de la persona (40 km, zoom 5 a 14, estilos claro y oscuro) con el `OfflineManager` de MapLibre; vive en `apps/mobile/src/offline-maps`. Apple Maps no ofrece descargas a otras apps, así que en iOS no aparece. Ver [ADR 0002](adr/0002-mapas-apple-maps-y-maplibre-openfreemap.md).
 
+La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap en las dos plataformas ([detalle](recorrido-y-video.md)).
+
 ## Batería y MIUI
 
 - Servicio en primer plano con notificación persistente (Android lo exige y reduce los cierres).
@@ -161,6 +163,7 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 ## Funciones con documento propio
 
 - [Widget de iPhone y actividad en vivo](widget-ios.md): cómo funciona, cómo probarlo y qué falta en la cuenta de Apple.
+- [Recorrido animado y video](recorrido-y-video.md): el guion, el reproductor y el codificador.
 - [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.
 
 ## Recordatorios

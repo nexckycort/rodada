@@ -1,0 +1,45 @@
+import type { esReplay } from './es-replay.ts'
+
+export const enReplay: typeof esReplay = {
+  title: 'Watch the ride',
+  watch: 'Watch the ride',
+  mapLabel: 'Flight over the map of your ride',
+  play: 'Play',
+  pause: 'Pause',
+  restart: 'Watch again',
+  rate: 'Playback speed',
+  rates: { slow: '0.5×', normal: '1×', fast: '2×' },
+  scrubber: 'Ride progress',
+  scrubberValue: (percent, distance) => `${percent}%, ${distance}`,
+  altitude: 'Altitude',
+  noSpeed: '—',
+  gap: 'Stretch without GPS signal',
+  finished: 'Summary',
+  noMap: "We couldn't load the map. Your route still shows.",
+  tooShort: 'There is not enough route to show',
+  tooShortHidden:
+    'Hiding 300 m at each end leaves no route. Show the start and end to watch it.',
+  hideEnds: 'Hide start and end',
+  hideEndsHint:
+    'Removes 300 m at each end, in the video too, so your home stays private',
+  video: {
+    title: 'Video to share',
+    hint: (seconds) =>
+      `It lasts ${seconds} s. Made on your phone, free, with nothing uploaded.`,
+    save: 'Save video',
+    preparing: 'Getting the map ready…',
+    drawing: 'Making the video…',
+    progress: (percent) => `${percent}%`,
+    keepOpen: 'Keep the app open until it finishes.',
+    cancel: 'Cancel',
+    ready: 'Your video is ready',
+    readyNoMap: "Your video is ready. It has no map because it couldn't load.",
+    share: 'Share video',
+    gallery: 'Save to gallery',
+    inGallery: 'Saved to your gallery',
+    again: 'Make it again',
+    error: "We couldn't make the video. Try again.",
+    galleryError: "We couldn't save it to the gallery. Use Share.",
+    recording: 'Finish the ride you are recording to make the video.',
+  },
+}
