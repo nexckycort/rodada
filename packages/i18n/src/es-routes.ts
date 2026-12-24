@@ -37,6 +37,7 @@ export const esRoutes = {
   deleteBody: 'Tus rodadas no se borran.',
   status: {
     ready: 'Inicia la grabación para seguirla',
+    atStart: 'Estás en la ruta. Arranca y sigue la línea',
     approaching: (distance: string, direction: string) =>
       `La ruta está a ${distance}, hacia el ${direction}`,
     onRoute: (distance: string) => `Faltan ${distance}`,
