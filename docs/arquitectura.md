@@ -132,7 +132,7 @@ Los umbrales exactos se fijan con pruebas en campo y viven como constantes en `p
 | Tiles    | Apple, sin API key       | OpenFreeMap `https://tiles.openfreemap.org/styles/liberty`, sin clave |
 | Costo    | 0                        | 0                                                                     |
 
-Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos punteados, marcadores de parada). **No se usa `tile.openstreetmap.org`**: su política de uso no permite apps con mucho tráfico. Mapas offline por región (p. ej. PMTiles) quedan para la fase 4. Ver [ADR 0002](adr/0002-mapas-apple-maps-y-maplibre-openfreemap.md).
+Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos punteados, marcadores de parada). **No se usa `tile.openstreetmap.org`**: su política de uso no permite apps con mucho tráfico. En Android se puede descargar la zona alrededor de la persona (40 km, zoom 5 a 14, estilos claro y oscuro) con el `OfflineManager` de MapLibre; vive en `apps/mobile/src/offline-maps`. Apple Maps no ofrece descargas a otras apps, así que en iOS no aparece. Ver [ADR 0002](adr/0002-mapas-apple-maps-y-maplibre-openfreemap.md).
 
 ## Batería y MIUI
 
