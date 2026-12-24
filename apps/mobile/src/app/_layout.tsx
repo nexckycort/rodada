@@ -141,6 +141,10 @@ export default function RootLayout() {
                 options={{ title: strings.stops.photos }}
               />
               <Stack.Screen
+                name='ride/[id]/replay'
+                options={{ title: strings.replay.title }}
+              />
+              <Stack.Screen
                 name='ride/[id]/share'
                 options={{ title: strings.rides.share.title }}
               />
