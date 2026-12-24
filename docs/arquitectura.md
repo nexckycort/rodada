@@ -160,13 +160,14 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 
 ## Funciones con documento propio
 
+- [Widget de iPhone y actividad en vivo](widget-ios.md): cómo funciona, cómo probarlo y qué falta en la cuenta de Apple.
 - [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.
 
 ## Recordatorios
 
 - Notificaciones locales (`expo-notifications`), sin servidor. `src/reminders/plan.ts` calcula los avisos y `notifier.ts` los reprograma cada vez que cambian los datos.
 - Documentos: 30, 15, 7, 3 y 1 día antes, y el mismo día. Mantenimiento: por km o por fecha, lo que llegue primero; la fecha de los km se estima con lo que la persona rueda.
-- **Widget (Android):** `src/widget` lee la base local y lo dibuja con `react-native-android-widget`, al cambiar los datos y cada seis horas en segundo plano. En iOS no existe: pide otra extensión, un App Group y perfiles de firma propios.
+- **Widget:** `src/widget/content.ts` arma el contenido (moto, kilometraje y `rows.ts`) para las dos plataformas. En Android lo dibuja `react-native-android-widget`, al cambiar los datos y cada seis horas en segundo plano. En iOS, ver [Widget de iPhone y actividad en vivo](#widget-de-iphone-y-actividad-en-vivo).
 - **Vigía de grabación:** mientras se graba hay dos avisos programados que se posponen con cada punto. Si el sistema mata la app, nadie los pospone y suena "tu rodada dejó de grabar" a los 10 minutos; si la moto no se mueve, "¿terminaste la rodada?" a los 45.
 
 ## Seguridad

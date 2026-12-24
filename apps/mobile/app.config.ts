@@ -104,6 +104,28 @@ const config: ExpoConfig = {
         ],
       },
     ],
+    [
+      'expo-widgets',
+      {
+        bundleIdentifier: 'cc.evuo.rodada.widgets',
+        groupIdentifier: 'group.cc.evuo.rodada',
+        widgets: [
+          {
+            name: 'Moto',
+            displayName: 'Mi moto',
+            description: 'Lo que le toca a tu moto y un botón para rodar',
+            ios: {
+              supportedFamilies: [
+                'systemSmall',
+                'systemMedium',
+                'accessoryRectangular',
+                'accessoryInline',
+              ],
+            },
+          },
+        ],
+      },
+    ],
     '@maplibre/maplibre-react-native',
     'expo-maps',
     [
