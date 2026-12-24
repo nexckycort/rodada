@@ -27,6 +27,14 @@ describe('bikeFields', () => {
     expect(saved).toMatchObject({ name: 'La Negra', year: 2022, cc: 249 })
   })
 
+  test('shows whole kilometers after rides added fractions', () => {
+    const ridden = { ...bike, odometerKm: 12_401.986791413437 }
+    expect(bikeFields(ridden, 'CO').odometer).toBe('12402')
+    expect(bikeFromFields('bike-1', bikeFields(ridden, 'CO')).odometerKm).toBe(
+      12_402
+    )
+  })
+
   test('cleans the plate and drops an impossible year', () => {
     const saved = bikeFromFields('bike-1', {
       ...bikeFields(bike, 'CO'),

@@ -43,7 +43,7 @@ export const bikeFields = (bike: Bike, region: string | null): BikeFields => {
     brand: bike.brand ?? '',
     model: bike.model ?? '',
     cc: numberText(bike.cc),
-    odometer: String(bike.odometerKm),
+    odometer: String(Math.round(bike.odometerKm)),
     plate: bike.plate ?? '',
     year: numberText(bike.year),
     tank: numberText(bike.tankLiters, 1 / litersPerUnit),
