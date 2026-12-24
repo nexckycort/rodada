@@ -11,7 +11,7 @@ export const enAutoRide: typeof esAutoRide = {
     failed: 'The phone did not let us turn it on. Try again.',
     retry: 'Try again',
     unavailable:
-      'This phone does not have the Google services that notice when you leave in a vehicle. You need to tap Record here.',
+      'This phone does not have the Google services that notice when you leave in a vehicle. You need to tap Ride here.',
   },
   mode: {
     title: 'What we do when we notice',
@@ -52,7 +52,7 @@ export const enAutoRide: typeof esAutoRide = {
     vehicles:
       'The phone cannot tell a motorcycle from a car or a bus. If you say it is not a ride, we stay quiet for 2 hours.',
     delay:
-      'It can take several minutes to notice you left, or miss it. If the ride matters to you, tap Record before you go.',
+      'It can take several minutes to notice you left, or miss it. If the ride matters to you, tap Ride before you go.',
     android:
       'If your phone closes apps to save battery, the notification may not arrive. Remove the restrictions for Rodada in Settings.',
     ios: 'On iPhone it notices once you are a few hundred meters away. If you close Rodada by swiping it up, it may stop noticing until you open it.',

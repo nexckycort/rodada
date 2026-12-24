@@ -1,11 +1,11 @@
 import { router } from 'expo-router'
 import { useEffect } from 'react'
-import { useCrashAlarm } from './alarm'
+import { isRinging, useCrashAlarm } from './alarm'
 
 export function CrashBridge() {
-  const active = useCrashAlarm((state) => state.alarm !== null)
+  const ringing = useCrashAlarm(isRinging)
   useEffect(() => {
-    if (active) router.navigate('/crash')
-  }, [active])
+    if (ringing) router.navigate('/crash')
+  }, [ringing])
   return null
 }
