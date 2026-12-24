@@ -20,9 +20,13 @@ export const enSos: typeof esSos = {
     'I need help. I am on my motorcycle and my phone cannot find my location. Call me.',
   contacts: 'Who to alert',
   privacy: 'Your contacts are only stored on this phone.',
+  privacyWithEmail:
+    'Your contacts are saved on this phone. If you turn on crash detection, their emails go through our server only to write to them; we do not keep them there.',
   add: 'Add contact',
   name: 'Name',
   phone: 'Mobile phone',
+  email: 'Email (optional)',
+  emailHint: 'To tell them if we detect a crash',
   phoneHint: '+57 300 123 4567',
   save: 'Save contact',
   saveError: 'We could not save the contact. Try again.',

@@ -7,7 +7,7 @@ Resumen de alto nivel. Los detalles de API, servicios de Effect y pruebas del ba
 ```
 apps/mobile          Expo SDK 58, expo-router, zustand, TanStack Query, expo-sqlite,
                      expo-location + expo-task-manager (servicio en primer plano),
-                     expo-maps (iOS) y MapLibre (Android). Development build, no Expo Go
+                     expo-maps (iOS) y MapLibre (Android y video). Development build, no Expo Go
 apps/server          Bun + Effect v4 (HttpApi, @effect/sql-pg). Módulos http / service / repo
 packages/core        TypeScript puro: filtros GPS, auto-pausa, paradas, estadísticas, altitud, gaps, GPX
 packages/contracts   HttpApi y schemas compartidos entre server y app (solo depende de effect)
@@ -107,6 +107,9 @@ El esquema vive en `apps/mobile/src/storage/migrations.ts`.
 | `stop_photos`                                | id del cliente, stop_id, clave en PhotoStore, tamaño, tipo                                                    |
 | `garage_entries`                             | id del cliente, moto, tipo y datos de servicios, gasolina, gastos, documentos y planes                        |
 | `sync_changes`                               | Orden de los cambios de cada usuario; de ahí sale el cursor de `/api/sync/changes`                            |
+| `ride_groups`, `ride_group_members`          | Grupo con código, punto de encuentro y vencimiento; cada persona con solo su última posición                    |
+| `ride_group_bans`, `ride_group_attempts`     | A quién sacaron del grupo; intentos de código por cuenta y por IP (se borran a los 10 minutos)                |
+| `emergency_alerts`, `emergency_mails`         | Avisos de caída y a quién se escribió (solo un HMAC del correo, para limitar abusos). Se borran a los 7 días  |
 | `live_shares`                                 | Enlace en vivo: token del enlace, vencimiento y solo la última posición. Se borra al dejar de compartir       |
 
 Todas las tablas de usuario llevan `user_id` (`text`, referencia a `"user"(id)`) y todas las escrituras son **upsert por id del cliente**.
@@ -119,6 +122,7 @@ Funciones puras, sin dependencias de Expo, probadas con `bun test` sobre trazas 
 - **Auto-pausa (estilo Strava):** se pausa cuando la velocidad suavizada cae bajo ~3 km/h unos segundos; se reanuda al superar ~6 km/h sostenidos o al alejarse más de ~30 m (histéresis para no parpadear en semáforos). El tiempo pausado no cuenta como "en movimiento".
 - **Paradas:** una pausa de **≥ 2 min** dentro de un radio de ~50 m se convierte en parada con centroide, hora y duración. Pausas cortas (semáforos) solo afectan el tiempo en movimiento.
 - **Estadísticas:** distancia (haversine sobre puntos filtrados), tiempo total y en movimiento, velocidad promedio en movimiento y total, velocidad máxima sostenida ≥ 3 s (sin picos falsos), nº y duración de paradas. Respetan el recorte de inicio/fin.
+- **Inclinación estimada:** `tan θ = v · ω / g` con la velocidad y el giro del GPS, sin acelerómetro: no depende de cómo vaya montado el celular. No se guarda; se calcula al abrir el resumen, así que también sale en rodadas viejas. Límites y error en [`packages/core/README.md`](../packages/core/README.md#inclinación-estimada).
 - **Altitud:** altitud GPS suavizada (fusión con barómetro: fase posterior); desnivel con histéresis de ~5 m.
 - **Gaps:** si entre dos puntos válidos pasan más de ~30 s o hay un salto grande sin puntos, se marca un segmento `gap`: se dibuja punteado y no se usa para velocidad máxima.
 - **Gasolina:** litros = km / rendimiento; costo = litros × precio. Los tanqueos registrados recalibran el rendimiento real.
@@ -135,6 +139,8 @@ Los umbrales exactos se fijan con pruebas en campo y viven como constantes en `p
 | Costo    | 0                        | 0                                                                     |
 
 Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos punteados, marcadores de parada). **No se usa `tile.openstreetmap.org`**: su política de uso no permite apps con mucho tráfico. En Android se puede descargar la zona alrededor de la persona (40 km, zoom 5 a 14, estilos claro y oscuro) con el `OfflineManager` de MapLibre; vive en `apps/mobile/src/offline-maps`. Apple Maps no ofrece descargas a otras apps, así que en iOS no aparece. Ver [ADR 0002](adr/0002-mapas-apple-maps-y-maplibre-openfreemap.md).
+
+La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap en las dos plataformas ([detalle](recorrido-y-video.md)).
 
 ## Batería y MIUI
 
@@ -157,12 +163,13 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 - **Copia sin cuenta:** `src/backup/` escribe todo en un archivo JSONL (una entidad por línea, fotos en base64) y lo restaura sumando, sin borrar nada.
 - **GPX de otras apps:** `core/gpx-import` lee trazas con hora; se guardan como rodadas terminadas sin sumar al odómetro, y se omite la que se cruce en el tiempo con otra existente.
 
-## Ubicación en vivo
+## Funciones con documento propio
 
-- Solo durante una rodada, con cuenta y porque la persona lo pide. `src/live` escucha las muestras de la grabación y manda la última cada 15 s; la grabación no espera ni depende de ese envío.
-- Se corta al terminar o descartar la rodada, con «Dejar de compartir», al cerrar sesión o a las 12 horas. Si no hay señal al cortar, el corte queda guardado y se reintenta, también si la app se cerró.
-- El servidor sirve la página del enlace (`modules/live/page.ts`): MapLibre con OpenFreeMap, sin cuenta ni rastreadores, y consulta la posición cada 10 s.
-- La dirección del enlace sale de `BETTER_AUTH_URL`, que debe ser la dirección pública del servidor.
+- [Widget de iPhone y actividad en vivo](widget-ios.md): cómo funciona, cómo probarlo y qué falta en la cuenta de Apple.
+- [Detección de caídas (beta)](deteccion-de-caidas.md): sensor, decisión, alarma y aviso.
+- [Inicio y final automáticos](inicio-automatico.md): detectar que salí en la moto, por plataforma.
+- [Recorrido animado y video](recorrido-y-video.md): el guion, el reproductor y el codificador.
+- [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.
 
 ## Seguir una ruta
 
@@ -176,7 +183,8 @@ Un componente `RideMap` común oculta la diferencia (recorrido sólido, huecos p
 
 - Notificaciones locales (`expo-notifications`), sin servidor. `src/reminders/plan.ts` calcula los avisos y `notifier.ts` los reprograma cada vez que cambian los datos.
 - Documentos: 30, 15, 7, 3 y 1 día antes, y el mismo día. Mantenimiento: por km o por fecha, lo que llegue primero; la fecha de los km se estima con lo que la persona rueda.
-- **Widget (Android):** `src/widget` lee la base local y lo dibuja con `react-native-android-widget`, al cambiar los datos y cada seis horas en segundo plano. En iOS no existe: pide otra extensión, un App Group y perfiles de firma propios.
+- **Widget:** `src/widget/content.ts` arma el contenido (moto, kilometraje y `rows.ts`) para las dos plataformas. En Android lo dibuja `react-native-android-widget`, al cambiar los datos y cada seis horas en segundo plano. En iOS, ver [Widget de iPhone y actividad en vivo](widget-ios.md).
+- **Pico y placa:** `core/pico-y-placa` guarda las reglas con fuente y vigencia, y calcula el día en hora de Colombia. `src/pico-y-placa` las muestra y agrega sus avisos (14 días, hasta 20) al mismo plan. Se actualizan desde `GET /api/pico-y-placa`; sin servidor usa la copia local. Detalle en [`pico-y-placa.md`](pico-y-placa.md).
 - **Vigía de grabación:** mientras se graba hay dos avisos programados que se posponen con cada punto. Si el sistema mata la app, nadie los pospone y suena "tu rodada dejó de grabar" a los 10 minutos; si la moto no se mueve, "¿terminaste la rodada?" a los 45.
 
 ## Seguridad

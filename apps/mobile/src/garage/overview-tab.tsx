@@ -7,10 +7,10 @@ import { Section, SectionHeader } from '../components/ui/section'
 import { StatGrid, StatTile } from '../components/ui/stat-tile'
 import { font, space } from '../components/ui/tokens'
 import { formatMoney } from '../i18n/format'
-import { locale, region, strings } from '../i18n/strings'
+import { locale, strings } from '../i18n/strings'
 import { useToday } from '../papers/use-today'
+import { PicoYPlacaCard } from '../pico-y-placa/pico-y-placa-card'
 import { createStyles } from '../theme/use-theme'
-import { PicoYPlacaCard } from '../vehicle/pico-y-placa-card'
 import { AttentionList } from './attention-list'
 import { consumptionText } from './consumption-text'
 import { costsByMonth, garageCosts, mainCurrency } from './costs'
@@ -51,9 +51,7 @@ export function OverviewTab({ bike, garage }: { bike: Bike; garage: Garage }) {
         </View>
         <OverviewStats bike={bike} garage={garage} />
       </Card>
-      {region === null || region === 'CO' ? (
-        <PicoYPlacaCard bikeId={bike.id} plate={bike.plate} />
-      ) : null}
+      <PicoYPlacaCard plate={bike.plate} />
     </>
   )
 }
