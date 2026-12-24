@@ -12,6 +12,18 @@ export const haversineM = (a: LatLon, b: LatLon) => {
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
+export const bearingDeg = (from: LatLon, to: LatLon) => {
+  const dLon = (to.lon - from.lon) * RAD
+  const y = Math.sin(dLon) * Math.cos(to.lat * RAD)
+  const x =
+    Math.cos(from.lat * RAD) * Math.sin(to.lat * RAD) -
+    Math.sin(from.lat * RAD) * Math.cos(to.lat * RAD) * Math.cos(dLon)
+  return (Math.atan2(y, x) / RAD + 360) % 360
+}
+
+export const turnDeg = (from: number, to: number) =>
+  ((((to - from) % 360) + 540) % 360) - 180
+
 export const hideEnds = <Point extends LatLon>(
   points: readonly Point[],
   radiusM: number

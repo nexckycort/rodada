@@ -25,3 +25,15 @@ export const RIDE_TUNING = {
   altHysteresisM: 5,
   elevationMaxPoints: 300,
 } as const
+
+export const LEAN_TUNING = {
+  minSpeedKmh: 20,
+  maxStepS: 3,
+  pathWindow: 3,
+  maxHeadingMismatchDeg: 45,
+  maxTurnDegPerS: 60,
+  maxLeanDeg: 60,
+  sustainedSamples: 2,
+  minMeasuredS: 30,
+  bucketsDeg: [0, 10, 20, 30, 40],
+} as const

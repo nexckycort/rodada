@@ -13,6 +13,7 @@ bun run test   # pruebas sobre trazas sintéticas de fixtures/
 | `geo.ts`         | `haversineM`, `simplify` (Douglas–Peucker en metros)                                      |
 | `live.ts`        | `initialAutoPause`, `stepAutoPause`, `initialLive`, `stepLive`, `liveStats`               |
 | `analyze.ts`     | `analyzeRide`, `cropSamples`                                                              |
+| `lean.ts`        | `analyzeLean`, `leanDeg`                                                                  |
 | `track-codec.ts` | `encodeSamples`, `decodeSamples`                                                          |
 | `fuel.ts`        | `estimateFuel`, `toLiters`, `fromLiters`                                                  |
 | `pico-y-placa/`  | `cityDay`, `colombianHolidays`, `PICO_Y_PLACA_RULES` ([docs](../../docs/pico-y-placa.md)) |
@@ -78,6 +79,17 @@ Cadena `r1:` seguida, por muestra, de enteros con zigzag y codificación tipo po
 ## Gasolina
 
 `litros = km / kmPerLiter`; `costo = litros × fuelPricePerLiter` (null si la moto no tiene precio). `estimateFuel` devuelve `null` sin rendimiento. Galón = galón US (3,785411784 L).
+
+## Inclinación estimada
+
+`analyzeLean` calcula `tan θ = v · ω / g`, la inclinación de una moto en equilibrio en una curva a velocidad `v` que gira a `ω`. Sale del GPS, así que da igual cómo vaya montado el celular, y sirve para rodadas viejas porque se calcula al abrir el resumen.
+
+- `ω` sale del rumbo del GPS (diferencia entre la muestra anterior y la siguiente). Si no hay rumbo, o no concuerda con el desplazamiento (más de 45°, por ejemplo cuando Android lo deja en 0), se usa el giro del recorrido en una ventana de ±3 muestras.
+- Se descarta lo que va a menos de 20 km/h, los tramos con más de 3 s sin muestras, los giros de más de 60°/s y los ángulos de más de 60°. Cada ángulo es la mediana de tres.
+- La máxima es la que se sostuvo dos muestras seguidas, no un pico.
+- Umbrales en `LEAN_TUNING`.
+
+Error medido **solo con trazas sintéticas** (ruido σ ≈ 3 m y 1° de rumbo, 200 semillas): de −1° a +2° en curvas de 4 s o más con rumbo, y de −7° a +3° sin él. Con GPS a 1 Hz una curva de 2 s queda unos 14° corta. En recta el ruido da hasta 7°. No está comparado contra un sensor en una moto real. Además la fórmula supone llanta delgada y piloto alineado con la moto: con llanta ancha la moto se inclina algunos grados más que lo estimado, y colgarse cambia el ángulo de la moto, no el resultado.
 
 ## Pruebas
 

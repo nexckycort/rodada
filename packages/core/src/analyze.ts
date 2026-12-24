@@ -61,14 +61,19 @@ export const analyzeRide = (
   }
 }
 
+export const analyzableSamples = (
+  samples: readonly GpsSample[],
+  crop: PauseInterval | null | undefined
+) => {
+  const recorded = dropStaleStart(samples)
+  return crop ? cropSamples(recorded, crop) : recorded
+}
+
 export const measureRide = (
   samples: readonly GpsSample[],
   options: RideOptions = {}
 ) => {
-  const recorded = dropStaleStart(samples)
-  const scan = scanSamples(
-    options.crop ? cropSamples(recorded, options.crop) : recorded
-  )
+  const scan = scanSamples(analyzableSamples(samples, options.crop))
   const stopped = unionIntervals([
     ...scan.autoPauses,
     ...(options.pauses ?? []),

@@ -1,3 +1,4 @@
+import { analyzeLean } from '@rodada/core'
 import { useLocalSearchParams } from 'expo-router'
 import { View } from 'react-native'
 import { CenteredMessage } from '../../components/ui/screen'
@@ -10,6 +11,7 @@ import { useRide } from '../queries'
 import { CropNotice } from './crop-notice'
 import { ElevationCard } from './elevation-chart'
 import { FuelCard } from './fuel-card'
+import { LeanCard } from './lean-card'
 import { DeleteRideAction, RideActions, WatchRide } from './ride-actions'
 import { RideHero } from './ride-hero'
 import { RideStatsCard } from './ride-stats-card'
@@ -24,6 +26,7 @@ export function RideSummaryScreen() {
 }
 
 function RideSummary({ ride }: { ride: RideDetail }) {
+  const lean = analyzeLean(ride.samples, { crop: ride.crop })
   return (
     <StopList
       ride={ride}
@@ -35,6 +38,7 @@ function RideSummary({ ride }: { ride: RideDetail }) {
           <ElevationCard elevation={ride.analysis.elevation} />
           <RideActions rideId={ride.id} />
           <RideStatsCard stats={ride.analysis.stats} />
+          <LeanCard lean={lean} />
           <FuelCard
             distanceM={ride.analysis.stats.distanceM}
             bikeId={ride.bikeId}

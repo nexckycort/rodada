@@ -22,6 +22,7 @@ export {
 } from './group.ts'
 export { toGpx } from './gpx.ts'
 export { fromGpx, type GpxTrack } from './gpx-import.ts'
+export { analyzeLean } from './lean.ts'
 export {
   type AutoPauseState,
   initialAutoPause,
@@ -34,7 +35,7 @@ export {
 export * from './pico-y-placa/index.ts'
 export { dropStaleStart } from './stale-start.ts'
 export { decodeSamples, encodeSamples } from './track-codec.ts'
-export { RIDE_TUNING } from './tuning.ts'
+export { LEAN_TUNING, RIDE_TUNING } from './tuning.ts'
 export {
   buildReplay,
   type Replay,
