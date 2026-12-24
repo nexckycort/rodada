@@ -14,6 +14,7 @@ export const esLive = {
   banner: 'Compartiendo en vivo',
   bannerWaiting: 'En vivo, esperando señal',
   bannerStopping: 'Dejando de compartir…',
+  bannerSignIn: 'El enlace sigue activo. Entra para apagarlo.',
   sendLink: 'Enviar enlace',
   stop: 'Dejar de compartir',
 }
