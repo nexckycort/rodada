@@ -1,11 +1,9 @@
-import { useMutation } from '@tanstack/react-query'
 import { router } from 'expo-router'
-import { Alert, Linking, Platform, Share, View } from 'react-native'
-import { Button, ButtonIcon, ButtonSpinner } from '../components/ui/button'
+import { Alert, Linking, Platform, View } from 'react-native'
+import { Button, ButtonIcon } from '../components/ui/button'
 import { space } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
-import { currentPosition } from '../map/current-position'
-import { mapsUrl } from '../sos/emergency'
+import { ShareLocationButton } from '../live/share-location-button'
 import { createStyles } from '../theme/use-theme'
 
 export function MapActions() {
@@ -30,42 +28,6 @@ function SosButton() {
       <ButtonIcon name={{ ios: 'sos', android: 'sos', web: 'sos' }} />
     </Button>
   )
-}
-
-function ShareLocationButton() {
-  const { mutate, isPending } = useMutation({
-    mutationFn: shareLocation,
-    onError: () => Alert.alert(strings.rides.record.shareLocationError),
-  })
-  return (
-    <Button
-      size='icon'
-      variant='secondary'
-      disabled={isPending}
-      accessibilityLabel={strings.rides.record.shareLocation}
-      onPress={() => mutate()}
-    >
-      {isPending ? (
-        <ButtonSpinner />
-      ) : (
-        <ButtonIcon
-          name={{
-            ios: 'location.circle',
-            android: 'share_location',
-            web: 'share_location',
-          }}
-        />
-      )}
-    </Button>
-  )
-}
-
-const shareLocation = async () => {
-  await Share.share({
-    message: strings.rides.record.shareLocationText(
-      mapsUrl(await currentPosition())
-    ),
-  })
 }
 
 function NavigateButton() {

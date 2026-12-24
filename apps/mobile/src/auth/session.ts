@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { stopLiveShare } from '../live/live-share'
 import { setKv } from '../storage/db'
 import { SYNC_USER_KEY } from '../storage/sync'
 import { authClient } from './auth-client'
@@ -52,6 +53,7 @@ export const deleteAccount = async (password: string) => {
 }
 
 export const signOut = async () => {
+  await stopLiveShare().catch(() => undefined)
   await authClient.signOut().catch(() => null)
   useSession.setState({ status: 'signedOut', user: null, token: null })
 }

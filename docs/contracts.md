@@ -24,8 +24,9 @@ The contract is the only thing the server and the apps share. Old app versions s
 | `fines`     | `GET /api/bikes/:id/fines/summary`, `GET /api/bikes/:id/fines`, `POST /api/bikes/:id/fines/refresh` — multas de tránsito desde SIMIT                                      |
 | `garage`    | `GET /api/bikes/:bikeId/garage`, `PUT /api/garage/:id`, `DELETE /api/garage/:id` — services, fill-ups, expenses, documents and service plans, one tagged `data` per entry |
 | `sync`      | `GET /api/sync/changes?cursor=…` — what changed since the cursor, deletions included                                                                                      |
+| `live`      | `PUT /api/live/:id`, `PUT /api/live/:id/position`, `DELETE /api/live/:id` — share where I am during a ride |
 
-`api.test.ts` pins every route and status. `GET /health` and the docs (`/docs`, `/openapi.json`) live outside the contract.
+`api.test.ts` pins every route and status. `GET /health`, the docs (`/docs`, `/openapi.json`) and the page of a live share (`GET /live/:token`, `GET /live/:token/position`) live outside the contract.
 
 The `documents` and `fines` groups are consultations against the RUNT and SIMIT, not synced data: they are read from the server on demand and keyed to the bike. The bike's plate and the owner's document live server-side (`bike_documents`), collected the first time the rider refreshes.
 
@@ -47,6 +48,13 @@ The app records offline and syncs later, so **the client generates every id** (U
 - The answer always carries a `cursor` to store and send next time, even when there is nothing new; `hasMore` says whether to ask again right away.
 - Bikes and garage entries come whole. A ride comes as its version (`editedAt`, the phone's clock, and its photo ids), so the app downloads the track with `GET /api/rides/:id` only when it doesn't already have that version.
 - An app that has unsent edits of an entity keeps its own version and sends it. A garage `PUT` older than what the server has (`editedAt`) is ignored and answers the newer version.
+
+## Live location
+
+- `PUT /api/live/:id` starts a share and answers the link; repeating it answers the same link. A rider has one share at a time and it expires after 12 hours.
+- `PUT /api/live/:id/position` never creates a share, so a position that arrives after `DELETE` answers `404` instead of bringing it back. An older position than the stored one is ignored.
+- Only the last position is stored, and stopping erases it.
+- The link carries a random token that is not the share's id. Whoever has it sees the rider's name and last position, without an account.
 
 ## Authentication
 

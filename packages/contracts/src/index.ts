@@ -61,6 +61,12 @@ export {
   ServiceEntry,
 } from './modules/garage/contract.ts'
 export {
+  LiveApi,
+  LivePosition,
+  LiveShare,
+  LiveShareNotFound,
+} from './modules/live/contract.ts'
+export {
   SyncApi,
   RideVersion,
   SyncChange,

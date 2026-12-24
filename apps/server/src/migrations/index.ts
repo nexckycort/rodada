@@ -3,6 +3,7 @@ import papers from './0002_papers.ts'
 import maintenance from './0003_maintenance.ts'
 import garage from './0004_garage.ts'
 import sync from './0005_sync.ts'
+import liveShares from './0006_live_shares.ts'
 
 export const migrations = {
   '0001_init': init,
@@ -10,4 +11,5 @@ export const migrations = {
   '0003_maintenance': maintenance,
   '0004_garage': garage,
   '0005_sync': sync,
+  '0006_live_shares': liveShares,
 }

@@ -31,6 +31,9 @@ import { Simit, SimitHttp } from './modules/fines/simit.ts'
 import { GarageHandlers } from './modules/garage/http.ts'
 import { GarageRepo } from './modules/garage/repo.ts'
 import { Garage } from './modules/garage/service.ts'
+import { LiveHandlers, LiveRoutes } from './modules/live/http.ts'
+import { LiveRepo } from './modules/live/repo.ts'
+import { Live } from './modules/live/service.ts'
 import { PhotosHandlers } from './modules/photos/http.ts'
 import { PhotosRepo } from './modules/photos/repo.ts'
 import { Photos } from './modules/photos/service.ts'
@@ -49,7 +52,8 @@ const Repositories = Layer.mergeAll(
   DocumentsRepo.layer,
   FinesRepo.layer,
   GarageRepo.layer,
-  SyncRepo.layer
+  SyncRepo.layer,
+  LiveRepo.layer
 ).pipe(Layer.provide(DatabaseLive))
 
 const Services = Layer.mergeAll(
@@ -59,7 +63,8 @@ const Services = Layer.mergeAll(
   Documents.layer,
   Fines.layer,
   Garage.layer,
-  Sync.layer
+  Sync.layer,
+  Live.layer
 ).pipe(
   Layer.provide([Repositories, PhotoStore.layerDisk, Runt.layer, Simit.layer])
 )
@@ -76,13 +81,13 @@ const ApiRoutes = HttpApiBuilder.layer(Api, {
     FinesHandlers,
     GarageHandlers,
     SyncHandlers,
+    LiveHandlers,
   ]),
-  Layer.provide([RequestValidationLive, ErrorBoundaryLive, AuthenticationLive]),
-  Layer.provide(Services)
+  Layer.provide([RequestValidationLive, ErrorBoundaryLive, AuthenticationLive])
 )
 
 export const AppRoutesWithoutClients = Layer.mergeAll(
-  ApiRoutes,
+  Layer.mergeAll(ApiRoutes, LiveRoutes).pipe(Layer.provide(Services)),
   BetterAuthRoutes,
   HealthRoutes,
   HttpApiScalar.layer(Api, { path: '/docs' }),
