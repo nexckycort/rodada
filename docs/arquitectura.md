@@ -173,6 +173,10 @@ La única excepción en iOS es «Ver recorrido»: usa MapLibre con OpenFreeMap e
 - [Rutas](rutas.md): seguir una ruta guardada y planear una con curvas.
 - [En vivo y en grupo](en-vivo.md): enlace web con mi ubicación y rodadas en grupo.
 
+## Indicaciones giro a giro
+
+Sobre una ruta planeada, con voz y recálculo. El estado (`useGuidance`) no depende de la pantalla, para que lo use Android Auto. Todo está en [navegacion.md](navegacion.md).
+
 ## Recordatorios
 
 - Notificaciones locales (`expo-notifications`), sin servidor. `src/reminders/plan.ts` calcula los avisos y `notifier.ts` los reprograma cada vez que cambian los datos.

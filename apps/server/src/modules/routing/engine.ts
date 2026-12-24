@@ -1,4 +1,8 @@
-import type { PlanRouteInput, RouteNotFound } from '@rodada/contracts'
+import type {
+  PlanRouteInput,
+  RouteNotFound,
+  RouteStep,
+} from '@rodada/contracts'
 import type { LatLon, RoutePoint } from '@rodada/core'
 import { Context, Data, type Effect } from 'effect'
 
@@ -19,11 +23,16 @@ export type LoopRequest = RoadPreferences & {
   readonly seed: number
 }
 
+export type EngineStep = Omit<RouteStep, 'kind'> & {
+  readonly kind: Exclude<RouteStep['kind'], 'unknown'>
+}
+
 export type EngineRoute = {
   readonly points: readonly RoutePoint[]
   readonly distanceM: number
   readonly durationS: number
   readonly turnsM: readonly number[]
+  readonly steps: readonly EngineStep[]
   readonly unpavedM: number
   readonly unknownSurfaceM: number
   readonly tollM: number

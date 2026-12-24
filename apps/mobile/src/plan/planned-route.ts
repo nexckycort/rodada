@@ -1,5 +1,5 @@
 import type { PlannedRoute } from '@rodada/contracts'
-import { shapeRoute } from '@rodada/core'
+import { routeLine, type RouteStep, shapeRoute } from '@rodada/core'
 import type { NewRoute } from '../routes/route-row'
 import type { PlanDraft } from './plan-draft'
 
@@ -18,6 +18,7 @@ export const toNewRoute = (
       loose: false,
       name,
       source: 'plan',
+      steps: toRouteSteps(planned),
       plan: {
         durationS: planned.durationS,
         bends: planned.curves.bends,
@@ -30,4 +31,17 @@ export const toNewRoute = (
       },
     }
   )
+}
+
+export const toRouteSteps = (
+  planned: Pick<PlannedRoute, 'points' | 'steps'>
+): readonly RouteStep[] => {
+  const line = routeLine(
+    planned.points.map(([lat, lon]) => ({ lat, lon })),
+    false
+  )
+  return planned.steps.map(({ point, ...step }) => ({
+    ...step,
+    alongM: line.alongM[point] ?? line.lengthM,
+  }))
 }

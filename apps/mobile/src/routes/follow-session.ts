@@ -2,8 +2,8 @@ import {
   type FollowEvent,
   type FollowState,
   type GpsSample,
+  type GuidedRoute,
   initialFollow,
-  type RouteLine,
   routeLine,
   stepFollow,
 } from '@rodada/core'
@@ -13,9 +13,8 @@ const FORGET_AFTER_MS = 12 * 3_600_000
 
 const LATE_MS = 60_000
 
-export type FollowSession = {
+export type FollowSession = GuidedRoute & {
   readonly route: SavedRoute
-  readonly line: RouteLine
   readonly since: number
   readonly progress: FollowState
 }
@@ -26,6 +25,8 @@ export const followSession = (
 ): FollowSession => ({
   route,
   line: routeLine(route.points, route.loose),
+  steps: route.steps ?? [],
+  durationS: route.plan?.durationS ?? null,
   since,
   progress: initialFollow,
 })

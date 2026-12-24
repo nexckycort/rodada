@@ -32,7 +32,7 @@ const config: ExpoConfig = {
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
     infoPlist: {
-      UIBackgroundModes: ['location'],
+      UIBackgroundModes: ['location', 'audio'],
       NSPhotoLibraryAddUsageDescription:
         'Rodada guarda en tus fotos el video o la imagen de tu rodada cuando tú lo pides.',
     },
@@ -57,7 +57,7 @@ const config: ExpoConfig = {
     blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'],
   },
   plugins: [
-    'expo-router',
+    ['expo-router', { sitemap: false }],
     [
       'expo-font',
       {

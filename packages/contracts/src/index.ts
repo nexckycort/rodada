@@ -105,6 +105,7 @@ export {
   PlannedRoute,
   PlanRouteInput,
   RouteNotFound,
+  RouteStep,
   RouteTrip,
   RoutingApi,
   RoutingLimitReached,

@@ -138,6 +138,15 @@ const joined = (out: EngineRoute, back: EngineRoute): EngineRoute => ({
   distanceM: out.distanceM + back.distanceM,
   durationS: out.durationS + back.durationS,
   turnsM: [...out.turnsM, ...back.turnsM.map((turnM) => out.distanceM + turnM)],
+  steps: [
+    ...out.steps.map((step) =>
+      step.kind === 'arrive' ? { ...step, kind: 'via' as const } : step
+    ),
+    ...back.steps.map((step) => ({
+      ...step,
+      point: out.points.length - 1 + step.point,
+    })),
+  ],
   unpavedM: out.unpavedM + back.unpavedM,
   unknownSurfaceM: out.unknownSurfaceM + back.unknownSurfaceM,
   tollM: out.tollM + back.tollM,

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { path, rideAlong } from '../../fixtures/routes.ts'
 import { homeOxxoBreakfast, longRide } from '../../fixtures/scenarios.ts'
 import { analyzeRide } from '../analyze.ts'
-import { shapeFromRide, shapeRoute } from './shape.ts'
+import { shapeFromRide, shapeRoute, thinBetween } from './shape.ts'
 
 const flat = (points: ReturnType<typeof path>) =>
   points.map((point) => ({ ...point, alt: null }))
@@ -62,5 +62,23 @@ describe('shapeFromRide', () => {
         : sample
     )
     expect(shapeFromRide(samples)?.distanceM).toBeCloseTo(3000, -2)
+  })
+})
+
+describe('thinBetween', () => {
+  const road = flat(
+    path(...Array.from({ length: 101 }, (_, index) => [index * 10, 0] as const))
+  )
+
+  test('keeps the marked points and tells where they ended', () => {
+    const thinned = thinBetween(road, [0, 40, 40, 100])
+    expect(thinned.points).toEqual(
+      [road[0], road[40], road[100]].flatMap((p) => p ?? [])
+    )
+    expect(thinned.marks).toEqual([0, 1, 1, 2])
+  })
+
+  test('has nothing to do without points', () => {
+    expect(thinBetween([], [])).toEqual({ points: [], marks: [] })
   })
 })

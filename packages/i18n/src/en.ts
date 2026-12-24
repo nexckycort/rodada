@@ -6,6 +6,7 @@ import { enCommon } from './en-common.ts'
 import { enCrash } from './en-crash.ts'
 import { enGarage } from './en-garage.ts'
 import { enGroups } from './en-groups.ts'
+import { enGuidance } from './en-guidance.ts'
 import { enHome } from './en-home.ts'
 import { enLean } from './en-lean.ts'
 import { enLive } from './en-live.ts'
@@ -34,6 +35,7 @@ export const en: Strings = {
   replay: enReplay,
   routes: enRoutes,
   plan: enPlan,
+  guidance: enGuidance,
   stops: enStops,
   backup: enBackup,
   offlineMaps: enOfflineMaps,

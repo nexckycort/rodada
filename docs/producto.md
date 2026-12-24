@@ -65,7 +65,8 @@ Android primero (domina en LatAm y es donde está el problema de MIUI). La misma
 - **Hecho después del MVP — Seguir una ruta:** importar un GPX (recorrido, ruta o lugares) o guardar una rodada propia como ruta, y seguirla al grabar: ruta en el mapa, cuánto falta, aviso al desviarse y al volver, con pantalla apagada y sin señal.
 - **Fase 3 — Social:** feed, kudos y comentarios, clubes y rodadas programadas, retos mensuales.
 - **Hecho después del MVP — Planear una ruta:** a un destino, ida y vuelta o circuito por distancia, con tres niveles de curvas y opción de evitar destapado, peajes y autopistas. Dice cuánto destapado queda y cuánto no se sabe. Necesita cuenta e internet y espera un servidor con el motor de rutas.
-- **Fase 4 — Rutas:** navegación básica, rutas de la comunidad.
+- **Hecho después del MVP — Indicaciones giro a giro:** en las rutas planeadas, la próxima maniobra en grande con su distancia y voz en español o inglés (se puede silenciar), en vertical y horizontal. Al desviarse busca otra forma de volver a la ruta; sin internet lo dice y guía de regreso a la guardada.
+- **Fase 4 — Rutas:** rutas de la comunidad.
 
 ## Sostenibilidad
 

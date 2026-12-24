@@ -5,7 +5,7 @@ import {
   RoutingLimitReached,
   RoutingUnavailable,
 } from '@rodada/contracts'
-import { shapeRoute } from '@rodada/core'
+import { routeLine, thinBetween } from '@rodada/core'
 import { Context, Effect, Layer } from 'effect'
 import { env } from '../../config/env.ts'
 import { type EngineDown, RoutingEngine } from './engine.ts'
@@ -74,22 +74,32 @@ const unavailable = (error: EngineDown) =>
     Effect.andThen(Effect.fail(new RoutingUnavailable()))
   )
 
-const toPlannedRoute = (route: PlanCandidate): PlannedRoute => ({
-  points: (shapeRoute(route.points)?.points ?? route.points).map(
-    (point) =>
-      [
-        Number(point.lat.toFixed(6)),
-        Number(point.lon.toFixed(6)),
-        point.alt === null ? null : Math.round(point.alt),
-      ] as const
-  ),
-  distanceM: Math.round(route.distanceM),
-  durationS: Math.round(route.durationS),
-  curves: route.curves,
-  surface: {
-    unpavedM: Math.round(route.unpavedM),
-    unknownM: Math.round(route.unknownSurfaceM),
-  },
-  tollM: Math.round(route.tollM),
-  highwayM: Math.round(route.highwayM),
-})
+const toPlannedRoute = (route: PlanCandidate): PlannedRoute => {
+  const line = thinBetween(
+    route.points,
+    route.steps.map((step) => step.point)
+  )
+  return {
+    points: line.points.map(
+      (point) =>
+        [
+          Number(point.lat.toFixed(6)),
+          Number(point.lon.toFixed(6)),
+          point.alt === null ? null : Math.round(point.alt),
+        ] as const
+    ),
+    distanceM: Math.round(routeLine(line.points, false).lengthM),
+    durationS: Math.round(route.durationS),
+    curves: route.curves,
+    surface: {
+      unpavedM: Math.round(route.unpavedM),
+      unknownM: Math.round(route.unknownSurfaceM),
+    },
+    tollM: Math.round(route.tollM),
+    highwayM: Math.round(route.highwayM),
+    steps: route.steps.map((step, index) => ({
+      ...step,
+      point: line.marks[index] ?? 0,
+    })),
+  }
+}

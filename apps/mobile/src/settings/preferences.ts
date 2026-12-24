@@ -43,6 +43,7 @@ export const usePreferences = create(() => ({
   units: readChoice('units', UNIT_SYSTEMS, 'metric'),
   onboarded: readChoice('onboarded', SWITCH, 'off') === 'on',
   reminders: readReminders(),
+  voice: readChoice('voice', SWITCH, 'on') === 'on',
   hideEnds: readChoice('hide-ends', SWITCH, 'on') === 'on',
 }))
 
@@ -54,6 +55,11 @@ export const setUnits = async (units: UnitSystem) => {
 export const setHideEnds = async (hideEnds: boolean) => {
   usePreferences.setState({ hideEnds })
   await preferenceFile('hide-ends').write(hideEnds ? 'on' : 'off')
+}
+
+export const setVoice = async (voice: boolean) => {
+  usePreferences.setState({ voice })
+  await preferenceFile('voice').write(voice ? 'on' : 'off')
 }
 
 export const completeOnboarding = async () => {

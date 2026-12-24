@@ -123,7 +123,17 @@ describe('a planned route', () => {
     surface: { unpavedM: 100, unknownM: 0 },
     tollM: 0,
     highwayM: 0,
-  }
+    steps: [
+      {
+        kind: 'left',
+        point: 10,
+        street: 'Calle 30',
+        toward: null,
+        exit: null,
+      },
+      { kind: 'arrive', point: 29, street: null, toward: null, exit: null },
+    ],
+  } as const
 
   test('is saved with its points and what the rider asked for', () => {
     const route = toNewRoute(planned, EMPTY_DRAFT, 'A Jardín')
@@ -137,6 +147,30 @@ describe('a planned route', () => {
       bends: 4,
       curves: 'curvy',
     })
+  })
+
+  test('keeps each turn measured along the route', () => {
+    const route = toNewRoute(planned, EMPTY_DRAFT, 'A Jardín')
+    if (route === null) throw new Error('no route')
+    const restored = shapeFromData(JSON.parse(JSON.stringify(routeData(route))))
+    expect(restored.steps).toMatchObject([
+      { kind: 'left', street: 'Calle 30' },
+      { kind: 'arrive' },
+    ])
+    expect(restored.steps?.[0]?.alongM).toBeCloseTo(1112, 0)
+    expect(restored.steps?.[1]?.alongM).toBeCloseTo(route.distanceM, 0)
+  })
+
+  test('survives a turn that this version does not know', () => {
+    const data = {
+      points: [],
+      elevation: [],
+      loose: false,
+      steps: [
+        { kind: 'teleport', alongM: 5, street: null, toward: null, exit: null },
+      ],
+    }
+    expect(shapeFromData(data).steps?.[0]?.kind).toBe('unknown')
   })
 
   test('is nothing when it goes nowhere', () => {

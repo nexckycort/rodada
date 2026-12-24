@@ -47,6 +47,20 @@ export const startFollowing = (routeId: string) =>
     useFollow.setState({ session: followSession(route, since) })
   })
 
+export const reroute = (
+  from: FollowSession,
+  change: (session: FollowSession) => FollowSession | null
+) =>
+  queue(async () => {
+    const { session } = useFollow.getState()
+    if (session?.line !== from.line || session.progress.phase !== 'offRoute')
+      return false
+    const next = change(session)
+    if (next === null) return false
+    useFollow.setState({ session: next })
+    return true
+  })
+
 export const stopFollowing = () => queue(clear)
 
 const quietly = (task: () => Promise<void>) => {

@@ -10,6 +10,7 @@ import {
   RoutingEngine,
 } from './engine.ts'
 import { customModel, UNPAVED } from './graphhopper-model.ts'
+import { Instruction, toSteps } from './graphhopper-steps.ts'
 import { RoutingHttp } from './routing-http.ts'
 
 const PROFILE = 'rodada'
@@ -30,12 +31,7 @@ const Path = Schema.Struct({
   time: Schema.Finite,
   points: Schema.Struct({ coordinates: Schema.Array(Position) }),
   snapped_waypoints: Schema.Struct({ coordinates: Schema.Array(Position) }),
-  instructions: Schema.Array(
-    Schema.Struct({
-      sign: Schema.Int,
-      interval: Schema.Tuple([Schema.Int, Schema.Int]),
-    })
-  ),
+  instructions: Schema.Array(Instruction),
   details: Schema.Struct({
     surface: Detail,
     toll: Detail,
@@ -150,7 +146,14 @@ export const GraphHopperEngine = Layer.effect(
           algorithm: 'round_trip',
           'round_trip.distance': Math.round(request.distanceM),
           'round_trip.seed': request.seed,
-        }),
+        }).pipe(
+          Effect.map((routes) =>
+            routes.map((route) => ({
+              ...route,
+              steps: route.steps.filter((step) => step.kind !== 'via'),
+            }))
+          )
+        ),
     })
   })
 )
@@ -199,6 +202,7 @@ const toEngineRoute = (path: Path): EngineRoute => {
     turnsM: path.instructions.map(
       (instruction) => alongM[instruction.interval[0]] ?? 0
     ),
+    steps: toSteps(path.instructions),
     unpavedM: lengthOf(
       path.details.surface,
       (value) => value !== null && UNPAVED.includes(value)

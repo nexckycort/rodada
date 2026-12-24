@@ -6,6 +6,7 @@ import { esCommon } from './es-common.ts'
 import { esCrash } from './es-crash.ts'
 import { esGarage } from './es-garage.ts'
 import { esGroups } from './es-groups.ts'
+import { esGuidance } from './es-guidance.ts'
 import { esHome } from './es-home.ts'
 import { esLean } from './es-lean.ts'
 import { esLive } from './es-live.ts'
@@ -33,6 +34,7 @@ export const es = {
   replay: esReplay,
   routes: esRoutes,
   plan: esPlan,
+  guidance: esGuidance,
   stops: esStops,
   backup: esBackup,
   offlineMaps: esOfflineMaps,
