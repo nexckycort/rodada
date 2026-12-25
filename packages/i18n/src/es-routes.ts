@@ -22,6 +22,10 @@ export const esRoutes = {
   followError: 'No se pudo abrir la ruta. Intenta de nuevo.',
   followHint:
     'Funciona sin señal y con la pantalla apagada. Los avisos usan las notificaciones y la vibración de tu celular.',
+  otherApp: 'Abrir en Google Maps o Waze',
+  otherAppTitle: '¿Con qué app quieres ir?',
+  otherAppBody:
+    'Google Maps pasa por varios puntos de tu ruta; Waze solo te lleva al final. Si estás grabando, la rodada sigue.',
   pick: 'Seguir una ruta',
   stop: 'Dejar de seguir la ruta',
   rename: 'Renombrar',

@@ -24,6 +24,10 @@ export const enRoutes: typeof esRoutes = {
   followError: "Couldn't open the route. Try again.",
   followHint:
     "Works without signal and with the screen off. Alerts use your phone's notifications and vibration.",
+  otherApp: 'Open in Google Maps or Waze',
+  otherAppTitle: 'Which app do you want to use?',
+  otherAppBody:
+    'Google Maps goes through several points of your route; Waze only takes you to the end. If you are recording, the ride keeps going.',
   pick: 'Follow a route',
   stop: 'Stop following the route',
   rename: 'Rename',

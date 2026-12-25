@@ -8,6 +8,8 @@
 - Avisos: notificación en un canal propio con sonido, más vibración directa (en Android, aunque la persona haya negado las notificaciones). En pausa manual no avisa.
 - Las rutas van en la copia de seguridad en archivo. No se sincronizan con el servidor.
 
+Desde una ruta guardada también se puede ir con otra app sin detener la grabación (`src/routes/other-apps.ts`). A Google Maps le pasamos hasta 9 puntos repartidos por la ruta, así que entre ellos puede tomar otra vía. Waze no acepta puntos intermedios: solo lleva al final.
+
 ## Planear una ruta
 
 - La pantalla `plan` (`apps/mobile/src/plan`) arma el pedido: destino y puntos en el mapa o por nombre, ida, ida y vuelta o circuito, nivel de curvas y qué evitar. Necesita servidor (`hasBackend`), cuenta e internet; el resultado se guarda como ruta local (`source: 'plan'`) y desde ahí se sigue sin señal.
