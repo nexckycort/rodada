@@ -19,7 +19,11 @@ import { useFormat } from '../settings/use-format'
 import { createStyles } from '../theme/use-theme'
 import { PlanNotes, PlanTiles } from './plan-facts'
 import { useFollowRoute, useRoute } from './queries'
-import { DeleteRouteButton, RouteActions } from './route-actions'
+import {
+  DeleteRouteButton,
+  OtherAppButton,
+  RouteActions,
+} from './route-actions'
 import type { SavedRoute } from './route-row'
 
 export function RouteScreen() {
@@ -49,6 +53,7 @@ function RouteDetail({ route }: { route: SavedRoute }) {
       ) : null}
       <RouteStats route={route} />
       <FollowButton routeId={route.id} />
+      <OtherAppButton points={route.points} />
       {route.steps?.length ? (
         <Text style={styles.hint}>{strings.guidance.hint}</Text>
       ) : null}

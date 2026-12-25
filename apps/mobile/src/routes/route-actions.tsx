@@ -1,10 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
-import { Alert, View } from 'react-native'
+import { Alert, Linking, View } from 'react-native'
 import { Button, ButtonIcon, ButtonText } from '../components/ui/button'
 import { space } from '../components/ui/tokens'
 import { strings } from '../i18n/strings'
 import { createStyles } from '../theme/use-theme'
+import { googleMapsUrl, wazeUrl } from './other-apps'
 import { useDeleteRoute } from './queries'
 import type { SavedRoute } from './route-row'
 import { shareRoute } from './share-route'
@@ -52,6 +53,32 @@ export function RouteActions({ route }: { route: SavedRoute }) {
     </View>
   )
 }
+
+export function OtherAppButton({ points }: { points: SavedRoute['points'] }) {
+  const onChoose = () =>
+    Alert.alert(strings.routes.otherAppTitle, strings.routes.otherAppBody, [
+      { text: strings.common.cancel, style: 'cancel' },
+      { text: 'Waze', onPress: () => openMaps(wazeUrl(points)) },
+      { text: 'Google Maps', onPress: () => openMaps(googleMapsUrl(points)) },
+    ])
+  return (
+    <Button variant='outline' onPress={onChoose}>
+      <ButtonIcon
+        name={{
+          ios: 'arrow.triangle.turn.up.right.diamond',
+          android: 'directions',
+          web: 'directions',
+        }}
+      />
+      <ButtonText>{strings.routes.otherApp}</ButtonText>
+    </Button>
+  )
+}
+
+const openMaps = (url: string) =>
+  void Linking.openURL(url).catch(() =>
+    Alert.alert(strings.rides.record.navigateError)
+  )
 
 export function DeleteRouteButton({ routeId }: { routeId: string }) {
   const { back } = useRouter()
