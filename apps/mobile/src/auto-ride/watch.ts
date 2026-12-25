@@ -37,10 +37,10 @@ type Fence = {
 export const isTripWatchAvailable = () => true
 
 export const startTripWatch = async (_mode: StartMode) => {
-  await Promise.all([
+  void Promise.all([
     offerDismissal(ASK, strings.autoRide.notices.askDismiss),
     offerDismissal(STARTED, strings.autoRide.notices.startedDismiss),
-  ])
+  ]).catch(() => undefined)
   await watchFrom(await Location.getCurrentPositionAsync(), PARKED_RADIUS_M)
 }
 

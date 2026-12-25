@@ -79,7 +79,7 @@ const endStillRide = async (rideId: string, stillSince: number) => {
     to: stillSince + CROP_TAIL_MS,
   }).catch(() => undefined)
   await queryClient.invalidateQueries({ queryKey: rideKeys.all })
-  await announce(rideId)
+  void announce(rideId).catch(() => undefined)
 }
 
 const announce = async (rideId: string) => {
