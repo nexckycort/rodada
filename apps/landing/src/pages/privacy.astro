@@ -6,7 +6,7 @@ import { CONTACT_EMAIL } from '../site'
 <Legal
   title="Privacy policy"
   description="What data Rodada uses: your rides, photos and motorcycle details stay on your phone, with no accounts, ads or tracking."
-  updated="Last updated: December 23, 2026"
+  updated="Last updated: December 25, 2026"
   lang="en"
 >
   <p>Rodada is a free app by evuo for recording motorcycle rides. <strong>Your rides, photos and motorcycle details are stored on your phone.</strong> There are no accounts, we run no servers that receive that data, and we show no ads. A few features connect to the internet; they are explained below.</p>
@@ -15,19 +15,29 @@ import { CONTACT_EMAIL } from '../site'
   <ul>
     <li><strong>Rides:</strong> the GPS points of the route with their time, altitude and speed, plus pauses, stops and statistics.</li>
     <li><strong>Stops:</strong> the place name, notes, expenses and photos you add.</li>
-    <li><strong>Your motorcycle:</strong> the details you enter, such as make, model, mileage, fuel use and maintenance.</li>
+    <li><strong>Your motorcycle:</strong> the details you enter, such as make, model, mileage, fuel use, maintenance, expenses and document dates.</li>
+    <li><strong>Routes:</strong> the ones you import from a GPX file or save from a ride.</li>
+    <li><strong>Emergency contacts:</strong> the name, phone number and email of the people you add by hand. We do not read your address book.</li>
     <li><strong>Preferences:</strong> language, theme, units and reminders.</li>
   </ul>
   <p>evuo does not receive and cannot see any of this.</p>
 
   <h2>Location</h2>
-  <p>Rodada uses your precise location to draw the route, work out distance and speed, and detect stops. If you allow it, <strong>it keeps using your location in the background, with the screen off or the app closed, while a ride is being recorded</strong>. On Android you see a pinned notification the whole time. When you finish the ride, it stops recording your location.</p>
+  <p>Rodada uses your precise location to draw the route, work out distance and speed, and detect stops. If you allow it, <strong>it keeps using your location in the background, with the screen off or the app closed, while a ride is being recorded</strong>. On Android you see a pinned notification the whole time. When you finish the ride, it stops recording your route.</p>
+  <p><strong>Automatic start (optional, off when you install).</strong> If you turn it on, Rodada also works in the background <strong>before a ride starts</strong>, to notice that you left in a vehicle and either tell you or start recording, whichever you choose. On iPhone it uses your location to know that you moved away from where you were. On Android it uses the physical activity permission, which only tells us you are in a vehicle; we do not read steps or exercise. You can turn it off in Rodada at any time.</p>
+  <p>All of this is processed and stays on your phone.</p>
   <p>We do not use your location for advertising or to track you across apps.</p>
+
+  <h2>Crashes and emergencies</h2>
+  <ul>
+    <li><strong>Crash detection (optional, in beta, off when you install):</strong> if you turn it on, Rodada reads the motion sensor while you record to look for a hard impact. It is analyzed on your phone. Only if you also allow it, it stores what the sensor measured in each impact, your speed and the phone model, without places. You can delete it, and it only leaves the phone if you share it.</li>
+    <li><strong>SOS:</strong> prepares a text message for your contacts with a map link to your location. Rodada does not send it on its own: you send it from your messages app.</li>
+  </ul>
 
   <h2>Other permissions</h2>
   <ul>
-    <li><strong>Camera and photos:</strong> only when you add a photo to a stop. Rodada keeps a copy of the photo you take or choose.</li>
-    <li><strong>Notifications:</strong> to show that a ride is being recorded.</li>
+    <li><strong>Camera and photos:</strong> when you add a photo to a stop, which Rodada keeps a copy of, or when you save the image or video of a ride to your photos.</li>
+    <li><strong>Notifications:</strong> to show that a ride is being recorded, remind you of what your motorcycle needs and of what happens on the route, and sound the crash alarm.</li>
     <li><strong>Battery (Android):</strong> to ask the system not to close the app while you record.</li>
   </ul>
   <p>You can remove any permission in your phone's settings. Without location, Rodada cannot record.</p>
@@ -35,18 +45,19 @@ import { CONTACT_EMAIL } from '../site'
   <h2>What connects to the internet</h2>
   <p>Recording works offline. When there is a connection, Rodada uses it for this:</p>
   <ul>
-    <li><strong>Maps:</strong> showing the map downloads the area you are viewing, from <a href="https://openfreemap.org/privacy/">OpenFreeMap</a> on Android and <a href="https://www.apple.com/legal/privacy/">Apple Maps</a> on iPhone. That service can tell which area you request. We do not send it your route.</li>
-    <li><strong>Place names:</strong> when you open a stop, the app sends its coordinates to the system's location service, run by <a href="https://policies.google.com/privacy">Google</a> on Android or <a href="https://www.apple.com/legal/privacy/">Apple</a> on iPhone, to suggest a name.</li>
+    <li><strong>Maps:</strong> showing the map downloads the area you are viewing, from <a href="https://openfreemap.org/privacy/">OpenFreeMap</a> on Android and <a href="https://www.apple.com/legal/privacy/">Apple Maps</a> on iPhone. The ride replay, its video and offline maps use OpenFreeMap. That service can tell which area you request. We do not send it your route.</li>
+    <li><strong>Place names:</strong> when you open a stop or download an offline map, the app sends those coordinates to the system's location service, run by <a href="https://policies.google.com/privacy">Google</a> on Android or <a href="https://www.apple.com/legal/privacy/">Apple</a> on iPhone, to suggest a name.</li>
+    <li><strong>Other apps and pages:</strong> if you open a route in Google Maps or Waze, we pass them its destination, and Google Maps also gets some points along the way. The links to RUNT and SIMIT open their pages; we do not send them your data.</li>
     <li><strong>Updates:</strong> when it opens, the app asks <a href="https://expo.dev/privacy">Expo</a>'s service for fixes. It sends the platform, the app version and a random installation identifier.</li>
   </ul>
   <p>As with any connection, those services receive your IP address and handle data under their own policies. Google Play and the App Store may also collect technical data, such as crash reports, depending on your phone's settings.</p>
 
   <h2>When you share</h2>
-  <p>A ride summary or its GPX file only leaves Rodada if you share it. Keep in mind that the GPX file and the map show where your ride started and ended. Whoever receives it decides what to do with that copy.</p>
+  <p>A ride summary or its GPX file only leaves Rodada if you share it. The same goes for the video, the motorcycle history, the backup and your location. The backup is a file with all your rides and motorcycle details: keep it somewhere safe. Keep in mind that the GPX file and the map show where your ride started and ended. Whoever receives it decides what to do with that copy.</p>
 
   <h2>What we don't do</h2>
   <ul>
-    <li>We don't ask for an account, email or phone number.</li>
+    <li>We don't ask for an account or your contact details.</li>
     <li>We don't use analytics, advertising or tracking.</li>
     <li>We don't sell your data.</li>
   </ul>

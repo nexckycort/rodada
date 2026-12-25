@@ -409,16 +409,9 @@ jobs:
           IOS_DIST_P12: ${{ secrets.IOS_DIST_P12 }}
           IOS_DIST_P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
           IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          IOS_WIDGET_PROVISIONING_PROFILE: ${{ secrets.IOS_WIDGET_PROVISIONING_PROFILE }}
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
-        run: |
-          base64 --decode <<< "$IOS_DIST_P12" > "$RUNNER_TEMP/dist.p12"
-          base64 --decode <<< "$IOS_PROVISIONING_PROFILE" > "$RUNNER_TEMP/rodada.mobileprovision"
-          mkdir -p ~/.appstoreconnect/private_keys
-          printf '%s\n' "$ASC_API_KEY_P8" > ~/.appstoreconnect/private_keys/"AuthKey_$ASC_KEY_ID.p8"
-          jq -n --arg dir "$RUNNER_TEMP" '{ ios: {
-            provisioningProfilePath: "\($dir)/rodada.mobileprovision",
-            distributionCertificate: { path: "\($dir)/dist.p12", password: env.IOS_DIST_P12_PASSWORD }
-          } }' > credentials.json
+        run: ../../scripts/release/write-ios-credentials.sh
 
       - id: ipa
         name: Build the IPA

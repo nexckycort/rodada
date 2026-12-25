@@ -4,7 +4,7 @@ import { themes } from '../../packages/theme/src/index.ts'
 const EAS_PROJECT_ID = 'fd7058b0-e568-471a-80cb-fdd927167e6e'
 
 const LOCATION_PERMISSION =
-  'Rodada usa tu ubicación para grabar el recorrido de tu rodada, también con la pantalla apagada.'
+  'Rodada usa tu ubicación para grabar el recorrido de tu rodada, también con la pantalla apagada. Si activas el inicio automático, también la usa para notar que saliste.'
 
 const ANDROID_AUTO = process.env.RODADA_ANDROID_AUTO === '1'
 
@@ -22,7 +22,7 @@ const config: ExpoConfig = {
   name: 'Rodada',
   slug: 'rodada',
   owner: 'nexckycort',
-  version: '1.0.0',
+  version: '1.1.0',
   orientation: 'default',
   scheme: 'rodada',
   userInterfaceStyle: 'automatic',
@@ -34,7 +34,7 @@ const config: ExpoConfig = {
     supportsTablet: false,
     config: { usesNonExemptEncryption: false },
     infoPlist: {
-      UIBackgroundModes: ['location', 'audio'],
+      UIBackgroundModes: ['location'],
       NSPhotoLibraryAddUsageDescription:
         'Rodada guarda en tus fotos el video o la imagen de tu rodada cuando tú lo pides.',
     },

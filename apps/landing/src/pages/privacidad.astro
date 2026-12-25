@@ -6,7 +6,7 @@ import { CONTACT_EMAIL } from '../site'
 <Legal
   title="Política de privacidad"
   description="Qué datos usa Rodada: tus rodadas, fotos y datos de la moto se quedan en tu celular, sin cuentas, anuncios ni rastreo."
-  updated="Última actualización: 23 de diciembre de 2026"
+  updated="Última actualización: 25 de diciembre de 2026"
 >
   <p>Rodada es una app gratuita de evuo para grabar rodadas en moto. <strong>Tus rodadas, tus fotos y los datos de tu moto se guardan en tu celular.</strong> No hay cuentas, no tenemos servidores que reciban esos datos y no mostramos anuncios. Unas pocas funciones se conectan a internet; las explicamos abajo.</p>
 
@@ -14,19 +14,29 @@ import { CONTACT_EMAIL } from '../site'
   <ul>
     <li><strong>Rodadas:</strong> los puntos GPS del recorrido con su hora, altitud y velocidad, las pausas, las paradas y las estadísticas.</li>
     <li><strong>Paradas:</strong> el nombre del lugar, las notas, los gastos y las fotos que agregues.</li>
-    <li><strong>Tu moto:</strong> los datos que escribas, como marca, modelo, kilometraje, consumo y mantenimientos.</li>
+    <li><strong>Tu moto:</strong> los datos que escribas, como marca, modelo, kilometraje, consumo, mantenimientos, gastos y fechas de documentos.</li>
+    <li><strong>Rutas:</strong> las que importas de un archivo GPX o guardas desde una rodada.</li>
+    <li><strong>Contactos de emergencia:</strong> el nombre, el celular y el correo de las personas que agregues a mano. No leemos tu libreta de contactos.</li>
     <li><strong>Preferencias:</strong> idioma, tema, unidades y recordatorios.</li>
   </ul>
   <p>evuo no recibe ni puede ver nada de esto.</p>
 
   <h2>Ubicación</h2>
-  <p>Rodada usa tu ubicación precisa para dibujar el recorrido, calcular distancia y velocidad y detectar paradas. Si le das permiso, <strong>sigue usándola en segundo plano, con la pantalla apagada o la app cerrada, mientras haya una rodada en grabación</strong>. En Android verás una notificación fija todo ese tiempo. Cuando terminas la rodada, deja de registrar tu ubicación.</p>
+  <p>Rodada usa tu ubicación precisa para dibujar el recorrido, calcular distancia y velocidad y detectar paradas. Si le das permiso, <strong>sigue usándola en segundo plano, con la pantalla apagada o la app cerrada, mientras haya una rodada en grabación</strong>. En Android verás una notificación fija todo ese tiempo. Cuando terminas la rodada, deja de registrar tu recorrido.</p>
+  <p><strong>Inicio automático (opcional, apagado al instalar).</strong> Si lo activas, Rodada también funciona en segundo plano <strong>antes de que empiece una rodada</strong>, para notar que saliste en un vehículo y avisarte o empezar a grabar, según lo que elijas. En iPhone usa tu ubicación para saber que te alejaste de donde estabas. En Android usa el permiso de actividad física, que solo nos dice que vas en un vehículo; no leemos pasos ni ejercicio. Puedes apagarlo cuando quieras en Rodada.</p>
+  <p>Todo esto se procesa y se queda en tu celular.</p>
   <p>No usamos tu ubicación para publicidad ni para seguirte entre apps.</p>
+
+  <h2>Caídas y emergencias</h2>
+  <ul>
+    <li><strong>Detección de caídas (opcional, en pruebas, apagada al instalar):</strong> si la activas, Rodada lee el sensor de movimiento mientras grabas para buscar un golpe fuerte. Se analiza en tu celular. Solo si también lo permites, guarda lo que midió el sensor en cada golpe, tu velocidad y el modelo del celular, sin lugares. Puedes borrarlo, y solo sale del celular si tú lo compartes.</li>
+    <li><strong>SOS:</strong> prepara un mensaje de texto para tus contactos con un enlace de mapa a tu ubicación. Rodada no lo envía sola: lo envías tú desde la app de mensajes.</li>
+  </ul>
 
   <h2>Otros permisos</h2>
   <ul>
-    <li><strong>Cámara y fotos:</strong> solo cuando agregas una foto a una parada. Rodada guarda una copia de la foto que tomas o eliges.</li>
-    <li><strong>Notificaciones:</strong> para mostrar que hay una rodada en grabación.</li>
+    <li><strong>Cámara y fotos:</strong> cuando agregas una foto a una parada, de la que Rodada guarda una copia, o cuando guardas en tus fotos la imagen o el video de una rodada.</li>
+    <li><strong>Notificaciones:</strong> para mostrar que hay una rodada en grabación, avisarte de los pendientes de tu moto y de lo que pasa en la ruta, y hacer sonar la alarma de caídas.</li>
     <li><strong>Batería (Android):</strong> para pedirle al sistema que no cierre la app mientras grabas.</li>
   </ul>
   <p>Puedes quitar cualquier permiso en los ajustes de tu celular. Sin ubicación, Rodada no puede grabar.</p>
@@ -34,18 +44,19 @@ import { CONTACT_EMAIL } from '../site'
   <h2>Lo que se conecta a internet</h2>
   <p>Grabar funciona sin conexión. Cuando hay internet, Rodada se conecta para esto:</p>
   <ul>
-    <li><strong>Mapas:</strong> para mostrar el mapa se descarga la zona que estás viendo. En Android viene de <a href="https://openfreemap.org/privacy/">OpenFreeMap</a> y en iPhone de <a href="https://www.apple.com/legal/privacy/">Apple Maps</a>. Ese servicio puede saber qué zona pides. No le enviamos tu recorrido.</li>
-    <li><strong>Nombre del lugar:</strong> al abrir una parada, la app envía sus coordenadas al servicio de ubicación del sistema, de <a href="https://policies.google.com/privacy">Google</a> en Android o de <a href="https://www.apple.com/legal/privacy/">Apple</a> en iPhone, para sugerirte un nombre.</li>
+    <li><strong>Mapas:</strong> para mostrar el mapa se descarga la zona que estás viendo. En Android viene de <a href="https://openfreemap.org/privacy/">OpenFreeMap</a> y en iPhone de <a href="https://www.apple.com/legal/privacy/">Apple Maps</a>. «Ver recorrido», su video y los mapas sin conexión usan OpenFreeMap. Ese servicio puede saber qué zona pides. No le enviamos tu recorrido.</li>
+    <li><strong>Nombre del lugar:</strong> al abrir una parada o descargar un mapa sin conexión, la app envía esas coordenadas al servicio de ubicación del sistema, de <a href="https://policies.google.com/privacy">Google</a> en Android o de <a href="https://www.apple.com/legal/privacy/">Apple</a> en iPhone, para sugerirte un nombre.</li>
+    <li><strong>Otras apps y páginas:</strong> si abres una ruta en Google Maps o Waze, les pasamos su destino, y a Google Maps también algunos puntos del camino. Los enlaces al RUNT y al SIMIT abren sus páginas; no les enviamos tus datos.</li>
     <li><strong>Actualizaciones:</strong> al abrirse, la app consulta el servicio de <a href="https://expo.dev/privacy">Expo</a> para descargar correcciones. Envía la plataforma, la versión de la app y un identificador aleatorio de instalación.</li>
   </ul>
   <p>Como en cualquier conexión, esos servicios reciben tu dirección IP y tratan los datos según sus propias políticas. Google Play y el App Store también pueden recoger datos técnicos, como informes de fallos, según los ajustes de tu celular.</p>
 
   <h2>Cuando compartes</h2>
-  <p>El resumen de una rodada o su archivo GPX solo sale de Rodada si tú lo compartes. Ten en cuenta que el GPX y el mapa muestran dónde empezó y terminó tu recorrido. La app o persona que lo reciba decide qué hace con esa copia.</p>
+  <p>El resumen de una rodada o su archivo GPX solo sale de Rodada si tú lo compartes. Lo mismo pasa con el video, el historial de la moto, la copia de seguridad y tu ubicación. La copia de seguridad es un archivo con todas tus rodadas y los datos de tu moto: guárdala en un lugar seguro. Ten en cuenta que el GPX y el mapa muestran dónde empezó y terminó tu recorrido. La app o persona que lo reciba decide qué hace con esa copia.</p>
 
   <h2>Lo que no hacemos</h2>
   <ul>
-    <li>No pedimos cuenta, correo ni número de teléfono.</li>
+    <li>No pedimos cuenta ni tus datos de contacto.</li>
     <li>No usamos analítica, publicidad ni rastreo.</li>
     <li>No vendemos tus datos.</li>
   </ul>

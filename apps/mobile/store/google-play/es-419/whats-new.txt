@@ -1,1 +1,8 @@
-Primera versión de Rodada: graba tus rodadas con mapa, velocidad y paradas, aunque no tengas señal. Lleva el mantenimiento y los gastos de tu moto.
+Recordatorios de aceite, llantas, SOAT y tecnomecánica
+Gasolina, gastos y varias motos
+Pico y placa para motos
+Sigue una ruta o ábrela en Google Maps o Waze
+Revive la rodada y haz un video
+Inicio y final automáticos
+SOS y detección de caídas en pruebas
+Copia de seguridad en un archivo

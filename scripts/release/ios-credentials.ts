@@ -5,6 +5,7 @@ import path from 'node:path'
 import { $ } from 'bun'
 
 const BUNDLE_ID = 'cc.evuo.rodada'
+const WIDGET_BUNDLE_ID = 'cc.evuo.rodada.widgets'
 const REPO = 'nexckycort/rodada'
 
 const env = (name: string) => {
@@ -38,12 +39,16 @@ const asc = async (route: string, body?: object) => {
 const dir = await mkdtemp(path.join(tmpdir(), 'rodada-ios-'))
 const file = (name: string) => path.join(dir, name)
 
-const [existing] = await asc(`/v1/bundleIds?filter[identifier]=${BUNDLE_ID}`)
-const bundleId =
-  existing ??
-  (await asc('/v1/bundleIds', {
-    data: { type: 'bundleIds', attributes: { identifier: BUNDLE_ID, name: 'Rodada', platform: 'IOS' } },
-  }))
+// The filter also matches longer identifiers, such as the widget's.
+const findBundleId = async (identifier: string) => {
+  const found: { id: string; attributes: { identifier: string; seedId: string } }[] = await asc(`/v1/bundleIds?filter[identifier]=${identifier}`)
+  const bundleId = found.find((candidate) => candidate.attributes.identifier === identifier)
+  if (!bundleId) throw new Error(`Register ${identifier} with its App Group first. See docs/widget-ios.md`)
+  return bundleId
+}
+
+const bundleId = await findBundleId(BUNDLE_ID)
+const widgetBundleId = await findBundleId(WIDGET_BUNDLE_ID)
 
 await $`openssl req -new -newkey rsa:2048 -nodes -keyout ${file('dist.key')} -out ${file('dist.csr')} -subj /CN=Rodada/C=US`.quiet()
 const certificate = await asc('/v1/certificates', {
@@ -54,16 +59,20 @@ const certificate = await asc('/v1/certificates', {
 })
 await Bun.write(file('dist.cer'), Buffer.from(certificate.attributes.certificateContent, 'base64'))
 
-const profile = await asc('/v1/profiles', {
-  data: {
-    type: 'profiles',
-    attributes: { name: `Rodada App Store ${new Date().toISOString().slice(0, 10)}`, profileType: 'IOS_APP_STORE' },
-    relationships: {
-      bundleId: { data: { type: 'bundleIds', id: bundleId.id } },
-      certificates: { data: [{ type: 'certificates', id: certificate.id }] },
+const createProfile = (name: string, id: string) =>
+  asc('/v1/profiles', {
+    data: {
+      type: 'profiles',
+      attributes: { name: `${name} App Store ${new Date().toISOString().slice(0, 10)}`, profileType: 'IOS_APP_STORE' },
+      relationships: {
+        bundleId: { data: { type: 'bundleIds', id } },
+        certificates: { data: [{ type: 'certificates', id: certificate.id }] },
+      },
     },
-  },
-})
+  })
+
+const profile = await createProfile('Rodada', bundleId.id)
+const widgetProfile = await createProfile('Rodada Widgets', widgetBundleId.id)
 
 const password = crypto.randomUUID()
 await $`openssl x509 -inform der -in ${file('dist.cer')} -out ${file('dist.pem')}`.quiet()
@@ -76,10 +85,11 @@ const secrets = {
   IOS_DIST_P12: Buffer.from(await Bun.file(file('dist.p12')).arrayBuffer()).toString('base64'),
   IOS_DIST_P12_PASSWORD: password,
   IOS_PROVISIONING_PROFILE: profile.attributes.profileContent,
+  IOS_WIDGET_PROVISIONING_PROFILE: widgetProfile.attributes.profileContent,
 }
 for (const [name, value] of Object.entries(secrets)) {
   await $`gh secret set ${name} -R ${REPO} < ${new Response(value)}`
 }
 await $`rm -rf ${dir}`
 
-console.log(`Team ${bundleId.attributes.seedId}: certificate ${certificate.id} and profile ${profile.id}, valid until ${certificate.attributes.expirationDate}`)
+console.log(`Team ${bundleId.attributes.seedId}: certificate ${certificate.id} and profiles ${profile.id} and ${widgetProfile.id}, valid until ${certificate.attributes.expirationDate}`)
