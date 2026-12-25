@@ -157,7 +157,6 @@ const carConfig = () => ({
     finish: strings.rides.record.finish,
     routes: strings.routes.title,
     routesTitle: strings.routes.pick,
-    stopFollowing: strings.car.stopFollowing,
     noRoutes: strings.car.noRoutes,
     finishTitle: strings.car.finishTitle,
     finishBody: strings.car.finishBody,

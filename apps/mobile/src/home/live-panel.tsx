@@ -25,7 +25,10 @@ function Metric({ metric }: { metric: (typeof METRICS)[number] }) {
   const format = useFormat()
   const value = useRecorder((state) => {
     if (metric === 'distance') return format.distance(state.live.distanceM)
-    if (metric === 'speed') return format.speed(state.live.currentKmh)
+    if (metric === 'speed')
+      return state.gpsLost
+        ? strings.replay.noSpeed
+        : format.speed(state.live.currentKmh)
     return format.speed(state.live.avgMovingKmh)
   })
   const label = strings.rides.record[metric]

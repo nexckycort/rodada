@@ -114,13 +114,18 @@ describe('carSnapshot', () => {
     expect(idle.position).toBeNull()
   })
 
+  test('shows no speed while the signal is lost', () => {
+    const lost = snapshot({ recorder: { ...recorder, gpsLost: true } })
+    expect(lost.stats[0]?.value).toBe('—')
+  })
+
   test('only a manual pause counts as paused', () => {
     expect(
       snapshot({ recorder: { ...recorder, phase: 'autoPaused' } }).view.status
     ).toBe('recording')
-    expect(
-      snapshot({ recorder: { ...recorder, phase: 'paused' } }).view.status
-    ).toBe('paused')
+    const paused = snapshot({ recorder: { ...recorder, phase: 'paused' } })
+    expect(paused.view.status).toBe('paused')
+    expect(paused.stats[0]).toEqual({ label: 'Rodada', value: 'En pausa' })
   })
 
   test('tells the next turn, the one after and the arrival', () => {

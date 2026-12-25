@@ -217,6 +217,8 @@ const lines = (
     })),
 })
 
+const COLOMBIA: CameraStop = { center: [-74.1, 4.6], zoom: 4.5 }
+
 const cameraStop = (
   livePosition: LatLon | null,
   followUser: boolean,
@@ -235,7 +237,7 @@ const cameraStop = (
       padding: { top: 48, right: 48, bottom: 48, left: 48 },
       duration: 0,
     }
-  return { zoom: 2 }
+  return COLOMBIA
 }
 
 const useStyles = createStyles((colors) => ({

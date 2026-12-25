@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { ScrollView, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { createStyles } from '../../theme/use-theme'
+import { KeyboardScrollView } from './keyboard-scroll-view'
 import { font, space } from './tokens'
 
 export function ScrollScreen({
@@ -14,10 +15,8 @@ export function ScrollScreen({
   const styles = useStyles()
   const insets = useSafeAreaInsets()
   return (
-    <ScrollView
+    <KeyboardScrollView
       style={styles.screen}
-      keyboardShouldPersistTaps='handled'
-      automaticallyAdjustKeyboardInsets
       contentContainerStyle={[
         styles.content,
         {
@@ -27,7 +26,7 @@ export function ScrollScreen({
       ]}
     >
       {children}
-    </ScrollView>
+    </KeyboardScrollView>
   )
 }
 
