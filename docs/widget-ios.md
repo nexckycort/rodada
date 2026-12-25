@@ -56,7 +56,7 @@ Si el widget sale vacío, compilar con `-configuration Debug`: ahí los errores 
 
 ## Pendiente después del traslado de la cuenta de Apple
 
-Hasta completar esto, la compilación firmada de iOS (`build-ios` en `mobile-release.yml`) fallará en la firma: falta el perfil de la extensión. Android y el simulador no lo necesitan.
+Hasta completar esto, la compilación firmada de iOS (`build-ios` en `mobile-release.yml`) fallará al escribir las credenciales: falta el perfil de la extensión. Android y el simulador no lo necesitan.
 
 No registres estos identificadores en la cuenta vieja. Un App Group de la cuenta de origen hay que borrarlo allá antes de poder registrarlo en la de destino ([Apple](https://developer.apple.com/help/app-store-connect/transfer-an-app/overview-of-app-transfer)).
 
@@ -65,27 +65,9 @@ En la cuenta de destino, en Certificates, Identifiers & Profiles:
 1. **Identifiers → App Groups:** crear `group.cc.evuo.rodada`.
 2. **Identifiers → App IDs → `cc.evuo.rodada`:** activar App Groups y elegir ese grupo.
 3. **Identifiers → App IDs:** crear `cc.evuo.rodada.widgets` (explícito), activar App Groups y elegir el mismo grupo. Las actividades en vivo sin push no piden otra capacidad.
-4. **Profiles:** volver a crear el perfil App Store de `cc.evuo.rodada` (el anterior queda inválido al cambiar sus capacidades) y crear otro App Store para `cc.evuo.rodada.widgets`, ambos con el mismo certificado de distribución.
 
 En el repositorio:
 
-5. Guardar el segundo perfil en base64 como el secreto `IOS_WIDGET_PROVISIONING_PROFILE` y actualizar `IOS_PROVISIONING_PROFILE`, `IOS_DIST_P12` e `IOS_DIST_P12_PASSWORD`. `scripts/release/ios-credentials.ts` hoy solo crea el perfil de la app; hay que añadirle el de la extensión. La API de App Store Connect no asigna el grupo al identificador: los pasos 1 a 3 van a mano antes de correrlo.
-6. En «Write the signing credentials» de `mobile-release.yml`, decodificar el segundo perfil en `$RUNNER_TEMP/widgets.mobileprovision` y escribir `credentials.json` [por target](https://docs.expo.dev/app-signing/local-credentials/#multi-target-project):
-
-   ```json
-   {
-     "ios": {
-       "Rodada": {
-         "provisioningProfilePath": "…/rodada.mobileprovision",
-         "distributionCertificate": { "path": "…/dist.p12", "password": "…" }
-       },
-       "ExpoWidgetsTarget": {
-         "provisioningProfilePath": "…/widgets.mobileprovision",
-         "distributionCertificate": { "path": "…/dist.p12", "password": "…" }
-       }
-     }
-   }
-   ```
-
-7. Cambiar `ASC_KEY_ID`, `ASC_ISSUER_ID` y el secreto `ASC_API_KEY_P8` si la cuenta nueva usa otra clave.
-8. Antes de subir el IPA, comprobar que los dos binarios llevan el grupo: `codesign -d --entitlements - Payload/Rodada.app` y `codesign -d --entitlements - Payload/Rodada.app/PlugIns/ExpoWidgetsTarget.appex`.
+4. Correr `scripts/release/ios-credentials.ts` con la clave de la cuenta nueva ([releases.md](releases.md#configuración)). Crea el certificado y los dos perfiles App Store, y guarda los secretos de firma, incluido `IOS_WIDGET_PROVISIONING_PROFILE`. La API de App Store Connect no asigna el grupo al identificador: por eso los pasos 1 a 3 van a mano antes, y el script se detiene si falta un identificador. `write-ios-credentials.sh` arma con ellos el `credentials.json` [por target](https://docs.expo.dev/app-signing/local-credentials/#multi-target-project).
+5. Cambiar `ASC_KEY_ID`, `ASC_ISSUER_ID` y el secreto `ASC_API_KEY_P8` si la cuenta nueva usa otra clave.
+6. Antes de subir el IPA, comprobar que los dos binarios llevan el grupo: `codesign -d --entitlements - Payload/Rodada.app` y `codesign -d --entitlements - Payload/Rodada.app/PlugIns/ExpoWidgetsTarget.appex`.

@@ -13,6 +13,14 @@ Para forzar un build o una OTA: `gh workflow run mobile-release.yml --ref main -
 
 La app publicada no necesita servidor. Mientras el entorno `production` de Expo no defina `EXPO_PUBLIC_API_URL`, `hasBackend` (`apps/mobile/src/lib/backend.ts`) oculta la cuenta, la sincronización y la consulta de papeles (SOAT, tecnomecánica y multas). En desarrollo siempre están visibles.
 
+## Antes de lanzar la 1.1.0
+
+1. Terminar los traslados de Play y de App Store, y la [firma del widget](widget-ios.md#pendiente-después-del-traslado-de-la-cuenta-de-apple).
+2. Publicar la landing (`gh workflow run deploy-landing.yml`): la política de privacidad nueva debe estar en línea antes que la versión.
+3. **Play → Contenido de la app:** ubicación en segundo plano (grabar y, si la persona lo activa, notar que salió), actividad física (inicio automático) y servicio en primer plano de ubicación. En Seguridad de los datos, revisar que siga siendo cierto que no recogemos datos: vale mientras no haya servidor.
+4. **App Store Connect:** crear la 1.1.0 cuando la 1.0.0 salga de revisión, y explicar en las notas para revisión la ubicación «Siempre» (grabar con la pantalla apagada y el inicio automático).
+5. Copiar a las dos fichas los textos de `apps/mobile/store` y tomar capturas nuevas.
+
 ## Configuración
 
 El proyecto de Expo es `@nexckycort/rodada`. Expo guarda la clave de subida de Android y los números de build.
@@ -21,7 +29,7 @@ El proyecto de Expo es `@nexckycort/rodada`. Expo guarda la clave de subida de A
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | `EXPO_TOKEN`                                                        | Token de la cuenta `nexckycort` de Expo                                    |
 | `ASC_API_KEY_P8`                                                    | Clave de la API de App Store Connect; sus IDs están en `build-ios`         |
-| `IOS_DIST_P12`, `IOS_DIST_P12_PASSWORD`, `IOS_PROVISIONING_PROFILE` | Firma de iOS, creada por `scripts/release/ios-credentials.ts`              |
+| `IOS_DIST_P12`, `IOS_DIST_P12_PASSWORD`, `IOS_PROVISIONING_PROFILE`, `IOS_WIDGET_PROVISIONING_PROFILE` | Firma de iOS, creada por `scripts/release/ios-credentials.ts`              |
 | `PLAY_RELEASE_STATUS` (variable)                                    | `draft` hasta que la app se publique una vez en Play; después, `completed` |
 
 El certificado y el perfil de iOS vencen al año. Para renovarlos:

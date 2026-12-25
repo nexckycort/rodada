@@ -1,24 +1,30 @@
-Rodada graba tus rutas en moto aunque no haya señal. Guarda las paradas con sus fotos y gastos, y lleva la cuenta del mantenimiento de tu moto. Es gratis, sin cuenta y sin anuncios.
+Rodada graba tus rutas en moto aunque no haya señal y te avisa lo que le toca a tu moto. Es gratis, sin cuenta y sin anuncios.
 
 GRABA SIN SEÑAL
 El GPS no necesita datos móviles. El recorrido se guarda en tu celular y sigue grabándose con la pantalla apagada. Si pierdes la señal GPS en un túnel, ese tramo aparece punteado.
 
-PAUSA AUTOMÁTICA
-Rodada se pausa cuando te detienes y continúa cuando arrancas. Así ves tu velocidad promedio en movimiento sin contar los semáforos ni el desayuno.
+PAUSAS Y PARADAS SOLAS
+Rodada se pausa cuando te detienes y continúa cuando arrancas. Las paradas de dos minutos o más se guardan solas: agrega el lugar, una foto, una nota y lo que gastaste.
 
-PARADAS CON FOTOS Y GASTOS
-Las paradas de dos minutos o más se guardan solas. Agrega el lugar, una foto, una nota y lo que gastaste. Si tanqueaste, anota los galones o litros y el total.
+QUE NO SE TE OLVIDE GRABAR
+Si activas el inicio automático, Rodada nota que saliste en un vehículo y te avisa para grabar. También puede terminar la rodada cuando llevas una hora quieto.
 
-RESUMEN DE CADA RODADA
-Mira el mapa, la distancia, el tiempo, las velocidades, el desnivel y el costo estimado de la gasolina. Recorta el inicio o el final si la rodada empezó después de salir de casa.
+REVIVE CADA RODADA
+Mira el mapa, la distancia, las velocidades, el desnivel y la inclinación estimada en las curvas. Reproduce el recorrido y haz un video para compartir, o exporta el archivo GPX.
 
-COMPARTE TU RUTA
-Crea una imagen con tu recorrido o exporta el archivo GPX.
+SIGUE UNA RUTA
+Importa un GPX o repite una de tus rodadas. Rodada te avisa si te desvías. También puedes abrir la ruta en Google Maps o Waze.
 
 TU MOTO AL DÍA
-Registra marca, modelo, kilometraje y consumo. Los kilómetros que grabas suman al odómetro. Anota cada servicio con su fecha y kilometraje, y consulta tu día de pico y placa.
+Recordatorios de aceite, llantas, cadena, SOAT y tecnomecánica, por fecha o por kilometraje. Los kilómetros que grabas suman al odómetro. Lleva la gasolina, el consumo y los gastos de una o varias motos, y comparte el historial en PDF.
+
+PICO Y PLACA PARA MOTOS
+Consulta si tu moto puede salir hoy en las principales ciudades de Colombia con restricción para motos, con la fuente y hasta cuándo está confirmada. Rodada no es una app oficial ni representa a ninguna entidad del gobierno.
+
+AYUDA EN LA VÍA
+El SOS deja listo un mensaje de texto con tu ubicación para tus contactos. La detección de caídas, en pruebas y opcional, hace sonar una alarma si nota un golpe fuerte. Puede no notar una caída y no reemplaza a los servicios de emergencia.
 
 TUS DATOS SE QUEDAN CONTIGO
-No hay que crear una cuenta. Tus rodadas, tus fotos y los datos de tu moto se guardan en tu celular.
+No hay que crear una cuenta. Tus rodadas, tus fotos y los datos de tu moto se guardan en tu celular, y puedes hacer una copia de seguridad en un archivo.
 
-Rodada usa tu ubicación en segundo plano solo mientras grabas una rodada. El GPS en uso continuo puede reducir la duración de la batería.
+Rodada usa tu ubicación en segundo plano mientras grabas una rodada y, si activas el inicio automático, para notar que saliste. El GPS en uso continuo puede reducir la duración de la batería.

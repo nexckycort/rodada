@@ -1,1 +1,7 @@
-First version of Rodada: record your motorcycle rides with map, speed and stops, even without signal. Track your bike's maintenance and expenses.
+Reminders for oil, tires and documents
+Fuel, expenses and several motorcycles
+Follow a route or open it in Google Maps or Waze
+Replay your ride and make a video
+Automatic start and end
+SOS and crash detection in beta
+Backup to a file
