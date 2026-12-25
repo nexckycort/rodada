@@ -39,7 +39,7 @@ export const isRecordingTaskRunning = () =>
 export const stopLocationUpdates = async () => {
   if (await isRecordingTaskRunning())
     await Location.stopLocationUpdatesAsync(RECORDING_TASK)
-  await stopWatching().catch(() => undefined)
+  void stopWatching().catch(() => undefined)
 }
 
 export const canTrackLocation = async () =>
