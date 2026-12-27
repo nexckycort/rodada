@@ -17,6 +17,14 @@ import { routingDown } from './routing.ts'
 import { runtDown } from './runt.ts'
 import { simitDown } from './simit.ts'
 
+const hashPassword = Bun.password.hash.bind(Bun.password)
+Bun.password.hash = (password) =>
+  hashPassword(password, {
+    algorithm: 'argon2id',
+    memoryCost: 8,
+    timeCost: 1,
+  })
+
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown))
 const decodeBody = Schema.decodeEffect(
   Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown))
