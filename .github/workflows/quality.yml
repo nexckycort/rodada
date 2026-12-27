@@ -68,7 +68,8 @@ jobs:
         project: ${{ fromJSON(needs.changes.outputs.projects) }}
     services:
       postgres:
-        image: postgis/postgis:17-3.5
+        # An empty image starts no container: only the server's tests use the database.
+        image: ${{ matrix.project.name == 'server' && 'postgis/postgis:17-3.5' || '' }}
         env:
           POSTGRES_USER: rodada
           POSTGRES_PASSWORD: rodada
@@ -93,6 +94,8 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          # Each pull request saved its own 600 MB copy; they restore the one Mobile release saves on main.
+          save-cache: ${{ github.event_name != 'pull_request' }}
           install: false
 
       # `bun lint` and `bun fmt` are canary-only, same as mise.toml.
