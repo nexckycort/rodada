@@ -43,7 +43,7 @@ On the server we test with integration tests only, against the real routes in-pr
 
 ```sh
 docker compose up -d      # postgis/postgis on 127.0.0.1:5434, user/password/db `rodada`
-cd apps/server && bun test
+cd apps/server && bun run test
 ```
 
 Each test file gets its own database: `testDatabase()` creates `rodada_test_<random>` on that server before the file runs and drops it afterwards; the app migrates it on first use. To point the tests at another server, set `RODADA_TEST_DATABASE_URL` (CI).
@@ -58,7 +58,7 @@ Required:
 
 - `testEffect(name, () => Effect)`: the equivalent of `it.effect` from `@effect/vitest`. Runs the Effect with a scope that closes when the test ends.
 - `testDatabase()`: call it at the top of the file; returns the URL of the file's database.
-- `makeTestApp({ databaseUrl })`: the real server in-process, without opening ports (`AppRoutes`), with photos stored in a temporary folder. It returns `fetch`, `get`, `post`, `put` and `delete`; the last four take an optional bearer token.
+- `makeTestApp({ databaseUrl })`: the real server in-process, without opening ports (`AppRoutes`), with photos stored in a temporary folder. Passwords go through the same argon2id at its lowest cost, because every test signs users up. It returns `fetch`, `get`, `post`, `put` and `delete`; the last four take an optional bearer token.
 - `fixtures.ts`: `signUp(app)` (a fresh user through `POST /api/auth/sign-up/email`; returns the `set-auth-token` bearer token), `rideInput()` and `stopInput(id)`.
 
 ```ts
